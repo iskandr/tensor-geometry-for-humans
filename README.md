@@ -2,7 +2,7 @@
 
 *A Guide to Recent AI Math Breakthroughs*
 
-[Read the book (156 pp.)](output/pdf/eight-seven-four.pdf) · [Print the collected edition (172 pp.)](output/pdf/eight-seven-four-collected.pdf) · [Reading-group & lab guide](output/eight-seven-four/READ-ME.md) · [Open the offline lab](output/eight-seven-four/lab.html) · [Download course ZIP](output/eight-seven-four-course.zip)
+[Read the book (158 pp.)](output/pdf/eight-seven-four.pdf) · [Print the collected edition (174 pp.)](output/pdf/eight-seven-four-collected.pdf) · [Reading-group & lab guide](output/eight-seven-four/READ-ME.md) · [Open the offline lab](output/eight-seven-four/lab.html) · [Download course ZIP](output/eight-seven-four-course.zip)
 
 ---
 
@@ -16,7 +16,7 @@ In late 2026, a wave of AI-generated preprints from OpenAI (building alongside A
 
 ## Book overview & chapter roadmap
 
-The standalone edition ([output/pdf/eight-seven-four.pdf](output/pdf/eight-seven-four.pdf)) is **156 US Letter pages** organized into four parts, eleven chapters, and two appendices. Chapters 1–3, §4.1, and Chapters 5–7 work out the core mechanisms in full; §§4.2–4.4 and Chapters 8–10 are guided roadmaps that prove the classical arguments by hand and flag which parts of the long 2026 proofs are quoted as black boxes.
+The standalone edition ([output/pdf/eight-seven-four.pdf](output/pdf/eight-seven-four.pdf)) is **158 US Letter pages** organized into four parts, eleven chapters, and two appendices. Chapters 1–3, §4.1, and Chapters 5–7 work out the core mechanisms in full; §§4.2–4.4 and Chapters 8–10 are guided roadmaps that prove the classical arguments by hand and flag which parts of the long 2026 proofs are quoted as black boxes.
 
 ### Part I · Tensors, spectra, and Euclidean prices
 
@@ -30,14 +30,14 @@ The standalone edition ([output/pdf/eight-seven-four.pdf](output/pdf/eight-seven
 
 | Chapter | Link | What it covers |
 | --- | --- | --- |
-| **4 · Matrix multiplication, circuits, sunflowers, and FFTs** | [p. 45](output/pdf/eight-seven-four.pdf#page=54) | Steps off the flat plane onto a three-armed tripod (with Thrussell's parallel-resistance discount $w_* = L - R_{\mathrm{eff}}$) for $\omega = 9/4$, then returns to flat Euclidean maps on a square grid ($\mathrm{VP} \neq \mathrm{VNP}$ and the permanent), separated clusters (Erdős–Rado sunflowers), and a thin rectangle ($\Omega(N\sqrt{\log N})$ Fourier transforms and tape multiplication). |
-| **5 · Existence of Euclidean spectral prices** | [p. 56](output/pdf/eight-seven-four.pdf#page=65) | Proves Euclidean prices exist in arbitrary dimension via diagonalization: turning a missing dimension into circuit compression via Strassen duality, parsimonious tensor traces, offline memory verification with Batcher's sorting networks, and a self-referential controller. |
+| **4 · Matrix multiplication, circuits, sunflowers, and FFTs** | [p. 45](output/pdf/eight-seven-four.pdf#page=54) | Steps off the flat plane onto a three-armed tripod (with Thrussell's parallel-resistance discount $w_* = L - R_{\mathrm{eff}}$) for $\omega = 9/4$, then returns to flat Euclidean maps on a square grid ($\mathrm{VP} \neq \mathrm{VNP}$ and the permanent), separated clusters (Erdős–Rado sunflowers), and a thin rectangle ($\Omega(N\sqrt{\log N})$ Fourier transforms, unconditional, and tape multiplication, conditional on variable-count Weak ETH). |
+| **5 · Existence of Euclidean spectral prices** | [p. 56](output/pdf/eight-seven-four.pdf#page=65) | Sketches the existence proof for Euclidean prices in arbitrary dimension via diagonalization, and works out parsimonious tensor traces, offline memory verification with Batcher's sorting networks, and the self-referential controller. |
 
 ### Part III · Integer tensors and multi-prime bounds
 
 | Chapter | Link | What it covers |
 | --- | --- | --- |
-| **6 · Integer tensors, two errors, and sums of squares** | [p. 63](output/pdf/eight-seven-four.pdf#page=72) | Moves to integer entries under simultaneous real and 2-adic errors, proves exact matrix rank halving, states modular comparison for tensors, and proves the sudden jump from $n$ squares mod 4 to $n^{\sqrt{2}+o(1)}$ squares mod 8. |
+| **6 · Integer tensors, two errors, and sums of squares** | [p. 63](output/pdf/eight-seven-four.pdf#page=72) | Moves to integer entries under simultaneous real and 2-adic errors, proves exact matrix rank halving, states modular comparison for tensors, and proves the sudden jump from linearly many squares mod 4 ($r_4(n) = n$ for powers of two, $r_4(3) = 4$) to $n^{\sqrt{2}+o(1)}$ squares mod 8. |
 | **7 · Adelic comparison across all primes** | [p. 72](output/pdf/eight-seven-four.pdf#page=81) | Opens with Schöning & Pruim's five-line Kolmogorov-complexity proof of infinitely many primes (and the Bloom–Gowers discussion), builds Smith normal form soft rank, lifts the product formula to adelic tensor comparison over number fields, and introduces Bose/Fermi prime-power weights, logarithmic circles, dual-number prime derivatives, and recording costs. |
 
 ### Part IV · Applications to number theory
@@ -45,23 +45,23 @@ The standalone edition ([output/pdf/eight-seven-four.pdf](output/pdf/eight-seven
 | Chapter | Link | What it covers |
 | --- | --- | --- |
 | **8 · The extended Riemann hypothesis** | [p. 84](output/pdf/eight-seven-four.pdf#page=93) | Reviews Euler's product, von Mangoldt's explicit formula, and Stepanov–Bombieri's finite-field polynomial method, then traces how Dwork's prime weights and an off-line zero's prime surplus contradict the geometric recording cost of masked base-$q$ digits. |
-| **9 · The *abc* conjecture, Vojta, and Beal** | [p. 97](output/pdf/eight-seven-four.pdf#page=106) | Proves Mason–Stothers for polynomials, builds length-two Witt carries and the hidden-slot $abc$ tensor bound, connects $2g - 2 + |D|$ to Vojta and Bombieri–Lang, and outlines Fontaine-ring prime derivatives for explicit thresholds in Beal's conjecture, Fermat's Last Theorem, and gaps between powerful numbers. |
-| **10 · Periods, transcendence, and elliptic curves** | [p. 109](output/pdf/eight-seven-four.pdf#page=118) | Links monodromy loops and $2$-adic Galois symmetries via period orbits (proving Baker's theorem and elliptic period independence), introduces field derivations for Schanuel's inequality ($e, \pi, \ln\pi, e^\pi, \pi^e$), applies shuffles to odd zeta values ($\pi, \zeta(3), \zeta(5), \dots$), and closes with the December 19 wave on BSD, Tate–Shafarevich, elliptic-curve RH, and the Tate conjecture. |
+| **9 · The *abc* conjecture, Vojta, and Beal** | [p. 97](output/pdf/eight-seven-four.pdf#page=106) | Proves Mason–Stothers for polynomials, builds length-two Witt carries and the hidden-slot $abc$ tensor bound, connects $2g - 2 + \deg D$ to Vojta and Bombieri–Lang, and outlines Fontaine-ring prime derivatives for explicit thresholds in Beal's conjecture, Fermat's Last Theorem, and gaps between powerful numbers. |
+| **10 · Periods, transcendence, and elliptic curves** | [p. 110](output/pdf/eight-seven-four.pdf#page=119) | Links monodromy loops and $2$-adic Galois symmetries via period orbits (proving Baker's theorem and elliptic period independence), introduces field derivations for Schanuel's inequality ($e, \pi, \ln\pi, e^\pi, \pi^e$), applies shuffles to odd zeta values ($\pi, \zeta(3), \zeta(5), \dots$), and closes with the December 19 wave on BSD, Tate–Shafarevich, elliptic-curve RH, and the Tate conjecture. |
 
 ### Problems, appendices, and reference
 
 | Section | Link | What it covers |
 | --- | --- | --- |
-| **11 · Problems, solutions, and further reading** | [p. 122](output/pdf/eight-seven-four.pdf#page=131) | Summary, 20 graded problems with full solutions (including $Q(M_2) = 2$, $\mathbb{F}_{2^r}$ evaluation bounds, pivot-positions box theorem, and sunflower/gcd/$n!+1$ corollaries), cryptography connections, and Lean formalization status. |
-| **Appendix A · A reading-group guide and paper map** | [p. 131](output/pdf/eight-seven-four.pdf#page=140) | Six one-hour meeting plans with whiteboard warm-ups, plus a chapter-by-chapter dependency table separating classical theorems from 2026 preprint claims. |
-| **Appendix B · Statistical estimation, curvature, and heat flow** | [p. 133](output/pdf/eight-seven-four.pdf#page=142) | Optional detours inspired by Jay Thrussell's notes: inverse-variance estimation and parallel resistance, Fisher information ($d^2/(d+1)$), 4D scalar curvature, heat-kernel asymptotics, and the Schwarzschild radius constraint. |
-| **A guide to the notation & References** | [p. 141](output/pdf/eight-seven-four.pdf#page=150) | Two-page linked notation guide (including recycled letters and overloaded words) and 97 linked references. |
+| **11 · Problems, solutions, and further reading** | [p. 123](output/pdf/eight-seven-four.pdf#page=132) | Summary, 20 graded problems with full solutions (including $Q(M_2) = 2$, $\mathbb{F}_{2^r}$ evaluation bounds, pivot-positions box theorem, and sunflower/gcd/$n!+1$ corollaries), cryptography connections, and Lean formalization status. |
+| **Appendix A · A reading-group guide and paper map** | [p. 133](output/pdf/eight-seven-four.pdf#page=142) | Six one-hour meeting plans with whiteboard warm-ups, plus a chapter-by-chapter dependency table separating classical theorems from 2026 preprint claims. |
+| **Appendix B · Statistical estimation, curvature, and heat flow** | [p. 135](output/pdf/eight-seven-four.pdf#page=144) | Optional detours inspired by Jay Thrussell's notes: inverse-variance estimation and parallel resistance, Fisher information ($d^2/(d+1)$), 4D scalar curvature, heat-kernel asymptotics, and the Schwarzschild radius constraint. |
+| **A guide to the notation & References** | [p. 143](output/pdf/eight-seven-four.pdf#page=152) | Two-page linked notation guide (including recycled letters and overloaded words) and 97 linked references. |
 
 ---
 
 ## The 2026 preprints covered
 
-This book covers the October–December 2026 tensor-geometry wave across three source groups (detailed in [§11.4](output/pdf/eight-seven-four.pdf#page=138) and [Appendix A.2](output/pdf/eight-seven-four.pdf#page=141)):
+This book covers the October–December 2026 tensor-geometry wave across three source groups (detailed in [§11.4](output/pdf/eight-seven-four.pdf#page=139) and [Appendix A.2](output/pdf/eight-seven-four.pdf#page=143)):
 
 - **Anthropic (Claude):** Appendix B of *A $2^{o(n)}$ time algorithm for 3-SAT* (Oct. 2026) introduced the crossing decomposition splitting two crossed wires with diagonal rank $n^{\sqrt{2}+o(1)}$, used in §3.5 and (in integral form) §6.3.
 - **OpenAI (`openai/math`):** Twenty-four October–December 2026 preprints across six families:
@@ -83,14 +83,14 @@ All 2026 preprint claims remain under active mathematical review. OpenAI tracks 
 
 ## Collected print edition
 
-The [collected print edition](output/pdf/eight-seven-four-collected.pdf) is **172 US Letter pages**. Print at actual size, double-sided on **86 sheets**, flipping on the long edge (the only blank page is inside the back cover). The [Guide to Appendices](output/pdf/eight-seven-four-collected.pdf#page=8) on page vi maps all four optional, non-overlapping appendices:
+The [collected print edition](output/pdf/eight-seven-four-collected.pdf) is **174 US Letter pages**. Print at actual size, double-sided on **87 sheets**, flipping on the long edge (the only blank page is inside the back cover). The [Guide to Appendices](output/pdf/eight-seven-four-collected.pdf#page=8) on page vi maps all four optional, non-overlapping appendices:
 
 | Appendix | Purpose | Printed page | PDF page |
 | --- | --- | ---: | ---: |
-| **A · A reading-group guide and paper map** | Six-meeting plan and paper dependency map. | 131 | [141](output/pdf/eight-seven-four-collected.pdf#page=141) |
-| **B · Statistical estimation, curvature, and heat flow** | Inverse-variance weighting, Fisher information, 4D curvature, and heat flow. | 133 | [143](output/pdf/eight-seven-four-collected.pdf#page=143) |
-| **C · What can one corner see?** | Two-page board warm-up handout for Meeting 1. | 147 | [157](output/pdf/eight-seven-four-collected.pdf#page=157) |
-| **D · Marking a chessboard** | Original `rain-1/8-7-4` workshop extending §6.3 to $k$ axes, 7-sheet gadgets, and fault-tolerant rectangles. | 150 | [160](output/pdf/eight-seven-four-collected.pdf#page=160) |
+| **A · A reading-group guide and paper map** | Six-meeting plan and paper dependency map. | 133 | [143](output/pdf/eight-seven-four-collected.pdf#page=143) |
+| **B · Statistical estimation, curvature, and heat flow** | Inverse-variance weighting, Fisher information, 4D curvature, and heat flow. | 135 | [145](output/pdf/eight-seven-four-collected.pdf#page=145) |
+| **C · What can one corner see?** | Two-page board warm-up handout for Meeting 1. | 149 | [159](output/pdf/eight-seven-four-collected.pdf#page=159) |
+| **D · Marking a chessboard** | Original `rain-1/8-7-4` workshop extending §6.3 to $k$ axes, 7-sheet gadgets, and fault-tolerant rectangles. | 152 | [162](output/pdf/eight-seven-four-collected.pdf#page=162) |
 
 The three other untouched `rain-1/8-7-4` notes (`short-proofs.tex`, `seminar.tex`, `tensor-geometry.tex`, plus their standalone A4 PDFs in `output/pdf/`) remain in the repository for provenance rather than being duplicated in print, with their standout standalone arguments folded into Chapter 11 (Problems 19 and 20). References inside Appendix D use its original local page numbers (1–10); the volume page number sits in the bottom margin.
 

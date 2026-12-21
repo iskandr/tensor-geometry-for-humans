@@ -8,7 +8,7 @@ The [preface](eight-seven-four.pdf#page=3) explains how tensor geometry came up 
 
 ## Digital companions
 
-The print exercises are self-contained. The six optional activities below run offline. Keep the HTML file beside the PDF to use its page links. These links refer to the 156-page standalone edition.
+The print exercises are self-contained. The six optional activities below run offline. Keep the HTML file beside the PDF to use its page links. These links refer to the 158-page standalone edition.
 
 | In the book | Activity |
 | --- | --- |
@@ -19,9 +19,9 @@ The print exercises are self-contained. The six optional activities below run of
 | [§5.3 · Memory verification](eight-seven-four.pdf#page=67) | [Verify](lab.html#historytrace) sorts a memory trace in two orders. |
 | [§6.1 · Rank stability under two errors](eight-seven-four.pdf#page=72) | [Perturb](lab.html#errors) changes two entries of a matrix separately and together. |
 
-The later chapters cover [adelic comparison across all primes](eight-seven-four.pdf#page=81) (opening with a Kolmogorov-complexity warm-up on infinitely many primes), [the extended Riemann hypothesis](eight-seven-four.pdf#page=93), [the *abc* conjecture, Vojta, and Beal](eight-seven-four.pdf#page=106) and [periods, transcendence, and elliptic curves](eight-seven-four.pdf#page=118) (including the December 19 BSD and Tate conjecture wave). Chapter 11 contains [20 problems](eight-seven-four.pdf#page=131), [solutions](eight-seven-four.pdf#page=134) and a [guide to the sources](eight-seven-four.pdf#page=138). Problem 18 compares the information in two views of a solid, Problem 19 gives an elementary pivot-positions proof of the tensor-rank box theorem, and Problem 20 derives two number-theory corollaries (pairwise gcds and square factors of $n!+1$).
+The later chapters cover [adelic comparison across all primes](eight-seven-four.pdf#page=81) (opening with a Kolmogorov-complexity warm-up on infinitely many primes), [the extended Riemann hypothesis](eight-seven-four.pdf#page=93), [the *abc* conjecture, Vojta, and Beal](eight-seven-four.pdf#page=106) and [periods, transcendence, and elliptic curves](eight-seven-four.pdf#page=119) (including the December 19 BSD and Tate conjecture wave). Chapter 11 contains [20 problems](eight-seven-four.pdf#page=132), [solutions](eight-seven-four.pdf#page=135) and a [guide to the sources](eight-seven-four.pdf#page=139). Problem 18 compares the information in two views of a solid, Problem 19 gives an elementary pivot-positions proof of the tensor-rank box theorem, and Problem 20 derives two number-theory corollaries (pairwise gcds and square factors of $n!+1$).
 
-[Appendix A](eight-seven-four.pdf#page=140) gives a six-meeting reading-group plan and paper dependency map. [Appendix B](eight-seven-four.pdf#page=142) covers statistical estimation, curvature and heat flow. The [notation guide](eight-seven-four.pdf#page=150) links symbols to their definitions.
+[Appendix A](eight-seven-four.pdf#page=142) gives a six-meeting reading-group plan and paper dependency map. [Appendix B](eight-seven-four.pdf#page=144) covers statistical estimation, curvature and heat flow. The [notation guide](eight-seven-four.pdf#page=152) links symbols to their definitions.
 
 ## Check the examples
 
