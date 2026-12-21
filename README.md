@@ -46,22 +46,22 @@ The standalone edition ([output/pdf/tensor-geometry-for-humans.pdf](output/pdf/t
 | --- | --- | --- |
 | **8 · The extended Riemann hypothesis** | [p. 118](output/pdf/tensor-geometry-for-humans.pdf#page=128) | Reviews Euler's product, von Mangoldt's explicit formula, and Stepanov–Bombieri's finite-field polynomial method, then traces how Dwork's prime weights and an off-line zero's prime surplus contradict the geometric recording cost of masked base-$q$ digits. |
 | **9 · The *abc* conjecture, Vojta, and Beal** | [p. 134](output/pdf/tensor-geometry-for-humans.pdf#page=144) | Proves Mason–Stothers for polynomials, builds length-two Witt carries and the hidden-slot $abc$ tensor bound, connects $2g - 2 + \deg D$ to Vojta and Bombieri–Lang, and outlines Fontaine-ring prime derivatives for explicit thresholds in Beal's conjecture, Fermat's Last Theorem, and gaps between powerful numbers. |
-| **10 · Periods, transcendence, and elliptic curves** | [p. 149](output/pdf/tensor-geometry-for-humans.pdf#page=159) | Links monodromy loops and $2$-adic Galois symmetries via period orbits (proving Baker's theorem and elliptic period independence), introduces field derivations for Schanuel's inequality ($e, \pi, \ln\pi, e^\pi, \pi^e$), applies shuffles to odd zeta values ($\pi, \zeta(3), \zeta(5), \dots$), and closes with the December 19 wave on BSD, Tate–Shafarevich, elliptic-curve RH, and the Tate conjecture. |
+| **10 · Periods, transcendence, and elliptic curves** | [p. 150](output/pdf/tensor-geometry-for-humans.pdf#page=160) | Links monodromy loops and $2$-adic Galois symmetries via period orbits (proving Baker's theorem and elliptic period independence), introduces field derivations for Schanuel's inequality ($e, \pi, \ln\pi, e^\pi, \pi^e$), applies shuffles to odd zeta values ($\pi, \zeta(3), \zeta(5), \dots$), and closes with the December 19 wave on BSD, Tate–Shafarevich, elliptic-curve RH, and the Tate conjecture. |
 
 ### Problems, appendices, and reference
 
 | Section | Link | What it covers |
 | --- | --- | --- |
-| **11 · Problems, solutions, and further reading** | [p. 166](output/pdf/tensor-geometry-for-humans.pdf#page=176) | Summary, 20 graded problems with full solutions (including $Q(M_2) = 2$, $\mathbb{F}_{2^r}$ evaluation bounds, pivot-positions box theorem, and sunflower/gcd/$n!+1$ corollaries), cryptography connections, and Lean formalization status. |
-| **Appendix A · A reading-group guide and paper map** | [p. 177](output/pdf/tensor-geometry-for-humans.pdf#page=187) | Six core one-hour meeting plans (plus an optional seventh on BSD and Tate) with opening questions and wrap-up checks, plus a dependency table separating proved steps, quoted theorems, and independent routes. |
-| **Appendix B · Statistical estimation, curvature, and heat flow** | [p. 181](output/pdf/tensor-geometry-for-humans.pdf#page=191) | Optional detours inspired by Jay Thrussell's notes: inverse-variance estimation and parallel resistance, Fisher information ($d^2/(d+1)$), 4D scalar curvature, heat-kernel asymptotics, and the Schwarzschild radius constraint. |
-| **A guide to the notation & References** | [p. 190](output/pdf/tensor-geometry-for-humans.pdf#page=200) | Two-page linked notation guide (including recycled letters and overloaded words) and 153 linked references. |
+| **11 · Problems, solutions, and further reading** | [p. 167](output/pdf/tensor-geometry-for-humans.pdf#page=177) | Summary, 20 graded problems with full solutions (including $Q(M_2) = 2$, $\mathbb{F}_{2^r}$ evaluation bounds, pivot-positions box theorem, and sunflower/gcd/$n!+1$ corollaries), cryptography connections, and Lean formalization status. |
+| **Appendix A · A reading-group guide and paper map** | [p. 178](output/pdf/tensor-geometry-for-humans.pdf#page=188) | Six core one-hour meeting plans (plus an optional seventh on BSD and Tate) with opening questions and wrap-up checks, plus a dependency table separating proved steps, quoted theorems, and independent routes. |
+| **Appendix B · Statistical estimation, curvature, and heat flow** | [p. 182](output/pdf/tensor-geometry-for-humans.pdf#page=192) | Optional detours inspired by Jay Thrussell's notes: inverse-variance estimation and parallel resistance, Fisher information ($d^2/(d+1)$), 4D scalar curvature, heat-kernel asymptotics, and the Schwarzschild radius constraint. |
+| **A guide to the notation & References** | [p. 191](output/pdf/tensor-geometry-for-humans.pdf#page=201) | Two-page linked notation guide (including recycled letters and overloaded words) and 153 linked references. |
 
 ---
 
 ## The 2026 preprints covered
 
-This book covers the October–December 2026 tensor-geometry wave across three source groups (detailed in [§11.4](output/pdf/tensor-geometry-for-humans.pdf#page=183) and [Appendix A.2](output/pdf/tensor-geometry-for-humans.pdf#page=189)):
+This book covers the October–December 2026 tensor-geometry wave across three source groups (detailed in [§11.4](output/pdf/tensor-geometry-for-humans.pdf#page=184) and [Appendix A.2](output/pdf/tensor-geometry-for-humans.pdf#page=190)):
 
 - **Anthropic (Claude):** Appendix B of [*A $2^{o(n)}$ time algorithm for 3-SAT*](https://hexagonmath.org/pdf/2610.00577v1) (Oct. 2026) introduced the crossing decomposition splitting two crossed wires with diagonal rank $n^{\sqrt{2}+o(1)}$, used in §3.5 and (in integral form) §6.3.
 - **OpenAI ([`openai/math`](https://github.com/openai/math)):** Twenty-four October–December 2026 preprints across six families:
@@ -87,10 +87,10 @@ The [collected print edition](output/pdf/tensor-geometry-for-humans-collected.pd
 
 | Appendix | Purpose | Printed page | PDF page |
 | --- | --- | ---: | ---: |
-| **A · A reading-group guide and paper map** | Six-meeting plan and paper dependency map. | 177 | [188](output/pdf/tensor-geometry-for-humans-collected.pdf#page=188) |
-| **B · Statistical estimation, curvature, and heat flow** | Inverse-variance weighting, Fisher information, 4D curvature, and heat flow. | 181 | [192](output/pdf/tensor-geometry-for-humans-collected.pdf#page=192) |
-| **C · What can one corner see?** | Two-page board warm-up handout for Meeting 1. | 199 | [210](output/pdf/tensor-geometry-for-humans-collected.pdf#page=210) |
-| **D · Marking a chessboard** | Original `rain-1/8-7-4` workshop extending §6.3 to $k$ axes, 7-sheet gadgets, and fault-tolerant rectangles. | 202 | [213](output/pdf/tensor-geometry-for-humans-collected.pdf#page=213) |
+| **A · A reading-group guide and paper map** | Six-meeting plan and paper dependency map. | 178 | [189](output/pdf/tensor-geometry-for-humans-collected.pdf#page=189) |
+| **B · Statistical estimation, curvature, and heat flow** | Inverse-variance weighting, Fisher information, 4D curvature, and heat flow. | 182 | [193](output/pdf/tensor-geometry-for-humans-collected.pdf#page=193) |
+| **C · What can one corner see?** | Two-page board warm-up handout for Meeting 1. | 200 | [211](output/pdf/tensor-geometry-for-humans-collected.pdf#page=211) |
+| **D · Marking a chessboard** | Original `rain-1/8-7-4` workshop extending §6.3 to $k$ axes, 7-sheet gadgets, and fault-tolerant rectangles. | 203 | [214](output/pdf/tensor-geometry-for-humans-collected.pdf#page=214) |
 
 The three other untouched `rain-1/8-7-4` notes (`short-proofs.tex`, `seminar.tex`, `tensor-geometry.tex`, plus their standalone A4 PDFs in `output/pdf/`) remain in the repository for provenance rather than being duplicated in print, with their standout standalone arguments folded into Chapter 11 (Problems 19 and 20). References inside Appendix D use its original local page numbers (1–10); the volume page number sits in the bottom margin.
 
