@@ -104,7 +104,7 @@ button:hover,.option:hover{border-color:var(--teal)}button[aria-pressed=true]{ba
 <div><div class="options"><label class="option"><input type="checkbox" id="sorttrace">Sort by cell, then time</label>
 <label class="option"><input type="checkbox" id="fixtrace">Read 2 at time 5</label></div>
 <div class="result" aria-live="polite" id="tracecheck"></div>
-<p class="read"><a href="tensor-geometry-for-humans.pdf#page=86">§5.3 · Memory verification via sorting networks</a></p></div></div>
+<p class="read"><a href="tensor-geometry-for-humans.pdf#page=87">§5.3 · Memory verification via sorting networks</a></p></div></div>
 <details><summary>Why does sorting help?</summary><p>Each cell now has a single history. The value after an access must equal the value before its next access. In a verifier, a fixed network of compare-and-exchange gates sorts the original records. This prevents a witness from supplying a different, more convenient list.</p></details></section>
 <section id="rulers" hidden><h2>Where does the square root come from?</h2>
 <p>Two wires join opposite compass points. Their total length is 4. Move the two inner points away from the origin. How large must the exponent of the middle wire be to keep the cost at least 4?</p>
@@ -112,7 +112,7 @@ button:hover,.option:hover{border-color:var(--teal)}button[aria-pressed=true]{ba
 <div><span class="label">CHOOSE A DISTANCE</span><div class="options"><label class="option"><input type="radio" name="metric" checked id="euclid">Euclidean</label><label class="option"><input type="radio" name="metric">Maximum</label></div>
 <label for="shift">Center coordinates ±(<i>t</i>, <i>t</i>) &nbsp; <strong id="t"></strong></label>
 <input type="range" id="shift" min="1" max="500" value="250"><div class="labels"><span>0.001</span><span>0.5</span></div>
-<div aria-live="polite"><div class="math" id="threshold"></div><div id="metricresult" class="result"></div></div><p class="read"><a href="tensor-geometry-for-humans.pdf#page=54">§3.5 · Crossed wires and why only Euclidean norms survive</a></p></div></div>
+<div aria-live="polite"><div class="math" id="threshold"></div><div id="metricresult" class="result"></div></div><p class="read"><a href="tensor-geometry-for-humans.pdf#page=55">§3.5 · Crossed wires and why only Euclidean norms survive</a></p></div></div>
 <details><summary>Why is it legitimate to ignore the cost of adding two tables?</summary><p>The comparison uses a fixed positive <i>t</i> first. Divide all costs by log₂ <i>n</i> and let <i>n</i> grow. The constant penalty for summing two outputs then vanishes. Finally take <i>t</i> towards zero. With arm length <i>a</i> and middle length <i>b</i>, the limiting inequality is 4 ≤ 4<i>a</i> + α<i>b</i>.</p><p>Euclidean lengths give <i>a</i> = √((1−<i>t</i>)² + <i>t</i>²) and <i>b</i> = 2√2 <i>t</i>. Under maximum distance the lengths would be 1−<i>t</i> and 2<i>t</i>. The crossing construction achieves exponent √2. This rules out simultaneous spectral prices for that maximum-distance configuration, conditional on the crossing theorem.</p></details>
 <details id="tripod"><summary>Tripod experiment · Why do equal arms win?</summary>
 <p>Keep two arms at one and vary the third. Each wire between tips costs the sum of two arms. Join the three tips and measure back to the center to get the parallel resistance <i>R</i>. Which third arm makes the ratio largest?</p>
@@ -125,14 +125,14 @@ button:hover,.option:hover{border-color:var(--teal)}button[aria-pressed=true]{ba
 <input type="range" id="thirdarm" min="0.25" max="4" step="0.25" value="1">
 <div class="labels"><span>¼</span><span>4</span></div>
 <div aria-live="polite"><p id="resistance"></p><div class="math" id="ratio"></div><div class="result" id="armresult"></div></div>
-<p class="read"><a href="tensor-geometry-for-humans.pdf#page=62">§4.1 · Matrix multiplication (ω = 9/4) on a tripod</a> · <a href="tensor-geometry-for-humans.pdf#page=172">§B.1 · Inverse-variance estimation</a></p></div>
+<p class="read"><a href="tensor-geometry-for-humans.pdf#page=63">§4.1 · Matrix multiplication (ω = 9/4) on a tripod</a> · <a href="tensor-geometry-for-humans.pdf#page=173">§B.1 · Inverse-variance estimation</a></p></div>
 </div></details></section>
 <section id="errors" hidden><h2>Which error makes the matrix lose rank?</h2>
 <p>Start with <i>mI</i> and try each change on its own. Predict what will happen when both changes are present. Move the slider all the way to the right. Does the rank change?</p>
 <div class="cols"><figure><div id="matrix"><span id="m1"></span><span id="lo"></span><span id="hi"></span><span id="m2"></span></div><figcaption>The small change is 1 and the large one is <i>m</i>². The determinant sees their product.</figcaption></figure>
 <div><div class="options"><label class="option"><input id="small" type="checkbox">Add 1</label><label class="option"><input id="big" type="checkbox">Add <i>m</i>²</label></div>
 <label for="power">Diagonal entry &nbsp;<strong id="mvalue"></strong></label><input type="range" id="power" min="2" max="12" value="2"><div aria-live="polite"><div class="math" id="det"></div><div id="rank" class="result"></div></div>
-<p class="read"><a href="tensor-geometry-for-humans.pdf#page=91">§6.1 · Rank stability under real and 2-adic errors</a></p></div></div>
+<p class="read"><a href="tensor-geometry-for-humans.pdf#page=92">§6.1 · Rank stability under real and 2-adic errors</a></p></div></div>
 <details><summary>What survives after division by m?</summary><p>The diagonal becomes 1. The small change becomes 1/<i>m</i>, and the large one becomes <i>m</i>. The product of these two errors is still 1. The exact cancellation illustrates why simultaneous divisibility and real accuracy have to be tracked together. Section 6.1 proves that for a general even matrix size <i>n</i> with <i>m</i> = 2<i>n</i>, repeating this block attains the minimum possible rank.</p></details></section>
 </main><footer>All six experiments run locally. <a href="tensor-geometry-for-humans.pdf">Open the book</a></footer>
 <script>

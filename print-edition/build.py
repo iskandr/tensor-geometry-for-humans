@@ -165,7 +165,8 @@ def validate(path, work, notes):
         minimum = 2 if letter in "AB" else 3
         check(guide_links.count(f"appendix.{letter}") >= minimum, f"Missing guide link for {letter}")
     check(labels[pages["chapter.1"]] == "1", "Unexpected main text numbering")
-    for i, page in enumerate(pdf.pages[:-2]):
+    end_notes = pages["leaf.board.10"] + 1
+    for i, page in enumerate(pdf.pages[:end_notes]):
         content = page.extract_text().strip()
         check(content, f"Blank interior page {i+1}")
         check(not re.search(r"\.(?:html|py)\b|in the lab\b|companion program|README\.md", content, re.I),
@@ -200,7 +201,6 @@ def validate(path, work, notes):
             check(len(pdf.pages[index].get("/Annots", [])) == 2 + len(note.pages[i].get("/Annots", [])),
                   f"Link count on {letter} page {i+1}")
         print(f"Appendix {letter}: p. {labels[divider]}, PDF page {divider+1}")
-    end_notes = pages["leaf.board.10"] + 1
     check(len(pdf.pages) % 2 == 0 and len(pdf.pages) - end_notes in (1, 2),
           "Back cover must face out on the last sheet")
     if end_notes % 2 == 0:
