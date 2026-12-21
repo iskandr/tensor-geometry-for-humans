@@ -267,7 +267,7 @@
 Alex Rubinsteyn adapted \emph{Tensor Geometry for Humans} from \emph{Eight, Seven, Four}
 (\href{https://github.com/rain-1/8-7-4}{\texttt{rain-1/8-7-4}}) using Neon and Astra. The opening eight-seven-four puzzle, palette, Strassen table, word triangles, memory trace, sorting network and four-cube example come from the December 12--14, 2026 versions of that project.\par
 \medskip
-Jay Thrussell's notes~\cite{Thr26} inspired the examples with resistors and thermometers. The exposition owes much to John Baez, Timothy Gowers, Scott Aaronson and the authors of \emph{Explain My Data}.\par
+Jay Thrussell's notes~\cite{Thr26} inspired the examples with resistors and thermometers. The writing style takes inspiration from the expository blogs of John Baez, Timothy Gowers, and \emph{Explain My Data}.\par
 \medskip
 The \href{https://github.com/openai/math}{\texttt{openai/math}} preprints carry the Apache 2.0 license. The original \texttt{rain-1/8-7-4} repository supplied no explicit license.\par
 \medskip
@@ -302,13 +302,13 @@ If her trick works, it factors $A$ through a $10$-dimensional bottleneck:
 \]
 Every column of $A$ must then lie in the span of the ten columns of $B$. So if $A$ has rank eleven, we can reject her claim on the spot without reading a line of her code.
 
-Every lower bound in this book is a descendant of that argument. We encode a calculation as a tensor, look for a number that (like matrix rank) can never increase under local linear maps, and compare what the task demands against what a proposed shortcut can supply.
+Every lower bound in this book is a descendant of that argument. Just as a matrix $A$ encodes the one-input linear map $x \mapsto Ax$ in a $2$D table of coefficients ($A_{ki}$ records how much input $x_i$ feeds into output~$k$), a two-input bilinear calculation like $XY$ is encoded in a fixed $3$D table of coefficients called a \emph{tensor}: entry $T_{ijk}$ records how much the product $x_i y_j$ contributes to output~$k$. Notice that $T$ depends only on the problem, not on the inputs or the algorithm. We then look for a real-valued invariant that (like matrix rank) never increases under local linear maps applied separately to each axis, and compare what the problem demands against what a proposed shortcut can supply.
 
 \aside{What geometry adds.}
-Matrix rank isn't fine-grained enough on its own: two very different computations can tie on every matrix rank you check. Imagine keeping the inputs and outputs of a task in separate rooms (for $XY$, Alice holds $X$, Ben holds $Y$, and Cora assembles $C$), where mixing numbers inside a room is free and crossing between rooms costs money. A matrix rank lumps those rooms into just two cities, charging only for what crosses between them. The November papers instead pin each room to its own point on a Euclidean map~\cite{Euclid}. Nothing in the algebra moves; the map is simply a dial for building a scorecard whose shipping fees depend on pairwise distances and group perimeters. Moving the pins around gives us a whole continuous family of lower bounds.
+Matrix rank is not fine-grained enough on its own: two very different multi-input problems can tie on every matrix flattening. A flattening splits the tensor's axes (called \emph{sites}) into just two groups and charges only for dependencies crossing that split. The November papers instead assign each site a point in Euclidean space~\cite{Euclid}. Nothing in the algebra moves; the point positions simply parameterize a continuous family of monotone tensor invariants whose values on shared indices depend on pairwise Euclidean distances and convex-hull perimeters.
 
-\aside{Five fields, one scorecard.}
-The surprise of 2026 is how one scorecard bridges five areas of math and computer science: multilinear algebra (Strassen's 1980s tensor framework~\cite{Str86,Str88}), communication complexity and quantum entanglement~\cite{VC16,CVZ17}, Euclidean convex geometry~\cite{Euclid}, complexity theory and cryptographic proof checking~\cite{Wil13,BS13}, and arithmetic geometry~\cite{GR11,BC13}. One geometric notion of shared information ends up measuring both computational wiring and what collapses when you take remainders modulo many primes at once.
+\aside{Where the ingredients come from.}
+The 2026 proofs combine ideas from five areas: multilinear algebra (Strassen's 1980s tensor spectrum~\cite{Str86,Str88}), multiparty communication complexity and quantum entanglement~\cite{VC16,CVZ17}, Euclidean convex geometry~\cite{Euclid}, circuit complexity and memory-checking proofs~\cite{Wil13,BS13}, and arithmetic geometry~\cite{GR11,BC13}. The same geometric measure of shared indices bounds both computational cost and how much rank an integer tensor can lose when reduced modulo many primes at once.
 
 \endgroup
 \clearpage
@@ -345,6 +345,9 @@ Valiant's class $\VP$ collects polynomial families like the determinant whose de
 
 \clearpage
 
+\begingroup
+\linespread{1.04}\selectfont
+\setlength{\parskip}{0.24em}
 \section*{Why the same idea turns up in number theory}
 
 Start with two linearly independent rows:
@@ -356,7 +359,7 @@ Reduce every entry modulo $2$, and both rows collapse to $(1,1)$. Reduce modulo 
 The difference $7-1=6$ tells the whole story: $6$ is divisible by $2$ and $3$ but not by $5$. Here $6$ also happens to be $\det A$, so its prime factors pinpoint every prime where the rank drops. If you wanted the rows to collapse modulo $5$ as well while staying independent over the reals, the difference would need to be a nonzero multiple of $2\cdot3\cdot5=30$, pushing the $7$ up to at least $31$.
 
 \aside{What survives for tensors?}
-For a square integer matrix with independent rows ($\det A \neq 0$), $|\det A|$ is at least the product of all primes where the rows become dependent. Chapter~6 handles two simultaneous errors at $p = 2$, and Chapter~7 widens the ledger to all primes at once~\cite{ATG,Adelic,SimAdelic}, opening with a five-line warm-up showing how data compression (Kolmogorov complexity) proves Euclid's theorem on infinitely many primes~\cite{SP95,Blo26}. Replacing matrix rank with our geometric price of shared information, the integer tensor's size caps the total price lost across all primes combined, turning statements about many primes into one inequality.
+For a square integer matrix with independent rows ($\det A \neq 0$), $|\det A|$ is at least the product of all primes where the rows become dependent. Chapter~6 handles two simultaneous errors at $p = 2$, and Chapter~7 extends the comparison to all primes at once~\cite{ATG,Adelic,SimAdelic}, opening with a five-line warm-up showing how data compression (Kolmogorov complexity) proves Euclid's theorem on infinitely many primes~\cite{SP95,Blo26}. Replacing matrix rank with our geometric price of shared information, the integer tensor's size caps the total price lost across all primes combined, turning statements about many primes into one inequality.
 
 \aside{Counting primes.}
 The prime number theorem says the number of primes up to $x$ is roughly $x/\ln x$; the Riemann hypothesis claims a much tighter error bar, equivalent to all nontrivial zeros of the Riemann zeta function sitting on one vertical line. The December proof~\cite{ERH} argues by contradiction. If an off-line zero existed, some intervals would hold a slight surplus of weighted primes. The authors use those primes to mask digits of a list of numbers: Chapter~7's prime bound forces the cost of revealing those digits near zero, while a direct geometric argument shows the cost must grow with the number of hidden digits. Both bounds apply to one tensor, ruling out the off-line zero.
@@ -364,8 +367,8 @@ The prime number theorem says the number of primes up to $x$ is roughly $x/\ln x
 Companion preprints apply the same balance to repeated prime factors in $a+b=c$~\cite{ABC}, to polynomial relations among constants like $e$, $\pi$, and $\zeta(3) = 1 + 1/2^3 + 1/3^3 + \cdots$~\cite{Schanuel,OddZeta}, and (in a December~19, 2026 wave) to elliptic curves, the Birch and Swinnerton-Dyer rank conjecture, and the Tate conjecture~\cite{BSD,Tate26}.
 
 \aside{How to read this book together.}
-We assume a first course in linear algebra and build up the complexity theory and number theory as we go. As mathematician Tony Feng noted in December~2026, these proofs feel forbidding because they combine a new paradigm with famously hard theorems; the quickest way in is to test the paradigm on tiny classical puzzles first. Before each major 2026 proof, a warm-tinted \emph{Before the proof} card states the problem in plain English and shows how the rooms-on-a-map (or multi-prime) scorecard enters. Chapters~1--3 and~5--7 work out core mechanisms in full; Chapter~4 (after Section~4.1's tripod deep dive) and Chapters~8--10 are guided roadmaps flagging what you can check by hand and what we quote as a black box. Appendix~\ref{app:paper-trail} maps the book onto six reading-group meetings and tracks what Lean has checked.
-
+We assume a first course in linear algebra and build up the complexity theory and number theory as we go. As mathematician Tony Feng noted in December~2026, these proofs feel forbidding because they combine a new paradigm with famously hard theorems; the quickest way in is to test the paradigm on tiny classical puzzles first. Before each major 2026 proof, a warm-tinted \emph{Before the proof} card states the problem in plain English and shows how the Euclidean (or multi-prime) tensor bound enters. Chapters~1--3 and~5--7 work out core mechanisms in full; Chapter~4 (after Section~4.1's tripod deep dive) and Chapters~8--10 are guided roadmaps flagging what you can check by hand and what we quote as a black box. Appendix~\ref{app:paper-trail} maps the book onto six reading-group meetings and tracks what Lean has checked.
+\par\endgroup
 \clearpage
 \begingroup
 \setlength{\parskip}{0pt}
@@ -458,7 +461,7 @@ The root $q_s^{1/s}$ asks what factor, repeated $s$ times, would give $q_s$. For
 
 
 
-\subsection*{Two ways to share two bits}
+\subsection*{Two envelope games}
 For $2\times2$ matrices we can number rows and columns by $0$ and $1$. Give Alice the index pair for an entry of $X$, Ben the pair for an entry of $Y$ and Cora the pair for the corresponding output, written in reverse order. These are the three vertices of the triangle in the preface. Each person sees two bits. How much could they infer about one another's bits if we put each pair in a separate envelope?
 \begin{center}
 \begin{tabular}{@{}lcccc@{}}
@@ -609,7 +612,7 @@ Matrix multiplication takes two inputs, yet its table has three addresses becaus
 \]
 and zeros everywhere else. You can even read off the whole table from a black-box matrix multiplier: set a single entry of $X$ and a single entry of $Y$ to~$1$ and everything else to~$0$, and the output reveals that pair's slice of coefficients.
 
-\aside{One polynomial for all four outputs.}
+\aside{Writing all four outputs as a single polynomial.}
 Introduce a variable for each output, $u,v,w,z$ in row order. Multiply each output by its variable and add. We'll call these variables \emph{output readers}.
 \[
  u(ae+bg)+v(af+bh)+w(ce+dg)+z(cf+dh).
@@ -822,9 +825,9 @@ A tensor power pairs the labels on every wire. Each doubling doubles the side le
 \clearpage
 
 \section{Restriction, rank, and subrank}\label{sec:restriction}
-Before the formal rule, keep a concrete picture in mind. Think of each \emph{site} as a sealed room: for matrix multiplication, Alice sits in Room~1 with the entries of $X$, Ben sits in Room~2 with $Y$, and Cora sits in Room~3 to assemble the outputs~$C$. Additions and rescalings inside a single room are free, while each multiplication connecting Alice, Ben, and Cora acts like a courier touching all three rooms. Readers from computer science or cryptography will recognize this cost model: it is an algebraic cousin of multiparty communication complexity, and it matches linear secret-sharing protocols (where parties add shares locally for free and pay communication only for multiplications).
+Before the formal rule, keep a concrete picture in mind. Each \emph{site} holds one group of variables: for matrix multiplication, Alice holds the entries of $X$, Ben holds $Y$, and Cora holds the output readers~$Z$. Each participant can take arbitrary linear combinations of their own coordinates for free, while multiplying across sites is what costs resources. Readers from computer science or cryptography will recognize this cost model: it is an algebraic analogue of multiparty communication complexity, and it matches linear secret-sharing protocols (where parties add shares locally for free and pay communication only for multiplications).
 
-Read $A\ge B$ from left to right. Start with $A$, apply a separate linear map inside each room (at each site), and obtain $B$. For instance, $D_7\ge M_2$ says that seven independent couriers suffice for $2\times 2$ matrix multiplication. Formally, we say that $A\in V_1\otimes\cdots\otimes V_k$ \textbf{restricts to} $B\in W_1\otimes\cdots\otimes W_k$ if some linear maps $L_i\colon V_i\to W_i$ give
+Read $A\ge B$ from left to right. Start with $A$, apply a separate linear map at each site, and obtain $B$. For instance, $D_7\ge M_2$ says that seven independent scalar multiplications suffice for $2\times 2$ matrix multiplication. Formally, we say that $A\in V_1\otimes\cdots\otimes V_k$ \textbf{restricts to} $B\in W_1\otimes\cdots\otimes W_k$ if some linear maps $L_i\colon V_i\to W_i$ give
 \[
   B \;=\; (L_1 \otimes \cdots \otimes L_k)(A),
 \]
@@ -1064,12 +1067,12 @@ For general $N = 2^s$, the central slice $i + j + k = g$ (with $g = \lfloor 3(N+
     Q\bigl(M_2^{\otimes(sm + O_N(\log m))}\bigr) \;\ge\; r_N^m.
   \]
 \end{enumerate}
-Taking roots as $m \to \infty$ gives $\Qtilde(M_2) \ge r_N^{1/s}$, and letting $s \to \infty$ pushes the right-hand side to $4$. Behrend's sphere argument above still gives the sharper finite-$n$ bound in Theorem~\ref{thm:subrank-Mn}. We now know the build ceiling ($7$) and limiting yield ($4$) of $M_2$; Chapter~2 builds a general language of scorecards for testing bulk conversions across any number of sites.
+Taking roots as $m \to \infty$ gives $\Qtilde(M_2) \ge r_N^{1/s}$, and letting $s \to \infty$ pushes the right-hand side to $4$. Behrend's sphere argument above still gives the sharper finite-$n$ bound in Theorem~\ref{thm:subrank-Mn}. We now know the build ceiling ($7$) and limiting yield ($4$) of $M_2$; Chapter~2 builds a general language of monotone invariants for testing bulk conversions across any number of sites.
 
 % Chapter 2
 \chapter{The asymptotic spectrum of tensors}
 \label{ch:spectrum}
-In Section~1.3, multiplying two linear polynomials took three scalar multiplications, yet yielded only two independent products. Why did ordinary matrix rank spot that gap right away, while tying at~$4$ on $M_2$ and $D_4$? This chapter abstracts matrix rank into Strassen's \emph{asymptotic spectrum} of consistent tensor scorecards, then tests two natural upgrades (eigenvalues and slice rank) before geometry enters in Chapter~3.
+In Section~1.3, multiplying two linear polynomials took three scalar multiplications, yet yielded only two independent products. Why did ordinary matrix rank spot that gap right away, while tying at~$4$ on $M_2$ and $D_4$? This chapter abstracts matrix rank into Strassen's \emph{asymptotic spectrum} of consistent tensor invariants, then tests two natural upgrades (eigenvalues and slice rank) before geometry enters in Chapter~3.
 
 \section{From flattening ranks to spectral points}\label{sec:spectral-points}
 \aside{Two ways to take a matrix rank.}
@@ -1487,9 +1490,9 @@ How many slices does that make per group? Each coordinate $x_j$ appears with exp
 % Chapter 3
 \chapter{Euclidean geometry in the asymptotic spectrum}
 \label{ch:euclidean}
-Every matrix cut in Chapters~1--2 tied $2\times 2$ matrix multiplication ($M_2$) with four independent scalar products ($D_4$) at score~$4$. Why did matrix rank go blind? Because any cut chops all the rooms into just two camps and charges either $1$~bit or $0$~bits for every binary wire (score~$2$ if it crosses the fence, $1$ if it stays inside).
+Every matrix cut in Chapters~1--2 tied $2\times 2$ matrix multiplication ($M_2$) with four independent scalar products ($D_4$) at score~$4$. Why did matrix rank miss the difference? Because a flattening partitions the sites into two subsets and charges either $1$~bit or $0$~bits for every binary wire (score~$2$ if it crosses the partition, $1$ if it stays on one side).
 
-This chapter builds a richer geometric scorecard that assigns every pair of rooms a continuous distance, and prices multi-room broadcasts by the \emph{mean width} of their convex hull. Along the way, that flat Euclidean scorecard breaks matrix-cut ties on symmetric three-site tensors (like quantum $W$-states, worked out in Section~3.4) and four-site networks, and turns $3$D shadow counting into a one-line placement inequality. As a twist, flat triangles will turn out to keep $M_2$ and $D_4$ tied; Chapter~4 shows how stepping briefly off the flat plane onto a tripod breaks that tie, then returns to flat Euclidean maps for arithmetic circuits, sunflowers, and Fourier transforms.
+This chapter constructs a finer geometric price function that assigns every pair of sites a continuous Euclidean distance, and prices multi-site shared labels by the \emph{mean width} of their convex hull. That flat Euclidean price separates tensors that tie on every matrix cut (such as symmetric three-site $W$-states in Section~3.4 and four-site wire networks) and yields a short proof of $3$D projection inequalities. Flat triangles still leave $M_2$ and $D_4$ tied; Chapter~4 steps off the Euclidean plane onto a tripod metric to break that tie, then returns to flat Euclidean placements for arithmetic circuits, sunflowers, and Fourier transforms.
 
 \section{Logarithmic prices and the triangle inequality}
 Recall from Section~1.2 the binary wire $E_{AB}(2)$, where Alice and Ben share one bit ($00$ or $11$) while Cora gets nothing ($E$ for edge, $A, B$ for the endpoints, and $2$ for the two possible values).
@@ -1532,7 +1535,7 @@ Now join two binary wires at a middle site~$B$: one from $A$ to~$B$, and one fro
 \]
 So $d$ is always a \emph{pseudometric}: a detour through a third site can never beat a direct wire, though distinct sites can still sit at distance zero (as on the same side of a matrix cut). The hard question goes the other way: given a table of distances $d(A,B)$, when does an actual spectral point realize them?
 
-\lens{Communication \& entanglement}{In multiparty communication complexity, local maps inside each room are free local computation and shared indices measure bandwidth between rooms. In quantum information theory, the exact same rooms are separated physics labs trying to convert pairwise entangled Bell states $E_{AB}(2)$ into three-party GHZ states $D_2$ (both defined in the next section's box) using only local operations.}
+\lens{Communication \& entanglement}{In multiparty communication complexity, local maps at each site correspond to free local computation and shared indices measure communication between parties. In quantum information theory, the same sites are separated physics labs trying to convert pairwise entangled Bell states $E_{AB}(2)$ into three-party GHZ states $D_2$ (both defined in the next section's box) using only local operations.}
 
 \section{Vertex weights and three-site tensors}
 Start with three sites $A, B, C$ whose distances obey the triangle inequality. Try to match them with nonnegative vertex weights $w_A, w_B, w_C \ge 0$ so every wire costs the sum of its two endpoints: $d_{AB} = w_A + w_B$, $d_{BC} = w_B + w_C$, and $d_{AC} = w_A + w_C$. Add the two sides meeting at $A$ and subtract the opposite side. This counts $w_A$ twice and cancels the other two weights, giving
@@ -2068,7 +2071,7 @@ We now have flat Euclidean tensor prices in hand: continuous wire lengths, mean 
 \addtocontents{toc}{\protect\tocpart{Part II \textperiodcentered\ Complexity bounds and existence of Euclidean prices}}
 \chapter{Matrix multiplication, circuits, sunflowers, and FFTs}
 \label{ch:shapes}
-Chapter~3 showed how to price tensors by placing rooms on a geometric map. Now we apply geometric prices to four major problems in complexity and combinatorics. Each proof picks a site configuration tailored to the problem, compares the price of the target tensor against what a small decomposition can carry, and reads off a lower bound.
+Chapter~3 showed how to price tensors by assigning each site a point in Euclidean space. Now we apply geometric prices to four major problems in complexity and combinatorics. Each proof picks a site configuration tailored to the problem, compares the price of the target tensor against what a small decomposition can carry, and reads off a lower bound.
 
 \begin{center}
 \small
@@ -2085,13 +2088,13 @@ Section & Shape & Problem & Headline bound \\
 \end{tabularx}
 \end{center}
 
-Section~4.1 begins with a deliberate twist: stepping briefly onto a hub-and-spoke tripod before returning to flat Euclidean maps for Sections~4.2--4.4.
+Section~4.1 begins by using a non-Euclidean tripod metric before returning to flat Euclidean placements for Sections~4.2--4.4.
 
 \section{Matrix multiplication (\texorpdfstring{$\omega = 9/4$}{omega = 9/4}) on a tripod}\label{sec:tripod}
-\begin{proofintro}{Matrix multiplication ($\omega = 9/4$)}{Hub-and-spoke map prices}
+\begin{proofintro}{Matrix multiplication ($\omega = 9/4$)}{Tripod metric prices}
 \textbf{The problem.} What is the true exponent $\omega$ of $n\times n$ matrix multiplication? Schoolbook multiplication uses $n^3$, Strassen cut that to $n^{2.81}$, and for half a century the lower bound stayed stuck at the trivial $n^2$ because every matrix cut ties $M_2$ with four scalar products $D_4$.
 
-\textbf{How tensor geometry enters.} Rather than placing Alice, Ben, and Cora on a flat triangle,~\cite{MM94} puts them at the three tips of a Y-shaped tripod meeting at a central hub: on that non-Euclidean road map, a three-way shared bit earns a parallel-resistance discount relative to pairwise wires, breaking the tie and pinning down $\omega = 9/4$.
+\textbf{How tensor geometry enters.} Rather than placing Alice, Ben, and Cora on a flat triangle,~\cite{MM94} puts them at the three tips of a Y-shaped tripod meeting at a central hub: under that non-Euclidean metric, a three-way shared bit earns a parallel-resistance discount relative to pairwise wires, breaking the tie and pinning down $\omega = 9/4$.
 \end{proofintro}
 
 Return to Chapters~1 and~2's opening puzzle: can a spectral point give $F(M_2) > 4 = F(D_4)$? Taking base-$2$ logarithms turns that into $H(M_2) > H(D_4)$. Place Alice, Ben, and Cora at pairwise distance~$2$ from one another. In $M_2$, the three pairwise wires cost $2 + 2 + 2 = 6$. Writing $w$ for the price of a single bit shared by all three ($D_2$), two shared bits ($D_4$) cost $2w$, so breaking the tie asks whether $w$ can drop strictly below~$3$.
@@ -2124,7 +2127,7 @@ Not automatically. Assign vertex weights $0$ at~$O$ and $1, 1, 1$ at the three t
 
 More generally, let the three arms have positive lengths $a, b, c > 0$ with total length $L = a + b + c$, so the three pairwise tip-to-tip wires cost $a+b$, $b+c$, and $c+a$ (totaling $2L$). Vertex weights charge~$L$ for a three-way shared bit. How far \emph{below}~$L$ can a spectral price push the cost~$w$ of a shared bit while keeping every pairwise wire price fixed?
 
-\subsection*{One tripod, two electrical measurements}
+\subsection*{Electrical resistance on a tripod}
 \begin{background}{resistors}{How current splits}
 A resistor of resistance~$a$ passes current $I = V/a$ under a voltage drop~$V$, and the effective resistance of a network between two terminals is the applied voltage divided by the total current. In series, the same current runs through both resistors, so the voltage drops add to $(a+b)I$ and the resistance is $a + b$. In parallel, both resistors see the same voltage and their currents add to $V/a + V/b$, so the \emph{reciprocals} add (see Lyons and Peres~\cite[Chapter~2]{LP16} for general networks).
 \end{background}
@@ -2255,10 +2258,10 @@ Put those pieces together, and the proof of $\omega = 9/4$ in~\cite{MM94} runs b
 Under $\omega=9/4$, the limiting cost of building $M_2$ is $\Rtilde(M_2)=2^{9/4}\approx4.757$, while the limiting yield in reverse is $\Qtilde(M_2)=4$. You cannot convert back and forth without loss, a gap called \emph{irreversibility}~\cite{CVZ21}. From here on, Sections~4.2--4.4 and Chapters~5--10 leave tripods behind and use only flat Euclidean distances.
 
 \section{Arithmetic circuits, \texorpdfstring{$\VP \neq \VNP$}{VP != VNP}, and the permanent}
-\begin{proofintro}{Valiant's hierarchy ($\VP \neq \VNP$) and the permanent}{Euclidean map prices on a grid}
+\begin{proofintro}{Valiant's hierarchy ($\VP \neq \VNP$) and the permanent}{Euclidean prices on a grid}
 \textbf{The problem.} Gaussian elimination computes an $n\times n$ determinant in $O(n^3)$ steps, yet flipping all minus signs to plus signs turns it into the permanent, for which no fast algorithm is known. Valiant's algebraic $\VP$ versus $\VNP$ problem asks whether any polynomial-size arithmetic circuit can compute the permanent (or other $\VNP$-complete polynomials).
 
-\textbf{How tensor geometry enters.} Pin the variables of an $n\times n$ grid polynomial to an actual $n\times n$ Euclidean grid of rooms, where every grid edge is a shared wire. Any small arithmetic circuit splits into a sum of low-width pieces whose Euclidean shipping fee cannot keep up with the full grid's total wire cost~\cite{Grid,Perm}.
+\textbf{How tensor geometry enters.} Place the variables of an $n\times n$ grid polynomial on the integer points of an $n\times n$ Euclidean grid, where each grid edge is a shared wire. Any small arithmetic circuit decomposes into a sum of low-width tensors whose Euclidean price cannot match the full grid's total wire cost~\cite{Grid,Perm}.
 \end{proofintro}
 
 A circuit can reuse the result of a gate. A \textbf{formula} is a tree, so a repeated expression must appear twice. For example, to compute $x^8$ a circuit squares $x$, then $x^2$, then $x^4$. A formula needs eight copies of $x$. More generally, repeated squaring takes $O(\log d)$ gates for $x^d$, while a formula needs at least $d$ copies of $x$.
@@ -2297,10 +2300,10 @@ The companion paper~\cite{Perm} extends this method to the polynomial summing ov
 
 \Needspace{14\baselineskip}
 \section{The Erd\H{o}s--Rado sunflower conjecture}
-\begin{proofintro}{The Erd\H{o}s--Rado sunflower conjecture}{Euclidean map prices on grouped words}
+\begin{proofintro}{The Erd\H{o}s--Rado sunflower conjecture}{Euclidean prices on clustered sites}
 \textbf{The problem.} A \emph{sunflower} is a collection of $r$ sets whose pairwise intersections all equal one common core. Since 1960, Erd\H{o}s and Rado conjectured that more than $C_r^k$ sets of size~$k$ always force an $r$-sunflower, while the best pre-2026 bound still carried an extra $(\log k)^k$ factor.
 
-\textbf{How tensor geometry enters.} Turn each $k$-set into a length-$k$ word and place $r$ copies on separate clusters of pinned rooms~\cite{Sunflower}. In a sunflower-free family, the only passing $r$-word stacks are trivial repeats sharing one label across all clusters, and comparing the combined convex hull against the individual clusters caps the family size exponentially in~$k$.
+\textbf{How tensor geometry enters.} Turn each $k$-set into a length-$k$ word and place $r$ copies on $r$ well-separated clusters of sites in Euclidean space~\cite{Sunflower}. In a sunflower-free family, the only passing $r$-word stacks are trivial repeats sharing one label across all clusters, and comparing the combined convex hull against the individual clusters caps the family size exponentially in~$k$.
 \end{proofintro}
 
 Erd\H{o}s and Rado originally proved a factorial bound $k!(r-1)^k$. In 2020, Alweiss, Lovett, Wu, and Zhang~\cite{ALWZ21} (streamlined via coding and entropy by Rao~\cite{Rao20} and Tao~\cite{Tao20}) split the search in two: greedily pull out a core until the remaining sets are \emph{spread} (no subset shows up too often), then find $r$ disjoint petals. That cut the bound to $O(r\log(rk))^k$, leaving only the $\log k$ factor open.
@@ -2313,10 +2316,10 @@ The preprint~\cite{Sunflower} puts $r$ copies of $T_{\mathcal{F}}$ on $r$ well-s
 
 \Needspace{14\baselineskip}
 \section{Finite Fourier transforms and tape multiplication}
-\begin{proofintro}{Linear circuits for Fourier transforms and tape multiplication}{Euclidean map prices on a thin rectangle}
+\begin{proofintro}{Linear circuits for Fourier transforms and tape multiplication}{Euclidean prices on a thin rectangle}
 \textbf{The problem.} Cooley and Tukey's 1965 fast Fourier transform computes an $N$-point transform in $O(N\log N)$ linear gates, yet for sixty years nobody could prove even a mildly superlinear lower bound without restricting scalar sizes. Similarly, on a Turing tape, could integer multiplication beat $O(n\log n)$?
 
-\textbf{How tensor geometry enters.} On two rooms, a Fourier matrix ties a plain permutation matrix. Copying the row and column indices onto the four corners of a thin $1\times L$ rectangle breaks the tie: the Fourier matrix pays strictly more than any permutation, opening a gap that forces $\Omega(N\sqrt{\log N})$ gates~\cite{FFT,IntMult}.
+\textbf{How tensor geometry enters.} On two sites, an invertible Fourier matrix has the same price as a permutation matrix. Copying the row and column indices onto the four corners of a thin $1\times L$ rectangle breaks the tie: the Fourier matrix pays strictly more than any permutation, opening a gap that forces $\Omega(N\sqrt{\log N})$ gates~\cite{FFT,IntMult}.
 \end{proofintro}
 
 \begin{background}{fourier}{Fourier transforms and circuit size}
@@ -2401,10 +2404,10 @@ The tensor-geometry proofs in Section~3.6 and Sections~4.2--4.4 all relied on Ch
 \label{ch:diagonal}
 Chapters~3 and~4 took Euclidean map prices on faith; to see why they must exist, start with a one-paragraph riddle. Suppose a compiler promises to shorten any program of size~$S$ while keeping its numerical answer within $1$ of the original. You write a sneaky program that reads its own source code, asks the compiler for its shortened twin, runs that twin, and adds $2$ to the output. If the shortened program returns $17$, your program returns $19$, catching the compiler in a lie.
 
-\begin{proofintro}{Why do Euclidean map prices exist at all?}{Self-checking programs and Strassen duality}
-\textbf{The problem.} Chapters~3 and~4 assumed we can always assign consistent, compatible shipping-fee scorecards matching Euclidean distances in every dimension (Theorem~\ref{thm:euclid-price}). Ordinary matrix cuts give only $1$D distances, and quantum functionals break down at four points. Why should valid scorecards exist in arbitrarily high Euclidean dimension?
+\begin{proofintro}{Why do Euclidean tensor prices exist?}{Self-checking programs and Strassen duality}
+\textbf{The problem.} Chapters~3 and~4 assumed we can always assign consistent, compatible spectral prices matching Euclidean distances in every dimension (Theorem~\ref{thm:euclid-price}). Ordinary matrix cuts give only $1$D distances, and quantum functionals break down at four points. Why should valid spectral prices exist in arbitrarily high Euclidean dimension?
 
-\textbf{How the proof works.} Argue by contradiction using that same compiler riddle: suppose Euclidean map prices stopped working past some dimension~$k$. By Strassen's duality, that missing $(k+1)$-st direction hands us a uniform algorithm to compress arbitrary circuits. We then build one self-checking program that reads its own code, checks its compressed version via offline memory sorting, and shifts the answer by a known bundle of wires, forcing a logical contradiction~\cite{Euclid}.
+\textbf{How the proof works.} Argue by contradiction using that same compiler riddle: suppose Euclidean prices stopped working past some dimension~$k$. By Strassen's duality, that missing $(k+1)$-st direction hands us a uniform algorithm to compress arbitrary circuits. We then build one self-checking program that reads its own code, checks its compressed version via offline memory sorting, and shifts the answer by a known bundle of wires, forcing a logical contradiction~\cite{Euclid}.
 \end{proofintro}
 
 To turn that missing-dimension contradiction into a real proof~\cite{Euclid}, we combine four classical ideas:
@@ -2623,7 +2626,7 @@ That contradiction rules out any largest dimension $k$, and Lemma~7.1 and Theore
 \label{ch:two-error}
 The difference between $15$ and $16$ is small in the usual sense. The difference between $0$ and $16$ is small in another sense. They agree in their last four binary digits. Equivalently, their difference is divisible by $2^4$.
 
-Chapter~5 ran its self-checking contradiction over a single fixed field, where repacking a compressed computation was exact ($F = \widehat{Z}$). Now we move to integer entries and ask what happens when we allow two completely different errors at once: one small in ordinary magnitude and one divisible by a large power of two~\cite{ATG}. Even for a $2\times 2$ matrix, their combined effect on rank can be surprising, and extending that stability to four-site tensors immediately explains a sudden phase transition in sums of squares modulo~$4$ versus modulo~$8$. (Chapter~7 will then widen the ledger from $p = 2$ to all primes at once.)
+Chapter~5 ran its self-checking contradiction over a single fixed field, where repacking a compressed computation was exact ($F = \widehat{Z}$). Now we move to integer entries and ask what happens when we allow two completely different errors at once: one small in ordinary magnitude and one divisible by a large power of two~\cite{ATG}. Even for a $2\times 2$ matrix, their combined effect on rank can be surprising, and extending that stability to four-site tensors immediately explains a sudden phase transition in sums of squares modulo~$4$ versus modulo~$8$. (Chapter~7 then extends this comparison from $p = 2$ to all primes at once.)
 
 \section{Rank stability under real and 2-adic errors}
 Start with $4I_2$. Putting a $1$ in the upper right leaves the determinant equal to $16$. So does putting a $16$ in the lower left instead. Make both changes and the determinant becomes $4\cdot4-1\cdot16=0$. The same cancellation works for any $m$.
@@ -2744,7 +2747,7 @@ which breaks as $h$ grows (where $E = 2^{h-o(h)}$ as in Chapter~5), since a subl
 \begin{proofintro}{Products of sums of squares modulo $4$ vs.\ modulo $8$}{Two-error arithmetic prices}
 \textbf{The problem.} How many squares of integer bilinear forms are needed so $\sum_s B_s(x,y)^2$ agrees with $(\sum_{i=1}^n x_i^2)(\sum_{j=1}^n y_j^2)$ coefficientwise modulo~$m$? Modulo~$4$, a clever XOR coloring needs only $n$ squares. Bump the modulus by a single bit to $m = 8$, and the count suddenly jumps to $n^{\sqrt{2}+o(1)}$.
 
-\textbf{How tensor geometry enters.} Unfolding the quartic polynomial puts its four indices at the four corners of a square. Modulo~$4$, cross terms of size~$4$ vanish; modulo~$8$, they survive and produce an integer tensor agreeing entrywise mod~$2$ with two crossed wires. ``Arithmetic tensor geometry'' here simply means our rooms-on-a-map price still holds when we allow mod-$2$ congruences, forcing the $\sqrt{2}$ exponent~\cite{ATG,Kho26}.
+\textbf{How tensor geometry enters.} Unfolding the quartic polynomial puts its four indices at the four corners of a square. Modulo~$4$, cross terms of size~$4$ vanish; modulo~$8$, they survive and produce an integer tensor agreeing entrywise mod~$2$ with two crossed wires. ``Arithmetic tensor geometry'' here simply means our Euclidean tensor price still holds when we allow mod-$2$ congruences, forcing the $\sqrt{2}$ exponent~\cite{ATG,Kho26}.
 \end{proofintro}
 
 A famous identity known to Brahmagupta as early as $628\,\mathrm{CE}$ shows that the product of two sums of two squares is again a sum of two squares:
@@ -2868,7 +2871,7 @@ The final term $4 E_x E_y$ vanishes modulo~$4$, which is why modulo~$4$ was easy
 
 Applying the \emph{integral} crossing decomposition~\cite{Kho26} (extending~\cite[Appendix~B]{Anth26}, see also~\cite{Sra26}) writes $E_x E_y$ as a sum of at most $n^{\sqrt{2}+o(1)}$ products of bilinear forms. Polarization then finishes the construction.
 
-So far we pushed a single prime, $p = 2$, and kept all prices in base-$2$ bits. Next, Chapter~7 widens the ledger to balance \emph{all} primes simultaneously, opening with a classic toy argument showing why data compression and prime numbers live in the same world.
+So far we pushed a single prime, $p = 2$, and kept all prices in base-$2$ bits. Next, Chapter~7 extends the comparison to \emph{all} primes simultaneously, opening with a classic toy argument showing why data compression and prime numbers live in the same world.
 \FloatBarrier
 
 % Chapter 7
@@ -2891,12 +2894,12 @@ Push the exact same coding argument one step further (encoding an incompressible
 \aside{Wait: isn't that just counting?}
 In a December~2026 exchange~\cite{Blo26}, Timothy Gowers raised the exact objection a sharp reading-group member should raise right here: for Euclid's theorem, Kolmogorov complexity is simply dressing up an elementary counting proof, since at most $(\log_2 N + 1)^k$ integers up to~$N$ factor into $k$ fixed primes and $(\log_2 N + 1)^k < N$ for large~$N$.
 
-Thomas Bloom's reply gets to the heart of the second half of this book. Phrasing a counting bound in the language of \emph{compression and efficiency} changes which questions you think to ask next: how do we measure efficiency across separate rooms, what happens when we allow small errors, and what happens when we charge separately at every prime? As one of the December~2026 preprints puts it~\cite{Tate26}, computational complexity is a subtle, multi-room refinement of the pigeonhole principle.
+Thomas Bloom's reply gets to the heart of the second half of this book. Phrasing a counting bound in the language of \emph{compression and efficiency} changes which questions you think to ask next: how do we measure efficiency across separate sites, what happens when we allow small errors, and what happens when we charge separately at every prime? As one of the December~2026 preprints puts it~\cite{Tate26}, computational complexity is a subtle, multi-site refinement of the pigeonhole principle.
 
 \aside{Notation gear-shift for the rest of the book.}
 From here on we switch from base-$2$ logarithms ($\log_2$, in bits) to natural logarithms ($\ln$, in \emph{nats}), because Euler's formulas and prime-counting derivatives are cleaner in base~$e$: a doubling now adds $\ln 2$ instead of~$1$. From Section~7.4 onward (and throughout Chapters~8--10), $h(T)$ means the \emph{height} of a tensor (using $H_{\mathrm{ent}}$ whenever we mean Shannon entropy), and $F_v(T)$ means a local norm at place~$v$ (think of a prime~$p$ or~$\infty$, defined in Section~7.4; not a spectral point).
 
-In Chapters~7--10, we replace single-string Kolmogorov complexity with Chapter~3's rooms-on-a-map scorecard. Keep the picture simple: a rank-$q$ integer matrix is two rooms placed one unit apart, carrying global shipping fee $\ln q$, and any prime~$p$ where the matrix collapses grants a discount below $\ln q$. Just as a finite list of primes would let us compress integers too cheaply, a hypothetical counterexample to the Riemann hypothesis, the $abc$ conjecture, or the Tate conjecture would let us compress or transmit a multi-room tensor more cheaply than its real size permits.
+In Chapters~7--10, we replace single-string Kolmogorov complexity with Chapter~3's Euclidean tensor prices. For a concrete picture, a rank-$q$ integer matrix corresponds to two sites placed one unit apart, with global price $\ln q$, and any prime~$p$ where the matrix drops in rank lowers its local price below $\ln q$. Just as a finite list of primes would let us compress integers too cheaply, a hypothetical counterexample to the Riemann hypothesis, the $abc$ conjecture, or the Tate conjecture would let us represent a multi-site tensor modulo primes at a lower combined price than its real norm permits.
 
 \section{Divisibility depth and the product formula}
 To turn that prime-$p$ discount into a real inequality, plain mod-$p$ rank is too coarse: reduction modulo~$p$ forgets how \emph{deeply} a matrix fails to have full rank. Consider two $2\times 2$ integer matrices, both with odd entries; subtracting the first row from the second, and then the first column from the second, reduces them to diagonal form:
@@ -3080,7 +3083,7 @@ Four technical ingredients explain the wording of Theorem~\ref{thm:adelic}:
 \end{itemize}
 
 \begin{theorem}[Adelic comparison, 2026 preprint~\cite{Adelic}]\label{thm:adelic}
-Let $K$ be a number field with no real embeddings (every embedding $K \hookrightarrow \C$ has nonreal image, as for $\Q(i)$). There exists a global geometric functional $H$ on tensors placed in $\R^2$ over $K$, measured in natural logs with $H(D_I(q)) = W(I)\ln q$. For each $\lambda > 0$ and each place $v$ of $K$, there is also a probability distribution on local functionals $P_v$ over $K_v$ (invariant under shifting all room positions in $\R^2$) obeying three rules:
+Let $K$ be a number field with no real embeddings (every embedding $K \hookrightarrow \C$ has nonreal image, as for $\Q(i)$). There exists a global geometric functional $H$ on tensors placed in $\R^2$ over $K$, measured in natural logs with $H(D_I(q)) = W(I)\ln q$. For each $\lambda > 0$ and each place $v$ of $K$, there is also a probability distribution on local functionals $P_v$ over $K_v$ (invariant under translating all site positions in $\R^2$) obeying three rules:
 \begin{enumerate}
   \item $H$ is scale-invariant, homogeneous of degree~$1$ under planar dilations, additive under $\otimes$, and nonincreasing under restrictions. It combines direct sums on $S$ by $\soft_{W(S)}$ when $W(S) > 0$ (and $\soft_0 = \max$ at a single point).
   \item Each $P_v$ adds under $\otimes$, gives every nonzero scalar $c$ the value $\lambda\ln|c|_v$, and never increases under local linear maps of operator norm at most~$1$ (largest singular value at most~$1$ at infinite places; entrywise $|L_{ij}|_v \le 1$ at finite places). It combines direct sums on $S$ by $\soft_{W(S)}$ at finite places $v \nmid \infty$ (with $\soft_0 = \max$ when $W(S) = 0$) and by $\soft_{W(S)+\lambda/2}$ at infinite places $v \mid \infty$.
@@ -3232,7 +3235,7 @@ Each branch in Figure~\ref{fig:adelic-branches} records a different piece of inf
 \begin{proofintro}{The extended Riemann hypothesis (ERH)}{Multi-prime balance across all primes at once}
 \textbf{The problem.} The Prime Number Theorem says there are roughly $x/\ln x$ primes up to~$x$. The Riemann hypothesis (and its extension to number fields) says the error never drifts much beyond $\sqrt{x}$, equivalent to all nontrivial zeros of the zeta function sitting on the line $\Re s = 1/2$.
 
-\textbf{How tensor geometry enters.} Build one integer tensor whose entries hide secret base-$q$ digits behind random masks. On one hand, uncovering those digits directly has a rigid geometric shipping fee. On the other hand, an off-line zero creates a persistent prime surplus across an interval; under Chapter~7's multi-prime balance (``adelic comparison''), all those primes together discount the tensor's price by more than its ordinary real size can afford, forcing a contradiction~\cite{ERH}.
+\textbf{How tensor geometry enters.} Build one integer tensor whose entries hide secret base-$q$ digits behind random masks. On one hand, uncovering those digits directly has a positive geometric price. On the other hand, an off-line zero creates a persistent prime surplus across an interval; under Chapter~7's multi-prime balance (``adelic comparison''), all those primes together discount the tensor's price by more than its ordinary real size can afford, forcing a contradiction~\cite{ERH}.
 \end{proofintro}
 
 How could a bound on price loss across primes say anything about how many primes exist? This chapter splits into two halves: Sections~8.1--8.2 cover classical number theory you can work through by hand, while Sections~8.3--8.4 trace how~\cite{ERH} turns a hypothetical zero off the critical line into a contradiction with Chapter~7's prime bound.
@@ -4152,7 +4155,7 @@ We started in the preface with a simple rank test that killed a bad $10$-number 
 
 Breaking that tie meant paying attention to \emph{who shares which bit}. With every pair of sites at distance~$2$, a bit shared by all three corners costs $3$ in the plane, tying $M_2$ and $D_4$ again. On a three-armed tripod, the parallel-resistance discount drops that price to $8/3$, separating $M_2$ from $D_4$ and producing the lower-bound exponent $6 \div (8/3) = 9/4$. Placing sites on a square grid, separated clusters, or a thin rectangle applies the same geometric principle to circuits, the permanent, sunflowers, and Fourier transforms, while Chapter~5's self-checking programs explain why those Euclidean prices exist in arbitrary dimension.
 
-In the second half of the book, we kept the geometry and added arithmetic, starting with two-error stability at $p = 2$ on sums of squares and then widening the ledger to balance all primes at once. Whenever an integer tensor drops in price modulo many primes simultaneously, its real size caps the combined loss across all primes together. That single balance sheet drove every number-theory chapter: a hypothetical off-line zero of $\zeta_K(s)$ made hidden digits too cheap to unmask; violating $abc$ triples made locating a secret slot too cheap; and $2$-adic Galois symmetries forced polynomial relations among periods to survive detours around zero. Finally, the December~19 preprints brought Chapter~7's complexity-as-pigeonhole theme full circle, turning a nonalgebraic cohomology class into an impossible communication protocol and extending height-versus-prime balance to elliptic curves.
+In the second half of the book, we kept the geometry and added arithmetic, starting with two-error stability at $p = 2$ on sums of squares and then extending the comparison to all primes at once. Whenever an integer tensor drops in price modulo many primes simultaneously, its real size caps the combined loss across all primes together. That multi-prime height inequality drove every number-theory chapter: a hypothetical off-line zero of $\zeta_K(s)$ made hidden digits too cheap to unmask; violating $abc$ triples made locating a secret slot too cheap; and $2$-adic Galois symmetries forced polynomial relations among periods to survive detours around zero. Finally, the December~19 preprints brought Chapter~7's complexity-as-pigeonhole theme full circle, turning a nonalgebraic cohomology class into an impossible communication protocol and extending height-versus-prime balance to elliptic curves.
 
 \section{Problems}
 Problems~1--12 are short chapter warm-ups; Problems~13--20 are deeper extensions. Full solutions begin on page~\pageref{sec:solutions}.
@@ -4371,7 +4374,7 @@ Each meeting is meant to last about an hour. Spend the first ten minutes working
 \emph{At the board:} Work Chapter~8's base-$5$ masked-digit table and check $(1, 0) + (1, 0) = (2, 1)$ mod~$9$.
 \emph{Try:} Problems~9, 12, and~20.
 
-\aside{Meeting 6: Loops, Schanuel, elliptic curves, and bonus detours.}
+\aside{Meeting 6: Loops, Schanuel, elliptic curves, and Appendix~B.}
 \emph{Read:} Chapter~10, plus whichever half of Appendix~\ref{app:connections} appeals to the group (B.1--B.2 or B.3--B.5).
 \emph{At the board:} Compute the mod-$4$ Galois matrices on $i$ and $\sqrt[4]{2}$, check Schanuel at $m = 2$ and $m = 5$, list Hoffman's weight-$6, 7$ tuples (Section~10.4), and trace Section~10.5's Tate-conjecture sketch.
 \emph{Try:} Problem~10.
@@ -4405,10 +4408,10 @@ Ch. & Core question & Depth & Classical foundation & 2026 preprints \\
 Section~11.4 enumerates the late-2026 tensor-geometry wave covered here. \emph{Proved}/\emph{Deep dive} rows work out full mechanisms (spectrum, mean width, boxes, tripod, memory checking, self-reference, two-error halving, mod-$8$ squares, matrix adelic balance); \emph{Roadmap} rows prove classical arguments by hand and quote the long 2026 reductions as marked black boxes.
 
 \aside{What depends on what.}
-All 2026 claims are under active review (Section~11.4 details Lean coverage). They branch from two trunks:
+All 2026 claims are under active review (Section~11.4 details Lean coverage). They build on two core comparison theorems:
 \begin{itemize}[leftmargin=*,itemsep=0.5pt,topsep=1pt]
-  \item \emph{Euclidean trunk:} \cite{Euclid} builds Euclidean prices via Chapter~5's self-reference, powering~\cite{Grid,Perm,Sunflower,FFT,IntMult}. Matrix multiplication splits: $\omega \le 9/4$ has standalone algorithms~\cite{NineFourths,ABVZ26} (plus~\cite[\S 11.3]{MM94}), while $\omega \ge 9/4$ uses~\cite{MM94}'s tripod rigidity.
-  \item \emph{Arithmetic trunk:} \cite{ATG} adds two-error stability and~\cite{Adelic,SimAdelic} lift it to simultaneous adelic comparisons, feeding four branches: ERH~\cite{ERH}; $abc$, Vojta, Beal, powerful gaps~\cite{ABC,Vojta,SpecHeight,Beal,EMW}; periods, Schanuel, odd zetas~\cite{Monodromy,Schanuel,OddZeta}; and the Dec.~19 elliptic-curve and Tate wave~\cite{BSD,Sha,EllRH,Tate26}.
+  \item \emph{Euclidean prices:} \cite{Euclid} builds Euclidean prices via Chapter~5's self-reference, powering~\cite{Grid,Perm,Sunflower,FFT,IntMult}. Matrix multiplication splits: $\omega \le 9/4$ has standalone algorithms~\cite{NineFourths,ABVZ26} (plus~\cite[\S 11.3]{MM94}), while $\omega \ge 9/4$ uses~\cite{MM94}'s tripod rigidity.
+  \item \emph{Adelic comparison:} \cite{ATG} adds two-error stability and~\cite{Adelic,SimAdelic} lift it to simultaneous adelic comparisons, feeding four application areas: ERH~\cite{ERH}; $abc$, Vojta, Beal, powerful gaps~\cite{ABC,Vojta,SpecHeight,Beal,EMW}; periods, Schanuel, odd zetas~\cite{Monodromy,Schanuel,OddZeta}; and the Dec.~19 elliptic-curve and Tate wave~\cite{BSD,Sha,EllRH,Tate26}.
 \end{itemize}
 
 \FloatBarrier
@@ -4610,7 +4613,7 @@ where $B$ is a $3\times 3$ symmetric matrix measuring how fast the slice bends i
  W \;=\; \frac{1}{8\pi}\int_\Sigma 16\pi G\rho\,dA \;=\; 2GM,
  \qquad M \;:=\; \int_\Sigma \rho\,dA.
 \]
-In units with $c = 1$, $2GM$ is the \emph{Schwarzschild radius} (the event-horizon radius of a non-rotating spherical black hole of mass~$M$)~\cite[Corollary~3.4]{Thr26}, with $M$ the total proper energy on the slice. Keep both feet on the ground, though: this identity says nothing about whether an event horizon forms, nor about how much energy a computer burns. It is a neat geometric rhyme: the same curvature integral that measures a shared bit in $\R^4$ also equals $2GM$ on a momentarily static slice of general relativity.
+In units with $c = 1$, $2GM$ is the \emph{Schwarzschild radius} (the event-horizon radius of a non-rotating spherical black hole of mass~$M$)~\cite[Corollary~3.4]{Thr26}, with $M$ the total proper energy on the slice. Keep both feet on the ground, though: this identity says nothing about whether an event horizon forms, nor about how much energy a computer burns. It is a striking coincidence of formulas: the same curvature integral that measures a shared bit in $\R^4$ also equals $2GM$ on a momentarily static slice of general relativity.
 
 \backmatter
 \chapter*{A guide to the notation}
