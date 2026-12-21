@@ -1,4 +1,4 @@
-"""Exact checks for Eight, Seven, Four. Python 3.9+ with no dependencies."""
+"""Exact checks for Chapter 1 (Matrix multiplication as a tensor) of Tensor Geometry for Humans. Python 3.9+ with no dependencies."""
 from collections import Counter
 from itertools import combinations, product
 

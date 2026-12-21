@@ -1,28 +1,27 @@
-# Eight, Seven, Four
+# Tensor Geometry for Humans
 
 [Open the book](eight-seven-four.pdf) · [Try the lab](lab.html) · [Edit the source](eight-seven-four.tex)
 
-The ordinary rule for multiplying two 2 × 2 matrices uses **eight** scalar multiplications. Strassen uses **seven**. Reverse the question. If someone offers to multiply two matrices for you, how many independent products can you coax out of the result?
+*A Guide to Recent AI Math Breakthroughs*
 
-For one 2 × 2 multiplication the answer is two. Double the side length *s* times starting at one. The *s*th root of the number of products you can recover tends to **four**. Chapter 1 explains why. Problem 13 finishes the argument for a single copy.
+The [preface](eight-seven-four.pdf#page=3) explains how tensor geometry came up in the 2026 proofs about matrix multiplication, arithmetic circuits and the distribution of primes. The book assumes a first course in linear algebra. It introduces complexity theory and number theory as they arise.
 
-## Where to start
+## Digital companions
 
-You’ll use linear maps, matrix rank, logarithms and basic algorithms. Later chapters use some calculus and probability. A short [Preliminaries](eight-seven-four.pdf#page=7) chapter reviews fields, matrix products, tensors and limiting rates, and the preface links to nine optional background notes (including quantum states and the number theory used later). No physics course is assumed.
+The print exercises are self-contained. The six optional activities below run offline. Keep the HTML file beside the PDF to use its page links. These links refer to the 156-page standalone edition.
 
-| If you’re curious about… | Read | Try |
-| --- | --- | --- |
-| Why seven products suffice | [§§1.1–1.3](eight-seven-four.pdf#page=9), pp. 1–7 | [Multiply](lab.html#multiply) and [Layers](lab.html#layers) |
-| Ghost triangles and a small spellchecker | [§1.4](eight-seven-four.pdf#page=15), pp. 7–12 | [Extract](lab.html#triangles), then look at the voxels on p. 28 |
-| Strassen’s asymptotic spectrum & the eñe product | [§1.5](eight-seven-four.pdf#page=20), pp. 12–17 | Tables in §1.5 and Problem 1 |
-| A square that defeats a rule for triangles | [Chapter 2](eight-seven-four.pdf#page=26), pp. 18–36 | [Measure](lab.html#rulers) and Problems 2–4 |
-| VP vs. VNP, sunflowers, and Fourier transforms | [§2.8](eight-seven-four.pdf#page=40), pp. 32–36 | Problems 11 and 14 |
-| A computation checking its own work | [Chapter 3](eight-seven-four.pdf#page=45), pp. 37–43 | [Verify](lab.html#historytrace) and Problem 5 |
-| How two changes can halve the rank | [Chapter 4](eight-seven-four.pdf#page=52), pp. 44–58 | [Perturb](lab.html#errors) and Problems 6–8, 15 |
+| In the book | Activity |
+| --- | --- |
+| [§1.1 · Strassen’s seven multiplications](eight-seven-four.pdf#page=11) | [Multiply](lab.html#multiply) shows how a product contributes to several outputs. |
+| [§1.2 · Bilinear maps as tensors](eight-seven-four.pdf#page=14) and [§2.1 · Spectral points](eight-seven-four.pdf#page=27) | [Layers](lab.html#layers) shows which inputs contribute to an output and how ranks change when we exchange axes. |
+| [§1.4 · Ghost triangles](eight-seven-four.pdf#page=22) | [Extract](lab.html#triangles) shows why three pairs of letters can produce a fourth word. |
+| [§3.5 · Crossed wires](eight-seven-four.pdf#page=48) and [§4.1 · The tripod](eight-seven-four.pdf#page=54) | [Measure](lab.html#rulers) compares two norms and varies the length of a tripod arm. |
+| [§5.3 · Memory verification](eight-seven-four.pdf#page=67) | [Verify](lab.html#historytrace) sorts a memory trace in two orders. |
+| [§6.1 · Rank stability under two errors](eight-seven-four.pdf#page=72) | [Perturb](lab.html#errors) changes two entries of a matrix separately and together. |
 
-From Chapter 4 (including [Bose’s law, logarithmic circles and prime derivatives](eight-seven-four.pdf#page=65) in §4.7, pp. 57–58), choose [prime counts](eight-seven-four.pdf#page=67) (pp. 59–70), [prime powers in a sum](eight-seven-four.pdf#page=79) (pp. 71–80) or [loops and polynomial relations](eight-seven-four.pdf#page=89) (pp. 81–89). Each of Chapters 5–7 introduces the conjectures from scratch, marks what was established before 2026, and sketches how the 2026 preprints apply Chapter 4’s framework. [Chapter 8](eight-seven-four.pdf#page=98) has fifteen problems, worked solutions and a guide to the papers ([§8.4](eight-seven-four.pdf#page=103) includes short cryptographic notes and links to the formalization notes), and [Appendix A](eight-seven-four.pdf#page=105) (pp. 97–101) gives a plain-English paper trail from 1937 to December 2026.
+The later chapters cover [adelic comparison across all primes](eight-seven-four.pdf#page=81) (opening with a Kolmogorov-complexity warm-up on infinitely many primes), [the extended Riemann hypothesis](eight-seven-four.pdf#page=93), [the *abc* conjecture, Vojta, and Beal](eight-seven-four.pdf#page=106) and [periods, transcendence, and elliptic curves](eight-seven-four.pdf#page=118) (including the December 19 BSD and Tate conjecture wave). Chapter 11 contains [20 problems](eight-seven-four.pdf#page=131), [solutions](eight-seven-four.pdf#page=134) and a [guide to the sources](eight-seven-four.pdf#page=138). Problem 18 compares the information in two views of a solid, Problem 19 gives an elementary pivot-positions proof of the tensor-rank box theorem, and Problem 20 derives two number-theory corollaries (pairwise gcds and square factors of $n!+1$).
 
-Page numbers in the text are printed page numbers. Links count the eight front pages too. Keep `lab.html` beside `eight-seven-four.pdf`. All six experiments run offline.
+[Appendix A](eight-seven-four.pdf#page=140) gives a six-meeting reading-group plan and paper dependency map. [Appendix B](eight-seven-four.pdf#page=142) covers statistical estimation, curvature and heat flow. The [notation guide](eight-seven-four.pdf#page=150) links symbols to their definitions.
 
 ## Check the examples
 
@@ -36,7 +35,15 @@ python3 -B examples.py
 python3 -B board_checks.py
 ```
 
-The first two scripts check Strassen’s identity, Problem 13’s $15^2$ hyperplane pairs over $\mathbb{F}_2$, the spellchecker, Behrend’s sphere, the leading coefficient, the §1.5 cut table, the missing voxel, Batcher’s network, the soft rank calculations, the masked digit, and length-two Witt addition. The last three check Chapter 3’s AND-gate tensor, signed counts, and memory trace (`trace.py`), Chapter 4’s rank halving, XOR sums of squares, an extended Theorem 4.4 rounding test, and Problems 14–15’s finite checks (`examples.py`), and §4.3’s symmetrized tensor alongside the combinatorial grid/sheet reformulation from `marking-a-board.tex` (`board_checks.py`). These are finite checks. The asymptotic arguments are in the book and the cited papers.
+| Script | Checks |
+| --- | --- |
+| `chapter_one.py` | Strassen’s products, the three-word example and all 225 pairs of hyperplanes over the two-element field in Problem 13 |
+| `worked.py` | The coefficients of M₂, the polynomial product, the spectral points in §2.1, Behrend’s sphere, the missing voxel and the entropies in Problem 18, 512 tripods, the sorting network, soft rank counts, the masked digit, Witt addition and the constants in Appendix B |
+| `trace.py` | The AND gate, signed counts and memory trace in Chapter 5 |
+| `examples.py` | Rank halving, sums of squares, rounding in Theorem 6.3 and the finite examples for Problems 14–15 |
+| `board_checks.py` | The symmetrized tensor in §6.3 and the related grid calculation |
+
+These checks cover finite examples. The proofs of limiting statements are in the book and the cited papers.
 
 ## Rebuild the book
 

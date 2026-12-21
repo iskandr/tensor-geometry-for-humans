@@ -1,0 +1,38 @@
+% Third page of the main contents. The original two pages stay together.
+\newcommand{\appendixguidetitle}{Guide to Appendices}
+\newcommand{\appendixchoice}[3]{%
+  \hyperref[#1]{\textbf{\ref*{#1}\quad #2}} & #3 & \pageref{#1}\\}
+\newcommand{\companioncontents}{%
+  \clearpage
+  \hypertarget{companions}{}%
+  \pdfbookmark[1]{\appendixguidetitle}{appendix-guide}%
+  {\noindent\Large\bfseries\color{ink}\appendixguidetitle\par}
+  \vspace{5pt}
+  {\small\color{ink}\noindent
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
+     \appendixchoice{app:paper-trail}{Reading-group guide}{Six-meeting plan and paper dependency map.}
+     \appendixchoice{app:connections}{Statistics \& curvature}{Inverse-variance weighting, curvature, and heat flow.}
+     \appendixchoice{print:C}{Meeting-1 handout}{Two-page board warm-up sheet for the first meeting.}
+     \appendixchoice{print:D}{Board workshop}{Extending Section~6.3's chessboard to $k$ axes and 7-sheet gadgets.}
+   \end{tabular*}\par}
+  \vspace{10pt}
+  {\noindent\large\bfseries\color{ink}Companion appendices\par}
+}
+\newcommand{\companionkey}{%
+  \par\vfill
+  {\color{rulegray}\hrule height .5pt}
+  \vspace{7pt}
+  {\small\color{slate}\noindent
+   All four appendices are optional. Appendix~C is formatted as a two-page
+   board warm-up for Meeting~1. Appendix~D reproduces the original
+   \href{https://github.com/rain-1/8-7-4}{\texttt{rain-1/8-7-4}} chessboard
+   workshop note, extending Section~6.3 to $k$~axes and fault-tolerant
+   rectangles (pages~4--5 recap Section~6.3 and can be skimmed). The three
+   other upstream notes overlap heavily with Chapters~1--10 and are archived
+   separately, with their standalone arguments folded into Chapter~11
+   (Problems~19 and~20).\par
+   \smallskip\noindent
+   \textbf{Page numbers.} Appendix~D retains the local page numbers (1--10) of
+   the original note inside the frame; use those for internal cross-references
+   and the bottom margin for this volume.\par}%
+}

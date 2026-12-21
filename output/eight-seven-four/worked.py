@@ -1,12 +1,12 @@
-"""Worked examples for Chapters 1–6. Run with python3 worked.py.
+"""Worked examples for Chapters 1–9 and Appendix B. Run with python3 worked.py.
 
 The examples print intermediate values, and assertions check the printed book.
 No packages beyond the Python standard library are needed.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import permutations, product
-from math import comb, dist, log, sqrt
+from math import comb, dist, isclose, log, log2, pi, sqrt
 
 from chapter_one import extra_triangles, ordinary, seven
 
@@ -37,6 +37,28 @@ def multiplication():
     print('§1.1  Strassen, before and after changing one entry', before, after)
 
 
+def lookup_table():
+    """§1.2 Construct M₂ by asking where each pair of input entries goes."""
+    # Each coefficient tensor entry T[i][j][k] belongs to output k.
+    units = [tuple(int(i == j) for i in range(4)) for j in range(4)]
+    tensor = [[ordinary(x, y) for y in units] for x in units]
+    layers = [[[tensor[i][j][k] for j in range(4)] for i in range(4)] for k in range(4)]
+    for tab, expected in zip(layers, ['ae bg', 'af bh', 'ce dg', 'cf dh']):
+        pairs = [a + b for i, a in enumerate('abcd') for j, b in enumerate('efgh')
+                 if tab[i][j]]
+        assert ' '.join(pairs) == expected
+        assert sum(map(sum, tab)) == 2
+    assert tensor[1][3][1] == 1 and tensor[1][2][1] == 0
+    y = (5, 6, 7, 8)
+    for b, answer in [(2, 22), (3, 30)]:
+        x = (1, b, 3, 4)
+        result = tuple(sum(tab[i][j] * x[i] * y[j] for i, j in product(range(4), repeat=2))
+                       for tab in layers)
+        assert result == seven(x, y) == ordinary(x, y)
+        assert result[1] == answer
+    print('§1.2  M₂ has four coefficient matrices with two ones each. Upper right:', layers[1])
+
+
 def polynomial_product():
     """§1.3 Worked Example: Karatsuba product (a + bt)(c + dt), R(T)=3, Q(T)=2."""
     a, b, c, d = 2, 3, 5, 7
@@ -45,11 +67,38 @@ def polynomial_product():
     assert (low, middle, high) == (10, 29, 21) and middle == a * d + b * c
     # 3 x 4 flattening with rows (u, v, w) and columns (ac, ad, bc, bd).
     flat_z = [[1, 0, 0, 0], [0, 1, 1, 0], [0, 0, 0, 1]]
-    # 2 x 6 flattening with rows (a, b) and columns (uc, ud, vc, vd, wc, wd).
-    flat_x = [[1, 0, 0, 1, 0, 0], [0, 0, 1, 0, 0, 1]]
+    # 2 x 6 flattening with rows (a, b) and columns (cu, cv, cw, du, dv, dw).
+    flat_x = [[1, 0, 0, 0, 1, 0], [0, 1, 0, 0, 0, 1]]
     assert rank(flat_z) == 3 and rank(flat_x) == 2
+    assert flat_z == [[int(i+j == k) for i,j in product(range(2), repeat=2)]
+                      for k in range(3)]
+    assert flat_x == [[int(i+j == k) for j,k in product(range(2), range(3))]
+                      for i in range(2)]
     print('§1.3  Polynomial product', (low, middle, high),
           '  Flattening ranks (z | xy, x | yz)', (rank(flat_z), rank(flat_x)))
+
+
+def spectral_points():
+    """§2.1 Compute both rank functions from the nonzero tensor entries."""
+    poly = {(i,j,i+j) for i,j in product(range(2), repeat=2)}
+    d2 = {(i,i,i) for i in range(2)}
+    d3 = {(i,i,i) for i in range(3)}
+    direct = poly | {(2+i,2+j,3+k) for i,j,k in d2}
+    paired = {(2*i+a,2*j+b,2*k+c) for i,j,k in poly for a,b,c in d2}
+
+    def cut(tensor, axis):
+        # Dropping unused zero columns doesn't affect rank.
+        def column(entry):
+            return entry[:axis] + entry[axis+1:]
+        rows = sorted({entry[axis] for entry in tensor})
+        cols = sorted({column(entry) for entry in tensor})
+        ones = {(entry[axis], column(entry)) for entry in tensor}
+        return rank([[int((r,c) in ones) for c in cols] for r in rows])
+
+    for axis, expected in [(2, [2,3,5,6]), (0, [2,2,4,4])]:
+        assert [cut(t, axis) for t in [d2, poly, direct, paired]] == expected
+        assert cut(d3, axis) == 3
+    print('§2.1  Rows indexed by output or first input give (2,3,5,6) and (2,2,4,4)')
 
 
 def behrend_sphere():
@@ -71,7 +120,7 @@ def behrend_sphere():
 
 
 def cuts():
-    """§1.5 Cut-rank table for two wires and four-party shared bit D_2."""
+    """§2.1 Cut-rank table for two wires and four-party shared bit D_2."""
     pairs = list(product(range(2), repeat=2))
     wire_ranks, shared_ranks = [], []
     for rows in [(0, 1), (0, 2), (0, 3)]:
@@ -91,26 +140,26 @@ def cuts():
         wire_ranks.append(rank(w_mat))
         shared_ranks.append(rank(d_mat))
     assert wire_ranks == [4, 1, 4] and shared_ranks == [2, 2, 2]
-    print('§1.5  Cut ranks (ij|kl, ik|jl, il|jk)  Two wires', wire_ranks, '  D_2', shared_ranks)
+    print('§2.1  Cut ranks (ij|kl, ik|jl, il|jk)  Two wires', wire_ranks, '  D_2', shared_ranks)
 
 
 def geometry():
-    """§§2.3–2.4 Equilateral triangle + center weights, and 3-4-5 mean width."""
-    # §2.3: equilateral triangle of side 1 plus its center.
+    """§§3.3–3.4 Equilateral triangle + center weights, and 3-4-5 mean width."""
+    # §3.3: equilateral triangle of side 1 plus its center.
     verts = [(0.0, 0.0), (1.0, 0.0), (0.5, sqrt(3) / 2), (0.5, 1 / (2 * sqrt(3)))]
     weights = [0.5, 0.5, 0.5, 1 / sqrt(3) - 0.5]
     for i in range(4):
         for j in range(i + 1, 4):
             assert abs(dist(verts[i], verts[j]) - (weights[i] + weights[j])) < 1e-12
-    # §2.4 & Problem 2: collinear triple and 3-4-5 right triangle.
+    # §3.4 & Problem 2: collinear triple and 3-4-5 right triangle.
     a, b = (0, 0), (5, 0)
     prices = [(dist(a, b) + dist(b, c) + dist(c, a)) / 2 for c in [(2, 0), (1.8, 2.4)]]
     assert prices == [5, 6] and 2 * prices[1] == 12
-    print('§2.4  Mean width on segment and 3-4-5 triangle', *prices)
+    print('§3.4  Mean width on segment and 3-4-5 triangle', *prices)
 
 
 def shadows():
-    """§2.6 Missing voxel 000 and Loomis-Whitney inequality."""
+    """§3.6 Missing voxel 000 and Loomis-Whitney inequality."""
     points = [(0, 0, 0), (0, 0, 1), (0, 1, 0), (1, 0, 0)]
     alphabet = ("CB", "AO", "TR")
     words = ["".join(pair[bit] for pair, bit in zip(alphabet, p)) for p in points]
@@ -127,7 +176,20 @@ def shadows():
             row = pairs.index((p[i], p[j]))
             plain[row][p[k]] = named[row][index] = 1
         assert rank(plain) == 2 and rank(named) == 3
-    print('§2.6  Each shadow has rank 2 before naming and 3 after. 4 squared <= 3 cubed.')
+    print('§3.6  Each shadow has rank 2 before naming and 3 after. 4 squared <= 3 cubed.')
+
+    def entropy(values):
+        counts = Counter(values)
+        n = sum(counts.values())
+        return sum(c / n * log2(n / c) for c in counts.values())
+
+    # Problem 18. The top and front pixels together identify a single cube.
+    for cubes, expected_top, expected_extra in ((points, 1.5, 0.5), (points[1:], log2(3), 0)):
+        top = entropy((x, y) for x, y, z in cubes)
+        both = entropy(((x, y), (x, z)) for x, y, z in cubes)
+        assert isclose(top, expected_top)
+        assert isclose(both - top, expected_extra, abs_tol=1e-12)
+        print(f'Problem 18  {len(cubes)} cubes: top {top:.4f} bits, front adds {both-top:.4f} bits')
 
 
 def network(keys):
@@ -142,18 +204,68 @@ def network(keys):
     return states
 
 
+def tripods():
+    """§4.1 and Appendix B. Check the bound's arithmetic, including equality."""
+    for arms in product(range(1, 9), repeat=3):
+        a, b, c = arms
+        ab, ac, bc = a + b, a + c, b + c
+        assert (ab + ac - bc, ab + bc - ac, ac + bc - ab) == (2*a, 2*b, 2*c)
+        resistance = 1 / sum(Fraction(1, x) for x in arms)
+        price = sum(arms) - resistance
+        ratio = (ab + ac + bc) / price
+        assert ratio <= Fraction(9, 4)
+        assert (ratio == Fraction(9, 4)) == (a == b == c)
+        weights = [resistance / x for x in arms]
+        assert sum(weights) == 1
+        assert sum(x * w**2 for x, w in zip(arms, weights)) == resistance
+        if a == b == 1:
+            assert price == c + Fraction(3, 2) + Fraction(1, 4*c + 2)
+        if arms == (1, 1, 1):
+            assert price == Fraction(8, 3) and 6 - 2*price == Fraction(2, 3)
+        if arms == (1, 1, 4):
+            assert ratio == Fraction(54, 25) and resistance == Fraction(4, 9)
+        if arms == (2, 1, 3):
+            assert price == Fraction(60, 11) and ratio == Fraction(11, 5)
+            assert [11*w for w in weights] == [3, 6, 2]
+    print('§4.1  Checked 512 tripods, equality only at equal arms')
+
+
+def shared_bit():
+    """Appendix B and Problem 17. Compare independent formulas for the constants."""
+    for d in range(2, 33):
+        a = Fraction(d, 2)
+        second_moment = a * (a + 1) / (2*a * (2*a + 1))
+        information = d*d * (4*second_moment - 1)
+        ratio = d*(d - 1) / (d - Fraction(1, d))
+        assert information == ratio == Fraction(d*d, d + 1)
+    for s, r in product(range(1, 9), repeat=2):
+        area = pi*r**2 + 2*r*s
+        disk = pi*(r + s/pi)**2
+        assert isclose(disk - area, s**2/pi)
+    r = 2
+    area = 2*pi**2*r**3
+    curvature = 6/r**2
+    width = curvature*area/(8*pi)
+    heat = curvature*area / (6*(4*pi)**1.5)
+    temperature = 3*(area/r**3) / (2*pi*(3*area/r**2))
+    assert isclose(width, 3*pi)
+    assert isclose(heat, sqrt(pi)/2) and isclose(heat, width/(6*sqrt(pi)))
+    assert isclose(temperature, 1/(4*pi)) and isclose(temperature*width, 3/4)
+    print('App. B  Fisher information, stadium area, sphere heat coefficient and temperature checked')
+
+
 def sorting():
-    """§3.3 Figure 3.2: Batcher's four-input bitonic sorter."""
+    """§5.3 Figure 5.2: Batcher's four-input bitonic sorter."""
     keys = ('A1', 'B2', 'A3', 'B4')
     for ordering in permutations(keys):
         assert network(ordering)[-1] == tuple(sorted(keys))
-    print('§3.3  All 24 input orders passed. Each layer for the book example')
+    print('§5.3  All 24 input orders passed. Each layer for the book example')
     for state in network(keys):
         print('    ', *state)
 
 
 def soft_counts():
-    """§§4.4–4.5 Smith normal form soft count and Proposition 4.4 bound."""
+    """§§7.2–7.3 Smith normal form soft count and Proposition 7.1 bound."""
     for m, expected in [(2, Fraction(3, 2)), (4, Fraction(5, 4))]:
         orig = [[1, 1], [1, 1 + m]]
         a = [row[:] for row in orig]
@@ -164,14 +276,14 @@ def soft_counts():
         assert a == [[1, 0], [0, m]]
         count = sum(Fraction(1, a[i][i]) for i in range(2))
         assert count == expected
-        # Proposition 4.4 at lambda = 1: ln(2 / count) <= ln ||T||_F - (1/2) ln 2.
+        # Proposition 7.1 at lambda = 1: ln(2 / count) <= ln ||T||_F - (1/2) ln 2.
         frob_sq = sum(x * x for row in orig for x in row)
         assert log(2 / float(count)) <= 0.5 * log(frob_sq) - 0.5 * log(2)
-        print('§4.4  Diagonal', (1, m), '  Soft count at 2', count)
+        print('§7.2  Diagonal', (1, m), '  Soft count at 2', count)
 
 
 def masked_digit():
-    """§5.4 & Problem 9: masked base-5 digit with q = m = 5, u = 7, c = 4."""
+    """§8.4 & Problem 9: masked base-5 digit with q = m = 5, u = 7, c = 4."""
     q = m = 5
     u, c = 7, 4
     outputs = []
@@ -184,11 +296,11 @@ def masked_digit():
         outputs.append(y)
     assert outputs == [7, 3132, 6257, 9382, 12507]
     assert {y % q for y in outputs} == {2}
-    print('§5.4  Five outputs with a single masked residue', outputs)
+    print('§8.4  Five outputs with a single masked residue', outputs)
 
 
 def witt_addition():
-    """§6.3 & Problem 12: length-two Witt addition at p = 3."""
+    """§9.3 & Problem 12: length-two Witt addition at p = 3."""
     p = 3
     teich = {0: 0, 1: 1, 2: -1}
 
@@ -205,19 +317,23 @@ def witt_addition():
     r1 = witt_add((1, 0), (1, 0))
     r2 = witt_add((2, 0), (2, 0))
     assert r1 == (2, 1) and r2 == (1, 2)
-    print('§6.3  Length-two Witt sums at p=3: (1,0)+(1,0)=', r1, '  (2,0)+(2,0)=', r2)
+    print('§9.3  Length-two Witt sums at p=3: (1,0)+(1,0)=', r1, '  (2,0)+(2,0)=', r2)
 
 
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run without -O to enable the checks.')
     multiplication()
+    lookup_table()
     polynomial_product()
     behrend_sphere()
+    spectral_points()
     cuts()
     geometry()
     shadows()
+    tripods()
     sorting()
     soft_counts()
     masked_digit()
     witt_addition()
+    shared_bit()

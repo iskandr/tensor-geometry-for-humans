@@ -1,0 +1,114 @@
+% Standalone reading-group note. Run pdflatex twice.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,newpxtext,newpxmath,microtype}
+\usepackage[letterpaper,top=.89in,bottom=.86in,left=1.03in,right=1.03in,headheight=23pt,headsep=15pt,footskip=27pt]{geometry}
+\usepackage{tikz,fancyhdr,booktabs,tabularx}
+\usepackage[colorlinks=true,allcolors=tealink,pdftitle={What can one corner see?},pdfsubject={An opening discussion for Tensor Geometry for Humans},pdfauthor={}]{hyperref}
+\definecolor{ink}{HTML}{14293D}
+\definecolor{tealink}{HTML}{005F5F}
+\definecolor{rust}{HTML}{A33717}
+\definecolor{slate}{HTML}{465A69}
+\definecolor{rulegray}{HTML}{BBCDCF}
+\definecolor{wash}{HTML}{E5F2F0}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textsc{\color{slate}Tensor Geometry for Humans}\quad\textcolor{tealink}{/}\quad\small\textit{Reading group}}
+\fancyhead[R]{\small\textsc{\color{tealink}\topic}}
+\fancyfoot[L]{\footnotesize\color{slate}\route}
+\fancyfoot[R]{\footnotesize\color{tealink}\thepage\enspace / \enspace 2}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.2em}
+\linespread{1.05}
+\newcommand{\heading}[1]{\par\vspace{2pt}{\color{tealink}\large\bfseries #1\par}\nopagebreak\vspace{-3pt}}
+\newcommand{\bigtitle}[1]{{\fontsize{25}{29}\selectfont\bfseries #1\par}}
+\newcommand{\cue}[1]{\textcolor{rust}{\bfseries #1}\enspace}
+\newcommand{\sources}[1]{\par\vfill{\color{rulegray}\hrule height .5pt}\smallskip
+{\footnotesize\color{slate}\raggedright #1\par}}
+\newcommand{\topic}{The triangle}
+\newcommand{\route}{Read alongside Sections~1.1--1.4, 2.1--2.2, 3.1--3.3 and 4.1.}
+\begin{document}\color{ink}
+\bigtitle{What can one corner see?}
+Seat three people at the corners of a triangle. In one game everyone gets the same two bits. In another, put an independent bit on each edge and give each person the two bits touching their corner. Give each of the four possible messages a coordinate. Can the players turn the second pattern into the first by taking linear combinations of their own coordinates?
+\par\smallskip
+\centerline{\begin{tikzpicture}[x=1cm,y=1cm,font=\small,line join=round]
+\begin{scope}[xshift=-3.6cm]
+\draw[fill=wash,draw=tealink!70,line width=.8pt] (-1.83,0)--(0,1.69)--(1.83,0)--cycle;
+\foreach \x/\y in {-1.83/0,0/1.69,1.83/0}{\fill[ink] (\x,\y) circle (2.3pt);}
+\node[above=3pt] at (0,1.69) {$(u,v)$};
+\node[left=4pt] at (-1.83,0) {$(u,v)$};
+\node[right=4pt] at (1.83,0) {$(u,v)$};
+\node[tealink] at (0,.44) {same pair};
+\node[below=15pt,ink] at (0,0) {\textbf{Four independent products}};
+\end{scope}
+\begin{scope}[xshift=3.6cm]
+\draw[rust,line width=1.1pt] (-1.83,0)--node[midway,above left=1pt] {$i$} (0,1.69)--node[midway,above right=1pt] {$k$} (1.83,0)--node[midway,below=1pt] {$j$}cycle;
+\foreach \x/\y in {-1.83/0,0/1.69,1.83/0}{\fill[ink] (\x,\y) circle (2.3pt);}
+\node[above=3pt] at (0,1.69) {$(k,i)$};
+\node[left=4pt] at (-1.83,0) {$(i,j)$};
+\node[right=4pt] at (1.83,0) {$(j,k)$};
+\node[below=15pt,ink] at (0,0) {\textbf{Two-by-two matrix multiplication}};
+\end{scope}
+\end{tikzpicture}}
+\smallskip
+On the left, each pair selects its own multiplication and its own output. On the right, read the two bottom labels as matrix addresses. The entries $X_{ij}$ and $Y_{jk}$ contribute to output $(i,k)$, which the top corner reads as $(k,i)$. There are eight triples $(i,j,k)$, but the two choices of $j$ contribute to the \emph{same} output.
+
+Separate any corner from the other two. Use its messages as rows and the other two corners' messages as columns. Mark each allowed combination with a one. Each nonempty column has a single one, and every row occurs, so both games have rank four across every cut. Yet the answer is \emph{no}. One call on the right yields only \emph{two} independent products. Chapter~1 explains why the yield climbs to four per doubling in the limit.
+
+\heading{What can seven tell us about a single wire?}
+Give one multiplication value one. Add values for separate blocks, multiply them when independent labels are paired, and never let local linear operations raise the value. Strassen showed that all such tests together decide which conversions are possible in bulk.
+
+Suppose each edge, or wire, has the same value $x$. The three independent bits give the triangle value $x^3$. Because the test multiplies across copies, $s$-th roots preserve it, so the limiting yield sets a floor while Strassen's seven multiplications set a ceiling.
+\[
+  \underbrace{4}_{\text{extract in bulk}}\ \leq\ x^3\ \leq\
+  \underbrace{7}_{\text{build in one call}}
+  \qquad\Longrightarrow\qquad 1 < x < 2.
+\]
+A cut assigns each edge either one or two, depending on whether it crosses the cut. A symmetric test needs intermediate values. Taking logarithms makes the values add along a route. If a detour could cost less than the direct wire, splicing its two wires at the middle corner would produce the direct wire and raise the price. That's the triangle inequality, and the reason geometry enters the book.
+
+\cue{Try at the board}Two cuts give one wire values $(2,1)$ and a second wire $(1,2)$. Taking the geometric mean gives $\sqrt{2}$ each. Their direct sum gets $\sqrt{3\cdot3}=3$. Which rule did we break?
+
+We need a rule that gets the lengths right \emph{and} works on every array. Even then, a surprise awaits in Section~4.1. Every flat triangle gives the two tasks above exactly the same value. What if we could add a hub that all three corners can reach cheaply?
+
+\sources{The argument adapts a step in \href{https://hexagonmath.org/pdf/2612.01557v1\#page=7}{Le Blanc, Theorem~4.2}. For earlier work see \href{https://doi.org/10.1515/crll.1988.384.102}{Strassen (1988)} and \href{https://arxiv.org/abs/1709.07851}{Christandl, Vrana and Zuiddam (2017)}. The latter constructed symmetric tests over the complex numbers.}
+\newpage
+\renewcommand{\topic}{From matrices to primes}
+\renewcommand{\route}{Read alongside Sections~2.3, 7.2--7.4, 8.4, 9.3 and 10.1.}
+\bigtitle{What survives a change of rules?}
+Put these two matrices on the board. Can we turn one into the other and back for free?
+\[
+ A=\begin{pmatrix}1&0\\0&2\end{pmatrix}
+ \hspace{2cm} B=\begin{pmatrix}1&0\\0&4\end{pmatrix}
+\]
+\cue{As operators}No. When the input and output use the same basis, changing that basis preserves eigenvalues. The lists $(1,2)$ and $(1,4)$ differ.
+
+\cue{As two-site tensors over the rationals}Yes. Double the second row, then halve it to go back. With independent row and column operations, only rank matters. Both ranks are two.
+
+\cue{Over the integers}We can double the row, but we can't undo that move. Modulo two, both lower entries vanish. Modulo four, $2$ survives and $4$ vanishes. We need to know how many factors of two were present.
+
+\heading{Why the same algebra keeps turning up}
+Return to the eigenvalue lists. Putting two matrices in separate blocks pools their lists. Combining them by a tensor product forms all pairwise products. Try summing the entries of each list, then try summing their squares.
+\par\smallskip
+\begingroup\centering\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}llrr@{}}\toprule
+ & Eigenvalues & Sum & Sum of squares\\\midrule
+$A$ & $1,2$ & $3$ & $5$\\
+$B$ & $1,4$ & $5$ & $17$\\
+Separate blocks & $1,2,1,4$ & $3+5=8$ & $5+17=22$\\
+All pairs & $1,4,2,8$ & $3\times 5=15$ & $5\times17=85$\\\bottomrule
+\end{tabular*}\par\endgroup
+The same pattern works for every positive integer power. Counting solutions over finite fields works this way too. Disjoint cases add their counts. Pairing any solution of one system with any solution of another multiplies the counts.
+
+Algebraists pack this all-pairs rule into polynomials such as $(1 - z)(1 - 2z)$ and power series (the \emph{e\~ne product} and \emph{big Witt ring}, an optional detour in Section~2.3 whose coordinates return in Chapter~9). Over the reals, one series can also store the answers to a sequence of Strassen's tests. The powers come naturally with a matrix; for a tensor we have to \emph{find} tests that respect every allowed conversion.
+
+\heading{Why primes belong in this book}
+A positive integer divisible by both $4$ and $3$ is at least $12$. Both divisibility tests constrain the \emph{same} number. A nonzero integer determinant lets us do the same. What about a tensor?
+
+The preprints in Chapter~7 use the size of one tensor to bound the combined losses at all primes. Could a counterexample let us recover more than this bound permits? In Chapter~8, try to recover a masked digit. In Chapter~9, locate a marked card in a stack.
+
+In Chapter~10 a lap around zero adds $2\pi i$ to the integral $z=\int_1^2 du/u$. If a polynomial vanishes at $z$ and still vanishes after every lap, how many roots does it have? To see why tensors enter, pair the list $(1,z)$ with itself. The result $(1,z,z,z^2)$ lets a linear test check any quadratic equation in $z$. The hard part is proving when the equation must survive.
+
+\sources{For the older connections see \href{https://arxiv.org/abs/1407.1813}{Ramachandran (2014)}, \href{https://arxiv.org/pdf/1911.09140\#page=14}{P\'erez-Marco (\S7)} and \href{https://arxiv.org/abs/2606.01395}{Barsky, P\'erez-Marco and Ramis (2026)}. \href{https://hexagonmath.org/2612.01557v1}{Le Blanc (\S\S4, 14)} compares the rules. The recent \href{https://github.com/openai/math}{OpenAI preprints} have varying levels of verification.}
+\end{document}

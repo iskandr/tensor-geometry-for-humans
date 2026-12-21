@@ -1,12 +1,12 @@
-"""Chapter 4 examples for Eight, Seven, Four -- Python 3.9+, standard library.
+"""Chapter 6 examples for Tensor Geometry for Humans -- Python 3.9+, standard library.
 
 Checks:
-  1. §4.1 & Problem 6: two-error rank halving and equation (4.1).
-  2. §4.3: XOR sum-of-squares expansion modulo 4 and the S_x^2 S_y^2 identity.
-  3. Extended numerical test of Theorem 4.4 (§4.2) and Chapter 8 checks:
+  1. §6.1 & Problem 6: two-error rank halving and equation (6.1).
+  2. §6.3: XOR sum-of-squares expansion modulo 4 and the S_x^2 S_y^2 identity.
+  3. Extended numerical test of Theorem 6.3 (§6.2) and Chapter 11 checks:
      perturbing one square x_0 y_0 -> x_0 y_0 + t x_1 y_1, plus Problem 14's
      binary subfield character table (F_8^*), Problem 15's two-error square
-     constants, and §8.4's twin-smooth prime examples.
+     constants, and §11.4's twin-smooth prime examples.
 """
 from collections import Counter
 from fractions import Fraction
@@ -17,7 +17,7 @@ from worked import rank
 
 
 def check_rank_halving():
-    """§4.1 Proposition 4.1 & Problem 6."""
+    """§6.1 Proposition 6.1 & Problem 6."""
     for n in (2, 3, 4, 5, 6):
         m = 2 * n
         mat = [[0] * n for _ in range(n)]
@@ -42,7 +42,7 @@ def check_rank_halving():
 
 
 def xor_expansion(n):
-    """§4.3: expand sum_c (sum_{i xor j = c} x_i y_j)^2 over the integers."""
+    """§6.3: expand sum_c (sum_{i xor j = c} x_i y_j)^2 over the integers."""
     terms = Counter()
     for s in range(n):
         for i, k in product(range(n), repeat=2):
@@ -54,14 +54,14 @@ def xor_expansion(n):
             raise AssertionError("Missing or incorrect diagonal coefficient")
     if any(c != 4 for c in terms.values()) or len(terms) != n * n * (n - 1) // 4:
         raise AssertionError("Unexpected off-diagonal coefficient")
-    # §4.3 text example: rows 0, 1 and columns 0, 2 give mixed coefficient 0.
+    # §6.3 text example: rows 0, 1 and columns 0, 2 give mixed coefficient 0.
     if n >= 4:
         assert terms.get((0, 1, 0, 2), 0) == 0
     return len(terms)
 
 
 def check_sos_identity():
-    """§4.3: Q = S_x^2 S_y^2 - 2(E_x S_y^2 + S_x^2 E_y) + 4 E_x E_y."""
+    """§6.3: Q = S_x^2 S_y^2 - 2(E_x S_y^2 + S_x^2 E_y) + 4 E_x E_y."""
     for n in (2, 3, 4):
         xs = [i + 1 for i in range(n)]
         ys = [2 * i - 1 for i in range(n)]
@@ -83,7 +83,7 @@ def square(form):
 
 
 def error_table(n, t):
-    """Extended test of Theorem 4.4 (§4.2): perturb x_0 y_0 -> x_0 y_0 + t x_1 y_1."""
+    """Extended test of Theorem 6.3 (§6.2): perturb x_0 y_0 -> x_0 y_0 + t x_1 y_1."""
     if n < 2:
         raise ValueError("The example uses two variables in each list.")
     delta = square({(0, 0): 1, (1, 1): t})
@@ -115,7 +115,7 @@ def check_rounding(n, t):
 
 
 def check_problems_14_15():
-    """Problems 14-15 & §8.4: verify F_8^* character table, two-error square constants, and twin-smooth primes."""
+    """Problems 14-15 & §11.4: verify F_8^* character table, two-error square constants, and twin-smooth primes."""
     # Problem 14: F_8^* = F_2[x]/(x^3+x+1)^* has odd order 7 (invertible in char 2).
     def mul8(a, b):
         r = 0
@@ -142,7 +142,7 @@ def check_problems_14_15():
         c_theta = 2 + 2 * log2(3) / theta
         assert theta > 0
         vals.append((q, round(theta, 4), round(c_theta, 2)))
-    # §8.4: twin-smooth prime examples p=7 (3-smooth) and p=31 (5-smooth).
+    # §11.4: twin-smooth prime examples p=7 (3-smooth) and p=31 (5-smooth).
     for p, bound in ((7, 3), (31, 5)):
         m = p * p - 1
         for q in (2, 3, 5):
@@ -157,19 +157,19 @@ def main():
     if not __debug__:
         raise RuntimeError("Run without -O to enable the checks.")
     bounds = check_rank_halving()
-    print("§4.1  Rank halving verified for n=2..6; eq. (4.1) on Problem 6:",
+    print("§6.1  Rank halving verified for n=2..6; eq. (6.1) on Problem 6:",
           [(k, round(lb, 4)) for k, lb in bounds])
     check_sos_identity()
-    print("\n§4.3  XOR squares     n     coefficients equal to 1     equal to 4")
+    print("\n§6.3  XOR squares     n     coefficients equal to 1     equal to 4")
     for n in (2, 4, 8, 16, 32):
         print(f"{n:23} {n*n:26} {xor_expansion(n):14}")
-    print("\nExtended test of Theorem 4.4 (§4.2): one perturbed square, n=32")
+    print("\nExtended test of Theorem 6.3 (§6.2): one perturbed square, n=32")
     print("       t   wrong mod 8      raw norm    residual norm   theta (b=q=1)")
     for t in (1, 2, 3, 4, 8, 101, 1000001):
         wrong, raw, small, theta = check_rounding(32, t)
         print(f"{t:8} {wrong:13} {raw:13.5g} {small:16.6f} {theta:15.6f}")
-    c8 = check_problems_14_15()
-    print("\nCh. 8  F_8^* table (Prob. 14), two-error square (Prob. 15) (q, theta, C_theta):", c8)
+    c11 = check_problems_14_15()
+    print("\nCh. 11 F_8^* table (Prob. 14), two-error square (Prob. 15) (q, theta, C_theta):", c11)
 
 
 if __name__ == "__main__":

@@ -1,11 +1,11 @@
-"""Combinatorial companion to §4.3 of Eight, Seven, Four. Run with python3 board_checks.py.
+"""Combinatorial companion to §6.3 of Tensor Geometry for Humans. Run with python3 board_checks.py.
 
-First checks the symmetrized 4-tensor Z_{ijkl} of §4.3 directly for the XOR
+First checks the symmetrized 4-tensor Z_{ijkl} of §6.3 directly for the XOR
 construction (showing why it passes modulo 4 but fails Z == T mod 2, i.e.,
 modulo 8). Then checks the equivalent grid/sheet formulation (cells, boxes,
 sheets, and residue intersection sets from the standalone essay
 marking-a-board.tex in this repository; that chessboard reformulation is not
-printed inside §4.3 of the revised 64-page edition).
+printed inside §6.3 of the revised edition).
 """
 from collections import Counter
 from itertools import combinations, combinations_with_replacement, product
@@ -78,7 +78,7 @@ def check_identity(shape, forms, q):
 
 
 def check_symmetrized_xor(n):
-    """§4.3: compute 2 Z_{ijkl} for the XOR bilinear forms and check mod 2."""
+    """§6.3: compute 2 Z_{ijkl} for the XOR bilinear forms and check mod 2."""
     # b_{ij}^{(s)} = 1 iff (i xor j) == s.
     # For fixed i,j,k,l: sum_s (b_{ij}^{(s)} b_{kl}^{(s)} + b_{il}^{(s)} b_{kj}^{(s)})
     # equals 1[i^j == k^l] + 1[i^l == k^j]. Since i^j==k^l <=> i^l==k^j, both agree!
@@ -95,7 +95,8 @@ def check_symmetrized_xor(n):
 
 
 def main():
-    assert __debug__, "Run without -O to enable the checks."
+    if not __debug__:
+        raise RuntimeError("Run without -O to enable the checks.")
     for n in (2, 4, 8):
         mismatches = check_symmetrized_xor(n)
         sheets = xor_sheets(n)

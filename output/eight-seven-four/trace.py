@@ -1,19 +1,19 @@
-"""Small exact checks for Eight, Seven, Four (Chapter 3: Checking a computation against itself).
+"""Small exact checks for Tensor Geometry for Humans (Chapter 5: Existence of Euclidean spectral prices).
 
-This script checks the AND-gate tensor (§3.2), the optional-checkbox signed
-count (§3.2 and Problem 5), the five-record memory trace (§3.3), and the
-two-branch subtraction Z - F (§3.5). Run with Python 3.9 or later.
+This script checks the AND-gate tensor (§5.2), the optional-checkbox signed
+count (§5.2 and Problem 5), the five-record memory trace (§5.3), and the
+two-branch subtraction Z - F (§5.5). Run with Python 3.9 or later.
 """
 from itertools import product
 
 
 def and_gate_tensor(x, y, z):
-    """§3.2: the 3-tensor A_{xyz} equal to 1 iff z = x AND y."""
+    """§5.2: the 3-tensor A_{xyz} equal to 1 iff z = x AND y."""
     return int(z == (x & y))
 
 
 def signed_count(free):
-    """§3.2 Worked Example: an optional checkbox on a no vote (g=1)."""
+    """§5.2 Worked Example: an optional checkbox on a no vote (g=1)."""
     return sum((-1) ** g for g, z in product(range(2), repeat=2)
                if z == 0 or (free and g == 1))
 
@@ -24,7 +24,7 @@ def problem5_sum(r):
 
 
 def memory_errors(last):
-    """§3.3 Figure 3.1: check consistency between accesses after sorting."""
+    """§5.3 Figure 5.1: check consistency between accesses after sorting."""
     events = [(1, 'A', 0, 7), (2, 'B', 0, 4), (3, 'A', 7, 2),
               (4, 'B', 4, 4), (5, 'A', last, last)]
     previous = {}
@@ -38,7 +38,7 @@ def memory_errors(last):
 
 
 def subtract_plan(extra_bit=False):
-    """§3.5: the second branch gets either one or two witnesses per contribution."""
+    """§5.5: the second branch gets either one or two witnesses per contribution."""
     plan = ((2, -1), (5, 3))
     result = []
     for a in range(2):
@@ -63,9 +63,9 @@ if __name__ == '__main__':
     assert memory_errors(7) == [(5, 'A', 2, 7)] and not memory_errors(2)
     assert subtract_plan() == [[1, 0], [0, 1]]
     assert subtract_plan(True) == [[3, -1], [5, 4]]
-    print('§3.2  AND-gate tensor extensions for inputs 00, 01, 10, 11', extensions)
-    print('§3.2  Signed count before and after freeing one bit', signed_count(False), signed_count(True))
-    print('§3.3  Stale read (time, cell, expected, observed)', memory_errors(7))
-    print('§3.3  After repair', memory_errors(2))
-    print('§3.5  Z - F with unique histories', subtract_plan())
-    print('§3.5  Z - F with a free bit in the second branch', subtract_plan(True))
+    print('§5.2  AND-gate tensor extensions for inputs 00, 01, 10, 11', extensions)
+    print('§5.2  Signed count before and after freeing one bit', signed_count(False), signed_count(True))
+    print('§5.3  Stale read (time, cell, expected, observed)', memory_errors(7))
+    print('§5.3  After repair', memory_errors(2))
+    print('§5.5  Z - F with unique histories', subtract_plan())
+    print('§5.5  Z - F with a free bit in the second branch', subtract_plan(True))

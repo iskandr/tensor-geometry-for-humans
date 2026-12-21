@@ -1,78 +1,158 @@
-# Eight, Seven, Four
+# Tensor Geometry for Humans
 
-[Read the book](output/pdf/eight-seven-four.pdf) · [Choose a reading path](output/eight-seven-four/READ-ME.md) · [Open the lab](output/eight-seven-four/lab.html) · [Get the course ZIP](output/eight-seven-four-course.zip)
+*A Guide to Recent AI Math Breakthroughs*
 
-Strassen multiplied two 2 × 2 matrices in seven multiplications. How much work can we get out of a matrix product if we run the question in reverse? The book starts there, then follows the same local operations into geometry, computation and arithmetic.
+[Read the book (156 pp.)](output/pdf/eight-seven-four.pdf) · [Print the collected edition (172 pp.)](output/pdf/eight-seven-four-collected.pdf) · [Reading-group & lab guide](output/eight-seven-four/READ-ME.md) · [Open the offline lab](output/eight-seven-four/lab.html) · [Download course ZIP](output/eight-seven-four-course.zip)
 
 ---
 
-## 1. Provenance and Licensing
+In late 2026, a wave of AI-generated preprints from OpenAI (building alongside Anthropic's October 2026 crossing decomposition and several human follow-ups) used one geometric idea—pricing multi-index tensors by pinning their sites onto a Euclidean map—to attack famous problems across both computational complexity and number theory: the matrix multiplication exponent ($\omega = 9/4$), $\mathrm{VP} \neq \mathrm{VNP}$ and the permanent, the Erdős–Rado sunflower conjecture, finite Fourier transforms, sums of squares modulo 8, the extended Riemann hypothesis, the $abc$ and Vojta conjectures, Beal's conjecture, periods and odd zeta values, Schanuel's conjecture, the Birch and Swinnerton-Dyer rank conjecture, and the Tate conjecture.
 
-This repository is a revised edition of **`rain-1/8-7-4`** (`git@github.com:rain-1/8-7-4.git`, commits on Dec 12 and Dec 14, 2026) and intentionally preserves its connection to that project.
+**Tensor Geometry for Humans** is a self-contained reading-group guide to how that formalism works and why the same scorecard connects five fields—multilinear algebra, communication complexity and quantum entanglement, convex geometry, circuit complexity and proof checking, and arithmetic geometry. It assumes only a first course in linear algebra (plus basic calculus/programming) and introduces complexity theory, $p$-adic numbers, zeta functions, and algebraic geometry as they arise, with twelve *Before the proof* orientation cards, thirteen background boxes, 26 TikZ diagrams, 20 worked problems with solutions, and a two-page notation guide.
 
-- **Upstream repository (`rain-1/8-7-4`):** The upstream repository contains **no `LICENSE` file and no license headers**, so its licensing terms are unknown (under default copyright law, unlicensed repositories are *All Rights Reserved*). This edition borrows heavily from `rain-1/8-7-4`—including the title, cover visual motif and palette, key worked examples (such as the Strassen table, the three-word triangle seed, the memory trace, the bitonic sort trace, and the voxel example), the offline interactive lab, and the Python companion scripts—and does not claim to be a clean-room rewrite or to sever ties with the original work.
+> **Start here:** Read the [Preface](output/pdf/eight-seven-four.pdf#page=3) for the big picture, see [how a matrix product becomes a tensor](output/pdf/eight-seven-four.pdf#page=14) in §1.2, and check [how two matrix ranks give different spectral points](output/pdf/eight-seven-four.pdf#page=27) in §2.1.
+
+---
+
+## Book overview & chapter roadmap
+
+The standalone edition ([output/pdf/eight-seven-four.pdf](output/pdf/eight-seven-four.pdf)) is **156 US Letter pages** organized into four parts, eleven chapters, and two appendices. Chapters 1–3, §4.1, and Chapters 5–7 work out the core mechanisms in full; §§4.2–4.4 and Chapters 8–10 are guided roadmaps that prove the classical engines by hand and flag which parts of the long 2026 proofs are quoted as black boxes.
+
+### Part I · Tensors, spectra, and Euclidean prices
+
+| Chapter | Link | What it covers |
+| --- | --- | --- |
+| **1 · Matrix multiplication as a tensor** | [p. 1](output/pdf/eight-seven-four.pdf#page=10) | Opens with the 8–7–4 puzzle (schoolbook 8, Strassen's 7, Behrend's asymptotic yield of 4), encodes bilinear maps as 3-tensors, defines restriction/rank/subrank, and works through single-copy obstructions and degeneration. |
+| **2 · The asymptotic spectrum of tensors** | [p. 18](output/pdf/eight-seven-four.pdf#page=27) | Builds Strassen's spectral points from flattening ranks, proves the max/min duality formulas for asymptotic rank and subrank, and tests two natural upgrades (eigenvalues/big Witt rings and Tao–Sawin slice rank). |
+| **3 · Euclidean geometry in the asymptotic spectrum** | [p. 28](output/pdf/eight-seven-four.pdf#page=37) | Turns wire scores into continuous distances, covers Christandl–Vrana–Zuiddam vertex weights at three sites, shows why weighted cuts fail on a square, introduces mean width and Euclidean prices, uses crossed wires to rule out non-Euclidean norms, and proves Loomis–Whitney and the Bollobás–Thomason box theorem. |
+
+### Part II · Complexity bounds and existence of Euclidean prices
+
+| Chapter | Link | What it covers |
+| --- | --- | --- |
+| **4 · Matrix multiplication, circuits, sunflowers, and FFTs** | [p. 45](output/pdf/eight-seven-four.pdf#page=54) | Steps off the flat plane onto a three-armed tripod (with Thrussell's parallel-resistance discount $w_* = L - R_{\mathrm{eff}}$) for $\omega = 9/4$, then returns to flat Euclidean maps on a square grid ($\mathrm{VP} \neq \mathrm{VNP}$ and the permanent), separated clusters (Erdős–Rado sunflowers), and a thin rectangle ($\Omega(N\sqrt{\log N})$ Fourier transforms and tape multiplication). |
+| **5 · Existence of Euclidean spectral prices** | [p. 56](output/pdf/eight-seven-four.pdf#page=65) | Proves Euclidean prices exist in arbitrary dimension via diagonalization: turning a missing dimension into circuit compression via Strassen duality, parsimonious tensor traces, offline memory verification with Batcher's sorting networks, and a self-referential controller. |
+
+### Part III · Integer tensors and multi-prime bounds
+
+| Chapter | Link | What it covers |
+| --- | --- | --- |
+| **6 · Integer tensors, two errors, and sums of squares** | [p. 63](output/pdf/eight-seven-four.pdf#page=72) | Moves to integer entries under simultaneous real and 2-adic errors, proves exact matrix rank halving, states modular comparison for tensors, and proves the sudden jump from $n$ squares mod 4 to $n^{\sqrt{2}+o(1)}$ squares mod 8. |
+| **7 · Adelic comparison across all primes** | [p. 72](output/pdf/eight-seven-four.pdf#page=81) | Opens with Schöning & Pruim's five-line Kolmogorov-complexity proof of infinitely many primes (and the Bloom–Gowers discussion), builds Smith normal form soft rank, lifts the product formula to adelic tensor comparison over number fields, and introduces Bose/Fermi prime-power weights, logarithmic circles, dual-number prime derivatives, and recording costs. |
+
+### Part IV · Applications to number theory
+
+| Chapter | Link | What it covers |
+| --- | --- | --- |
+| **8 · The extended Riemann hypothesis** | [p. 84](output/pdf/eight-seven-four.pdf#page=93) | Reviews Euler's product, von Mangoldt's explicit formula, and Stepanov–Bombieri's finite-field polynomial method, then traces how Dwork's prime weights and an off-line zero's prime surplus contradict the geometric recording cost of masked base-$q$ digits. |
+| **9 · The *abc* conjecture, Vojta, and Beal** | [p. 97](output/pdf/eight-seven-four.pdf#page=106) | Proves Mason–Stothers for polynomials, builds length-two Witt carries and the hidden-slot $abc$ tensor bound, connects $2g - 2 + |D|$ to Vojta and Bombieri–Lang, and outlines Fontaine-ring prime derivatives for explicit thresholds in Beal's conjecture, Fermat's Last Theorem, and gaps between powerful numbers. |
+| **10 · Periods, transcendence, and elliptic curves** | [p. 109](output/pdf/eight-seven-four.pdf#page=118) | Links monodromy loops and $2$-adic Galois symmetries via period orbits (proving Baker's theorem and elliptic period independence), introduces field derivations for Schanuel's inequality ($e, \pi, \ln\pi, e^\pi, \pi^e$), applies shuffles to odd zeta values ($\pi, \zeta(3), \zeta(5), \dots$), and closes with the December 19 wave on BSD, Tate–Shafarevich, elliptic-curve RH, and the Tate conjecture. |
+
+### Problems, appendices, and reference
+
+| Section | Link | What it covers |
+| --- | --- | --- |
+| **11 · Problems, solutions, and further reading** | [p. 122](output/pdf/eight-seven-four.pdf#page=131) | Summary, 20 graded problems with full solutions (including $Q(M_2) = 2$, $\mathbb{F}_{2^r}$ evaluation bounds, pivot-positions box theorem, and sunflower/gcd/$n!+1$ corollaries), cryptography connections, and Lean formalization status. |
+| **Appendix A · A reading-group guide and paper map** | [p. 131](output/pdf/eight-seven-four.pdf#page=140) | Six one-hour meeting plans with whiteboard warm-ups, plus a chapter-by-chapter dependency table separating classical theorems from 2026 preprint claims. |
+| **Appendix B · Statistical estimation, curvature, and heat flow** | [p. 133](output/pdf/eight-seven-four.pdf#page=142) | Optional detours inspired by Jay Thrussell's notes: inverse-variance estimation and parallel resistance, Fisher information ($d^2/(d+1)$), 4D scalar curvature, heat-kernel asymptotics, and the Schwarzschild radius constraint. |
+| **A guide to the notation & References** | [p. 141](output/pdf/eight-seven-four.pdf#page=150) | Two-page linked notation guide (including recycled letters and overloaded words) and 97 linked references. |
+
+---
+
+## The 2026 preprints covered
+
+This book covers the October–December 2026 tensor-geometry wave across three source groups (detailed in [§11.4](output/pdf/eight-seven-four.pdf#page=138) and [Appendix A.2](output/pdf/eight-seven-four.pdf#page=141)):
+
+- **Anthropic (Claude):** Appendix B of *A $2^{o(n)}$ time algorithm for 3-SAT* (Oct. 2026) introduced the crossing decomposition splitting two crossed wires with diagonal rank $n^{\sqrt{2}+o(1)}$, used in §3.5 and (in integral form) §6.3.
+- **OpenAI (`openai/math`):** Twenty-four October–December 2026 preprints across six families:
+
+| Family | Preprints & where they appear in the book |
+| --- | --- |
+| **107 & 379** | Euclidean prices, $\omega = 9/4$ upper and lower bounds, $\mathrm{VP} \neq \mathrm{VNP}$, permanent/Hamiltonian cycle, sunflowers, finite Fourier transforms, and tape integer multiplication (§§3.4–3.6, Chs. 4–5). |
+| **382** | Arithmetic tensor geometry (two-error stability and mod-8 squares), adelic comparison, period orbits, Schanuel's inequality, and algebraic independence of odd zeta values (Chs. 6–7, §§10.1–10.4). |
+| **383** | The $abc$ conjecture, Vojta's conjecture, and strong Bombieri–Lang (§§9.1–9.4). |
+| **384** | The extended Riemann hypothesis for Dedekind zeta functions (Ch. 8). |
+| **385** | Simultaneous adelic comparison, spectral height inequalities, Beal's conjecture / Fermat's Last Theorem, and Erdős–Mollin–Walsh powerful progressions (§§7.3–7.5, §9.5). |
+| **386** | December 19, 2026 wave: Birch and Swinnerton-Dyer rank conjecture over $\mathbb{Q}$, finiteness of Tate–Shafarevich groups, elliptic-curve Riemann hypothesis, and the Tate conjecture / function-field BSD (§10.5). |
+
+- **Human 2026 follow-ups:** Amanov–van den Berg–Zuiddam ($\omega \le 9/4$), Khoruzhii (integral crossing decomposition), Sra (Euclidean prices for sums of squares over fields), Barsky–Pérez-Marco–Ramis and Le Blanc (eñe product and big Witt ring), and Jay Thrussell (electrical tripod and 4D curvature/heat-kernel links).
+
+All 2026 preprint claims remain under active mathematical review. OpenAI tracks its Lean formalization coverage for [Family 379](https://github.com/openai/math/blob/main/lean/docs/379.md), [Family 383](https://github.com/openai/math/blob/main/lean/docs/383.md), [Family 384](https://github.com/openai/math/blob/main/lean/docs/384.md), [Family 385](https://github.com/openai/math/blob/main/lean/docs/385.md), and [Family 386](https://github.com/openai/math/blob/main/lean/docs/386.md); note that a Lean proof may take a different route from the corresponding paper. This book itself has no formal verification.
+
+---
+
+## Collected print edition
+
+The [collected print edition](output/pdf/eight-seven-four-collected.pdf) is **172 US Letter pages**. Print at actual size, double-sided on **86 sheets**, flipping on the long edge (the only blank page is inside the back cover). The [Guide to Appendices](output/pdf/eight-seven-four-collected.pdf#page=8) on page vi maps all four optional, non-overlapping appendices:
+
+| Appendix | Purpose | Printed page | PDF page |
+| --- | --- | ---: | ---: |
+| **A · A reading-group guide and paper map** | Six-meeting plan and paper dependency map. | 131 | [141](output/pdf/eight-seven-four-collected.pdf#page=141) |
+| **B · Statistical estimation, curvature, and heat flow** | Inverse-variance weighting, Fisher information, 4D curvature, and heat flow. | 133 | [143](output/pdf/eight-seven-four-collected.pdf#page=143) |
+| **C · What can one corner see?** | Two-page board warm-up handout for Meeting 1. | 147 | [157](output/pdf/eight-seven-four-collected.pdf#page=157) |
+| **D · Marking a chessboard** | Original `rain-1/8-7-4` workshop extending §6.3 to $k$ axes, 7-sheet gadgets, and fault-tolerant rectangles. | 150 | [160](output/pdf/eight-seven-four-collected.pdf#page=160) |
+
+The three other untouched `rain-1/8-7-4` notes (`short-proofs.tex`, `seminar.tex`, `tensor-geometry.tex`, plus their standalone A4 PDFs in `output/pdf/`) remain in the repository for provenance rather than being duplicated in print, with their standout standalone arguments folded into Chapter 11 (Problems 19 and 20). References inside Appendix D use its original local page numbers (1–10); the volume page number sits in the bottom margin.
+
+---
+
+## Digital companions, verification, and building
+
+- **Course bundle:** [output/eight-seven-four/](output/eight-seven-four/) holds the PDF, LaTeX source, [reader's guide](output/eight-seven-four/READ-ME.md), [offline interactive lab](output/eight-seven-four/lab.html) (six interactive experiments), and five standard-library Python verification scripts (`chapter_one.py`, `worked.py`, `trace.py`, `examples.py`, `board_checks.py`). All nine files are also packaged in [output/eight-seven-four-course.zip](output/eight-seven-four-course.zip).
+- **Mathematical audit:** [MATH-CHECKS.md](MATH-CHECKS.md) distinguishes self-contained calculations, finite examples verified by Python, and external research claims. ([BOOK-REVIEW.md](BOOK-REVIEW.md) and [FIGURE-RECOMMENDATIONS.md](FIGURE-RECOMMENDATIONS.md) are archived notes from earlier drafts.)
+
+### Run the Python checks (Python 3.9+, standard library only)
+
+```sh
+cd output/eight-seven-four
+python3 -B chapter_one.py
+python3 -B worked.py
+python3 -B trace.py
+python3 -B examples.py
+python3 -B board_checks.py
+```
+
+### Rebuild the standalone PDF
+
+Requires TeX Live (`pdflatex` with `newpxtext`, `newpxmath`, `microtype`, `tikz`, `tcolorbox`, `booktabs`, `caption`, `hyperref`, `needspace`, `placeins`):
+
+```sh
+cd output/eight-seven-four
+for pass in 1 2 3; do
+  pdflatex -interaction=nonstopmode -halt-on-error eight-seven-four.tex || break
+done
+cp eight-seven-four.pdf ../pdf/eight-seven-four.pdf
+```
+
+### Rebuild and validate the collected print edition
+
+Requires TeX Live (`pdflatex` and `pdftex`), Python 3.10+, and `pypdf` (or `uv`, which resolves the inline script dependency automatically):
+
+```sh
+uv run print-edition/build.py
+# or: python3 print-edition/build.py
+```
+
+[print-edition/build.py](print-edition/build.py) compiles the book, the [Meeting-1 handout](output/pdf/what-can-one-corner-see.tex), and `marking-a-board.tex` in a scratch directory, restores internal links, and validates all contents targets, page sizes, section order, zero blank interior pages, and zero digital references before writing [output/pdf/eight-seven-four-collected.pdf](output/pdf/eight-seven-four-collected.pdf).
+
+---
+
+## Provenance and Licensing
+
+This repository (`iskandr/tensor-geometry-for-humans`) is a fork and revised edition of **`rain-1/8-7-4`** (`git@github.com:rain-1/8-7-4.git`, December 12–14, 2026 commits) and intentionally preserves its connection to that project.
+
+- **Upstream repository (`rain-1/8-7-4`):** Contains **no `LICENSE` file and no license headers**, so its licensing terms are unknown (under default copyright law, unlicensed repositories are *All Rights Reserved*). This edition borrows heavily from `rain-1/8-7-4`—including the opening *Eight, Seven, Four* puzzle, visual palette, key worked examples (the Strassen table, three-word triangle seed, memory trace, bitonic sort trace, and voxel example), the offline interactive lab, and the Python companion scripts—and does not claim to be a clean-room rewrite or to sever ties with the original work.
 - **Primary mathematical preprints (`openai/math`):** Licensed under **Apache License 2.0 (`Apache-2.0`)**.
 
-### File-by-file status in this repository
+### File-by-file status
 
 | Files | Status |
 | --- | --- |
-| `output/eight-seven-four/eight-seven-four.tex`, `output/eight-seven-four/eight-seven-four.pdf`, `output/pdf/eight-seven-four.pdf`, `output/eight-seven-four/READ-ME.md`, `README.md` | **Revised LaTeX edition derived from `rain-1/8-7-4`.** Freshly typeset (`book` class, Palatino typography, TikZ figures) with rewritten exposition, problems, solutions, and bibliography, while retaining the title, cover motif, palette, and core worked examples from `rain-1/8-7-4` alongside material from the primary literature and Apache-2.0 `openai/math` preprints. |
+| `output/eight-seven-four/eight-seven-four.tex`, `output/eight-seven-four/eight-seven-four.pdf`, `output/pdf/eight-seven-four.pdf`, `output/eight-seven-four/READ-ME.md`, `README.md`, `MATH-CHECKS.md` | **Revised LaTeX edition derived from `rain-1/8-7-4`.** Freshly typeset (`book` class, Palatino typography, TikZ figures) with rewritten exposition, problems, solutions, bibliography, and tripod cover, while retaining the palette, opening *Eight, Seven, Four* theme, and core worked examples from `rain-1/8-7-4` alongside material from the primary literature and Apache-2.0 `openai/math` preprints. |
 | `output/eight-seven-four/lab.html`, `worked.py`, `chapter_one.py`, `trace.py`, `examples.py`, `board_checks.py` | **Adapted from `rain-1/8-7-4`** and updated to stay consistent with the revised chapters, examples, and problems. |
-| `seminar.tex`, `short-proofs.tex`, `marking-a-board.tex`, `tensor-geometry.tex`, `tensor-lab.html`, `board_checks.py`, `examples.py`, `output/eight-seven-four-first-edition.zip`, other PDFs in `output/pdf/` | **Untouched originals from `rain-1/8-7-4`.** |
+| `seminar.tex`, `short-proofs.tex`, `marking-a-board.tex`, `tensor-geometry.tex`, `tensor-lab.html`, `board_checks.py`, `examples.py`, `output/eight-seven-four-first-edition.zip`, the four standalone A4 PDFs | **Untouched originals from `rain-1/8-7-4`.** |
+| `print-edition/`, `output/pdf/eight-seven-four-collected.pdf`, `output/pdf/what-can-one-corner-see.tex` and its PDF, `output/pdf/figure-1-5-sample.pdf` | **Reading-group and print materials.** The collected edition appends the Meeting-1 handout (Appendix C) and the chessboard workshop note (Appendix D) with a shared Guide to Appendices. |
 
-### Redistribution and licensing note
+### Redistribution note
 
-Because this edition builds directly on `rain-1/8-7-4` and its upstream license is unspecified, **keep it as a GitHub fork of `rain-1/8-7-4`** (which preserves attribution and commit history under GitHub’s Terms of Service) rather than a detached standalone repository, **do not add a permissive open license claiming to cover upstream material**, and **contact the original repository author (`rain1@airmail.cc`) or open an issue on `rain-1/8-7-4`** to request permission or an explicit license (e.g., CC-BY-4.0 / MIT) before republishing or redistributing outside a GitHub fork.
-
----
-
-## 2. The question behind the title
-
-The usual 2 × 2 matrix product takes eight multiplications. Strassen’s algorithm shares work across entries and uses seven. Now run the comparison backwards. Suppose we can call a matrix multiplier once, apply a linear map to each input and take linear combinations of the outputs. How many independent scalar multiplications can we recover?
-
-The answer for a single 2 × 2 multiplication is two. A different operation, taking a leading coefficient in a family of substitutions, gives three. For side length $2^s$, the $s$th root of the number we can recover exactly tends to four. The distinction drives Chapter 1 and Problem 13.
-
-## 3. A guide to the mathematics
-
-| Starting point | What to look for in the book |
-| --- | --- |
-| Strassen’s algorithm, spectral duality, the eñe product, and Wigderson–Zuiddam | The maximum of a spectral point’s value over the spectrum gives asymptotic rank; the minimum gives asymptotic subrank. Comparing two-site matrices with endomorphisms connects Kronecker products to the eñe product and the big Witt ring. |
-| Christandl, Vrana and Zuiddam on quantum functionals, Vrana and Christandl on distillation | Single-site entropies price the wires of a triangle. Check the same rule on a square before extending it to four sites. Two GHZ bits per triangle of Bell pairs is an asymptotic rate. |
-| Bryant and Tupper on mean width, Loomis and Whitney on projections | In the plane, a normalized average of projection lengths gives half the perimeter of the hull. In three dimensions, an extra index turns the number of visible pixels into a matrix rank. |
-| Williams on algorithms and lower bounds | A faster way to verify a computation can create a contradiction when a program checks its own description. An unconstrained bit can spoil the count. |
-| Gaudron and Rémond, Bost and Chen on lattices | Rank gives a lower bound on height. The matrix example uses Smith normal form, the arithmetic–geometric mean inequality and a volume bound. |
-| Stepanov and Bombieri on curves, Dwork on prime powers | Chapter 5 separates the cost of revealing a digit from the analytic argument about the distribution of primes. |
-| Stothers and Mason on polynomial sums, Fontaine on first-order arithmetic | A derivative detects repeated factors. Chapter 6 asks what can play the same role for integers. |
-| Monodromy, Brown’s motivic multiple zeta values | Chapter 7 starts with a path around zero and asks which changes of path preserve polynomial relations. |
-
-### How the recent papers fit together
-
-The [preprints](https://github.com/openai/math/tree/main/preprints) use different comparison theorems. The book gives complete arguments for selected examples and outlines the longer proofs. The references in §8.4 identify the inputs to each outline.
-
-| Papers | Where to look |
-| --- | --- |
-| Families 107 and 379 | §§2.4–2.8 and Chapter 3 cover geometric prices, circuit lower bounds, sunflowers, Fourier transforms, tape multiplication and the matrix multiplication exponent. The Fourier rectangle calculation needs a separate gate-count argument. The tape lower bound assumes variable-count Weak ETH. |
-| Family 382 | §§4.6 and 7.1–7.4 cover the comparison across places, period orbits, Schanuel’s inequality and odd zeta values. |
-| Family 383 | §§6.1–6.4 move from polynomial sums to integer sums and the marked projective line. |
-| Family 384 | Chapter 5 treats the extended Riemann hypothesis for Dedekind zeta functions. It follows the prime-count argument over the rationals. |
-| Family 385 | §§4.5–4.7 and 6.5 describe simultaneous adelic comparison, Bose’s statistical law on prime powers, logarithmic circles, spectral heights, the Beal and Fermat arguments and gaps in progressions of powerful numbers. |
-
-The Lean project describes the scope of its formal proofs for [Dedekind zeta functions](https://github.com/openai/math/blob/main/lean/docs/384.md), [abc, Vojta and Lang](https://github.com/openai/math/blob/main/lean/docs/383.md) and [Beal and Fermat](https://github.com/openai/math/blob/main/lean/docs/385.md). In particular, a formal proof may take a different route from the corresponding paper. The book itself has no formal verification.
-
-## 4. Reading and revision
-
-The [reader’s guide](output/eight-seven-four/READ-ME.md) gives entry points by question, with page links and matching experiments. Linear algebra and basic algorithms are the starting point; a short Preliminaries chapter reviews fields, products, tensors and limiting rates, and the preface links to nine optional background notes and reading-group connections woven through the text.
-
-The [reader’s report](BOOK-REVIEW.md) records issues in the previous 97-page version. Its page and line numbers refer to that draft. The revision proceeded in four sweeps.
-
-1. **Mathematics.** Separate one-copy restriction, degeneration and limiting rates. Restore full quantifiers, hypotheses and proof steps across all eight chapters (including Strassen’s 1988 asymptotic spectrum, the eñe product, §4.7 on Bose’s law, logarithmic circles and prime derivatives, simultaneous adelic weights, Riemann’s explicit formula, Witt coordinates, Baker’s theorem, and Problem 10); identify where proofs depend on 2026 preprints versus pre-2026 results.
-2. **Organization.** Lead with the historical story of how separate pre-2026 specialties converged in 2026, add a Preliminaries chapter and a first-reading guide, and introduce each arithmetic conjecture in Chapters 5–7 from scratch.
-3. **Prose and figures.** Rewrite the exposition in calm, linear prose with short sentences and airy paragraphs (informed by Timothy Gowers’s *Examples first* / *Motivated proofs*, Terence Tao’s guides on notation and key jumps in difficulty, John Baez’s *Azimuth*, and *Explain My Data*) with concrete warm-ups before formal definitions, inline reminders of earlier notation and Preliminaries concepts throughout Chapters 1–8, and concise domain notes where they clarify the mathematics, and design all 19 numbered TikZ figures as single clean diagrams with zero multi-panel sub-figures.
-4. **Verification.** Check the typeset pages and links, run all five Python scripts and exercise all six lab activities. The book now has 112 PDF pages including front matter, Preliminaries, eight chapters, a plain-English paper-trail appendix (Appendix A), 19 single-diagram numbered figures, 15 problems with solutions, and 77 linked references.
-
-## 5. Files and build
-
-The [course folder](output/eight-seven-four/) contains the PDF, LaTeX source, reader’s guide, offline lab and five standard-library Python scripts. The [course archive](output/eight-seven-four-course.zip) packages these nine files together. The [PDF mirror](output/pdf/eight-seven-four.pdf) is identical to the copy in that folder.
-
-The [build and test commands](output/eight-seven-four/READ-ME.md#check-the-examples) use Python 3.9 or newer and TeX Live with `newpxtext`, `newpxmath`, `microtype`, `tikz`, `tcolorbox`, `booktabs`, `hyperref`, `needspace` and `placeins`. Figures are in the LaTeX source.
+Because this edition builds directly on `rain-1/8-7-4` and its upstream license is unspecified, **keep it as a GitHub fork of `rain-1/8-7-4`** (preserving attribution and commit history under GitHub's Terms of Service) rather than a detached standalone repository, **do not add a permissive open license claiming to cover upstream material**, and **contact the original repository author (`rain1@airmail.cc`) or open an issue on `rain-1/8-7-4`** before republishing or redistributing outside a GitHub fork.
