@@ -368,7 +368,7 @@ The prime number theorem says the count $\pi(x)$ of primes up to~$x$ is roughly 
 Companion preprints apply the same balance to \oailink{The-abc-conjecture-December-11-2026}{repeated prime factors in $a+b=c$}~\cite{ABC}, to polynomial relations among constants like \oailink{Schanuels-conjecture-December-11-2026}{$e$, $\pi$}~\cite{Schanuel}, and \oailink{Algebraic-independence-of-odd-zeta-values-December-11-2026}{$\zeta(3) = 1 + 1/2^3 + 1/3^3 + \cdots$}~\cite{OddZeta}, and (in a December~19, 2026 wave) to elliptic curves, the \oailink{On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026}{Birch and Swinnerton-Dyer rank conjecture}~\cite{BSD}, and \oailink{The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026}{the Tate conjecture} (on algebraic curves inside finite-field surfaces)~\cite{Tate26}.
 
 \aside{How to read this book together.}
-We assume a first course in linear algebra and build up the complexity theory and number theory as we go. As mathematician Tony Feng noted in December~2026, these proofs feel forbidding because they combine a new paradigm with famously hard theorems; the quickest way in is to test the paradigm on tiny classical puzzles first. Before each major 2026 proof, a warm-tinted \emph{Before the proof} card states the problem in plain English and explains how tensor geometry enters. Chapters~1--3 and~5--7 work out core mechanisms in full; Chapter~4 (after Section~4.1's tripod deep dive) and Chapters~8--10 are guided roadmaps flagging what you can check by hand and what we quote as a black box. Appendix~\ref{app:paper-trail} maps the book onto six reading-group meetings and tracks what Lean has checked.
+We assume a first course in linear algebra and build up the complexity theory and number theory as we go. As mathematician Tony Feng noted in December~2026, these proofs feel forbidding because they combine a new paradigm with famously hard theorems; the quickest way in is to test the paradigm on tiny classical puzzles first. Before each major 2026 proof, a warm-tinted \emph{Before the proof} card states the problem in plain English and explains how tensor geometry enters. Chapters~1--3 and~5--7 work out core mechanisms in full; Sections~4.1--4.2 dive deep into the tripod and $\VP \ne \VNP$, while Sections~4.3--4.4 and Chapters~8--10 are guided roadmaps flagging what you can check by hand and what we quote. Appendix~\ref{app:paper-trail} maps six reading-group meetings and tracks Lean coverage.
 \par\endgroup
 \clearpage
 \begingroup
@@ -562,7 +562,13 @@ The $n^2$ different output polynomials require at least $n^2$ gates, giving $2\l
 \clearpage
 \section{Bilinear maps as tensors}\label{sec:lookup}
 
-Matrix multiplication is \textbf{bilinear}. Fix either input and the product depends linearly on the other. For each output we can record the coefficient of every possible pair of inputs. For $C_{12}=af+bh$ there are only two nonzero coefficients, at $(a,f)$ and $(b,h)$.
+Before we write down our first $3$D array, pause for a moment: turning an \emph{operation} like matrix multiplication into a static box of zeros and ones feels strange at first, and it is worth unpacking slowly so nothing feels like sleight of hand.
+
+First, what actually makes an array a \textbf{tensor} rather than a plain list of numbers? A $2\times 2$ matrix and a length-$4$ vector both store four numbers; a $4\times 4\times 4$ cube and a length-$64$ vector both store sixty-four numbers. As bare vector spaces, $\F^{4} \otimes \F^{4} \otimes \F^{4} \cong \F^{64}$. What turns sixty-four numbers into a $3$-tensor is keeping the \emph{three axes strictly separate}, as if they belonged to three separate rooms (Alice's axis, Ben's axis, and Cora's axis): you may take linear combinations \emph{inside} each axis, never mixing an entry from Alice's room with an entry from Ben's~\cite{MO518206}.
+
+Second, why represent a \emph{computation} as a fixed array? Start with a one-input linear map like $(y_1, y_2) = (3x_1 + 5x_2,\; 2x_2)$. You store its fixed recipe in the $2\times 2$ matrix $A = \bigl(\begin{smallmatrix}3&5\\0&2\end{smallmatrix}\bigr)$: row picks the output, column picks the input, and the entry gives the weight. Notice that $A$ never changes when you plug in new inputs~$x$; it stores the rule, not the data.
+
+Matrix multiplication $(X, Y) \mapsto XY$ is \textbf{bilinear}: it takes \emph{two} variable inputs, and fixing either input makes the output depend linearly on the other. Every term in the rule multiplies one entry of~$X$ by one entry of~$Y$ and adds it into one entry of the output~$C$. So the fixed recipe needs \emph{three} addresses at once: which entry of~$X$, which entry of~$Y$, and which entry of~$C$ receives their product. For $C_{12}=af+bh$ there are only two nonzero coefficients, at $(a,f)$ and $(b,h)$:
 \[
 \begin{array}{c}
  X=\begin{pmatrix}a&b\\c&d\end{pmatrix},\quad
@@ -616,11 +622,11 @@ Matrix multiplication takes two inputs, yet its table has three addresses becaus
 and zeros everywhere else. You can even read off the whole table from a black-box matrix multiplier: set a single entry of $X$ and a single entry of $Y$ to~$1$ and everything else to~$0$, and the output reveals that pair's $1$D vector of coefficients (\texttt{M2[i, j, :]}) along the output axis.
 
 \aside{Writing all four outputs as a single polynomial.}
-Rather than juggling four separate output formulas, we can combine them into one polynomial by pairing each output entry with a fresh placeholder variable ($u, v, w, z$ in row order) and adding the products together. Calling these placeholders \emph{output readers} gives
+There is a second step that can look weirdly magical until you see why we do it: matrix multiplication takes \emph{two} inputs and produces \emph{one} output, yet we are about to turn it into a completely symmetric expression in \emph{three} matrices $X, Y, Z$. The trick is simply to pair each output entry with a dummy ``readout dial'' ($u, v, w, z$ in row order) and add the weighted outputs into one scalar polynomial:
 \[
  u(ae+bg)+v(af+bh)+w(ce+dg)+z(cf+dh).
 \]
-Setting $v=1$ and the other readers to $0$ selects $C_{12}=af+bh$. The coefficient of $bhv$ is the $1$ in row $b$, column $h$ of the slice for $C_{12}$. For general $n$, put the reader for $C_{ik}$ in position $Z_{ki}$ of a third matrix. Reversing the order gives us the three pairs $(i,j)$, $(j,k)$, $(k,i)$ from the envelopes. In the $2\times2$ case we used bits $0,1$ to name positions $1,2$.
+Setting $v=1$ and the other dials to $0$ reads out $C_{12}=af+bh$, so no information is lost; we have merely put the output on the exact same footing as the two inputs. The coefficient of $bhv$ is the $1$ in row $b$, column $h$ of the slice for $C_{12}$. For general $n$, put the reader for $C_{ik}$ in position $Z_{ki}$ of a third matrix. Reversing the order gives us the three pairs $(i,j)$, $(j,k)$, $(k,i)$ from the envelopes. In the $2\times2$ case we used bits $0,1$ to name positions $1,2$.
 
 Using $M_n$ for both the array and its polynomial, the sum over independent indices $i,j,k \in \{1,\dots,n\}$ collapses into a single trace:
 \begin{equation}\label{eq:Mn-poly}
@@ -796,7 +802,7 @@ The same rules apply on $k$ sites, though $\otimes$ plays two distinct roles dep
  \text{Alice 1}&0&1
 \end{array}
 \]
-This is the identity matrix. The two ends carry the same bit, which is why we call it a \textbf{binary wire}. In $E_{AB}(2)$, $A,B$ name the ends and $2$ counts the possible labels (we keep this convention whenever only \emph{some} sites participate: participating sites go in the subscript, alphabet size moves into parentheses). Number Alice, Ben and Cora $1,2,3$ and the same wire is $E_{12}(2)$. Cora has no choice, so the stack has one page, of shape $2\times2\times1$.
+This is the identity matrix. Why call the identity matrix a \textbf{wire}? In a tensor diagram (just like Feynman diagrams in physics~\cite{Bae26a,MO518206}), each axis is a \emph{leg} sticking out of a room. Handing Alice and Ben the identity matrix $\sum_{i=1}^q e_i \otimes e_i$ gives them a pre-shared matching label (the algebraic counterpart of an entangled pair in quantum teleportation~\cite{MO518206}): contracting against it carries a $q$-valued linear message straight from Alice's room to Ben's using only local operations. In $E_{AB}(2)$, $A,B$ name the ends and $2$ counts the possible labels (we keep this convention whenever only \emph{some} sites participate: participating sites go in the subscript, alphabet size moves into parentheses). Number Alice, Ben and Cora $1,2,3$ and the same wire is $E_{12}(2)$. Cora has no choice, so the stack has one page, of shape $2\times2\times1$.
 
 Adding a second, independent bit shared by Ben and Cora produces a wire $E_{23}(2)$ of shape $1\times2\times2$. Ben holds both bits, so he has four possible messages. In NumPy, \texttt{np.kron(E12, E23)} combines the wires into a $2\times4\times2$ array.
 
@@ -1336,7 +1342,7 @@ So a single spectral point can rule out a bulk conversion. What if \emph{every} 
 \section{Strassen's spectral duality}\label{sec:spectrum}
 If $A$ can build $B$ in bulk, then $F(A)\ge F(B)$ for every spectral point~$F$. Strassen proved the converse as well: if every scoring rule passes this test, a bulk conversion exists. The conclusion concerns the limiting rate. A single copy of $A$ may still fail to produce $B$.
 
-This is a \textbf{duality} theorem. The \emph{primal} problem asks for linear maps that convert copies of $A$ into copies of $B$. The \emph{dual} problem asks for a scoring rule with $F(B)>F(A)$. Finding either one rules out the other. Strassen proved that one of the two searches must have a solution, the tensor counterpart of strict hyperplane separation in finite dimensions (just like an SVM hyperplane separating a point outside a closed convex cloud, or linear programming duality's ``either a feasible solution exists or a separating certificate proves none can'').
+This is a \textbf{duality} theorem. The \emph{primal} problem asks for linear maps that convert copies of $A$ into copies of $B$. The \emph{dual} problem asks for a scoring rule with $F(B)>F(A)$. Finding either one rules out the other. Strassen proved that one of the two searches must have a solution, the tensor counterpart of strict hyperplane separation in finite dimensions (just like an SVM hyperplane separating a point outside a closed convex cloud). As Wigderson and Zuiddam~\cite[\S\S 1.3--1.4]{WZ25} emphasize, Strassen's theorem sits in a famous lineage of duality theorems: when the underlying inequalities are linear it specializes to \emph{linear programming duality}, and for polynomial inequalities over the reals it connects to the \emph{Positivstellensatz}. Embedding our messy semiring of tensors into continuous real functions on the compact space $\Delta(\Tcal_k)$ flips hard minimization problems (asymptotic rank) into maximization over scoring rules, and maximization problems (asymptotic subrank) into minimization.
 
 
 
@@ -1386,7 +1392,9 @@ One last consequence of the four rules will carry heavy weight throughout Chapte
 \begin{equation}\label{eq:spectral-subadd}
  F(T+S) \;\le\; F(T) + F(S).
 \end{equation}
-Strassen's duality turns $\omega > 2$ into a sharp target: find just one spectral point~$F$ with $F(M_2) > 4$. Before turning to Euclidean geometry in Chapter~3, Section~2.3 tests two natural algebraic candidates (eigenvalues via Witt rings, and Tao--Sawin slice rank) to see why both stall.
+
+\aside{Why one single cube settles every matrix size (and has no spectral gaps).}
+Pause to appreciate how much Strassen's duality compresses the matrix-multiplication problem~\cite[\S\S 1.2--1.5]{WZ25}. Because $M_2^{\otimes m} \cong M_{2^m}$, the asymptotic rank of one fixed $4\times 4\times 4$ cube~$M_2$ determines the exponent~$\omega$ for \emph{every} matrix size~$n$. Duality even yields Sch\"onhage's famous $\tau$-theorem in two lines: if a fast algorithm computes a direct sum of smaller matrix products $\bigoplus_i M_{n_i}$ in $\sum_i n_i^\tau$ multiplications (say with $n_i$ powers of~$2$), evaluating the maximizing spectral point $F(M_2) = 2^\omega$ immediately gives $\sum_i n_i^\omega \le \sum_i n_i^\tau$, forcing $\omega \le \tau$! Moreover, Strassen proved that the image $\{F(M_2) : F \in \Delta(\Tcal_3)\}$ is a single connected closed interval $[4, 2^\omega]$: there can never be a ``gap'' separating~$4$ from larger values, so proving $\omega > 2$ comes down to one clean target, finding a single spectral point~$F$ with $F(M_2) > 4$. Before turning to Euclidean geometry in Chapter~3, Section~2.3 tests two natural algebraic candidates (eigenvalues via Witt rings, and Tao--Sawin slice rank) to see why both stall.
 
 \section{Eigenvalues, Witt rings, and slice rank}
 Both subsections below are optional algebraic detours: if you want to jump straight to geometry, head to Chapter~3 now and save the Witt-ring preview for Chapter~9.
@@ -1667,7 +1675,10 @@ Matrix product $M_2$ (three wires) & $(2,2,2)$ & $3$\\
 \end{center}
 The last two rows tie. Knowing who shares which bits helped Alice predict Ben's message, but that information is missing from the three individual entropies. Here $c=3/2$, so the price $H=3$ gives the score $F=2^{3/(3/2)}=4$ in both cases. Section~\ref{sec:tripod} asks how to break the tie.
 
-Over $\C$, quantum functionals solved wire pricing on \emph{three} sites completely, matching every triangle of distances. Pushing them to arbitrary fields, or even over $\C$ to four or more sites that do not fit vertex weights, stayed open before 2026.
+\aside{How the spectrum grew, step by step, up to November 2026.}
+Step back to see the clean historical progression leading into the rest of this chapter. In 1988--1991, Strassen~\cite{Str88,Str91} started from the three discrete flattening ranks (sitting at the three corners of a weight triangle $\Theta = \{\theta \in \R_{\ge 0}^3 : \theta_1 + \theta_2 + \theta_3 = 1\}$) and proposed \emph{upper support functionals} $\zeta^\theta$ interpolating across the whole triangle, though he could only prove multiplicativity on special tensors. In 2017--2023, Christandl, Vrana, and Zuiddam~\cite{CVZ17} built the quantum functionals~\eqref{eq:cvz-quantum} over~$\C$ using quantum marginals and geometric invariant theory, matching every three-site triangle of distances. In 2026, two human breakthroughs pushed this three-site story dramatically further right before the November wave: first, Sakabe, Do\u{g}an, and Walter~\cite{SDW26} proved over~$\C$ that Strassen's 1991 support functionals coincide with the quantum functionals ($\zeta^\theta = F_\theta$, using geodesically convex optimization); second, Alman, Li, and Pratt~\cite{ALP26} proved algebraically that sliding $\theta = (t, 1-t, 0)$ along the \emph{edges} of Strassen's triangle yields genuine universal spectral points over \emph{every} field (the first explicit nontrivial spectral points ever found in positive characteristic, where previously only the three discrete flattening ranks were known!), linked to Harder--Narasimhan filtrations from quiver representation theory and computable in deterministic polynomial time.
+
+Yet every one of those functionals still lived on \emph{three} sites inside Strassen's weight triangle (and still tied $M_2$ with $D_4$ at~$4$). As Section~3.3 shows next, vertex weights break down completely as soon as we try to price Euclidean distances on four points.
 
 \section{Why weighted cuts fail at four sites}
 Vertex weights matched every triangle of distances, so why do they break down as soon as we add a fourth site? Consider four sites at the corners $A, B, C, D$ of a unit square in cyclic order: if every distance took the form $d_{XY} = w_X + w_Y$, then pairing the four corners either way would sum all four weights once, $w_A + w_B + w_C + w_D$. In Euclidean geometry, however, opposite sides sum to $1 + 1 = 2$, while diagonals sum to $\sqrt{2} + \sqrt{2} = 2\sqrt{2}$ (Figure~\ref{fig:square-wall}).
@@ -1760,7 +1771,27 @@ Notice we may draw $g$ as a standard Gaussian in \emph{any} finite-dimensional s
 
 Cauchy's projection formula (1841) and mean-width theory~\cite{Sch14} are classical convex geometry, and Bryant and Tupper~\cite{BT14} studied this multi-point generalization of distance before 2026. The 2026 preprint~\cite{Euclid} turns mean width into a compatible family of spectral points over \emph{every} field. Chapter~5 explains how its existence proof works.
 
-When two axes get parked on the same geometric dot (like NumPy's \texttt{reshape}), we call the tensor's $k$ axes \textbf{legs} and the dots \textbf{sites}; whenever each axis sits on its own distinct dot, we keep calling them sites as before. To place a $k$-site tensor~$T$ in a real Hilbert space $\mathcal{H}$, give a \emph{placement} $x\colon [k] \to \mathcal{H}$ sending leg $i \in [k]$ to point $x_i$, and let $S = x([k]) = \{x_1, \dots, x_k\}$ be the set of occupied dots. Placements add and scale coordinatewise: $x + y = (x_1 + y_1, \dots, x_k + y_k)$ and $\lambda x = (\lambda x_1, \dots, \lambda x_k)$. We keep $D_q$ when all legs share a $q$-valued label and $E_{AB}(q)$ for a two-point wire; when naming a general nonempty subset $I \subseteq [k]$ of legs (or $S$ of sites) that share the label, we write $D_I(q)$ (or $D_S(q)$), so $E_{12}(2) = D_{\{1,2\}}(2)$.
+\subsection*{From discrete reshapes to placed tensors}
+Before stating the main theorem of this chapter, pause and look closely at the new object we are introducing: a \textbf{placed tensor}. Don't let the name sound more exotic than it is. Not a single number inside the $k$-axis array~$T$ changes. We simply tape an external spatial address $x_i \in \R^d$ (or more generally, in a real Hilbert space $\mathcal{H}$) onto each of its $k$ axes! To keep the two roles clear when two axes share the same geometric dot, we call the tensor's $k$ axes \textbf{legs} and the geometric dots \textbf{sites}; whenever each leg sits on its own dot, we keep calling them sites as before. Formally, a \emph{placement} is a map $x\colon [k] \to \mathcal{H}$ sending leg~$i$ to point~$x_i$, occupying the finite point set $S = x([k]) = \{x_1, \dots, x_k\}$, and we write $(T; x)$ for the tensor paired with its leg positions (adding and scaling placements coordinatewise as $x + y$ and $\lambda x$).
+
+Why attach spatial coordinates to a purely algebraic array that never mentions geometry? Watch what happens to the \emph{exact same} $3$-tensor $T$ as we move its three legs along a simple ladder~\cite{MO518206}:
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+  \item \emph{All legs on one dot ($x = (0, 0, 0)$):} All three rooms collapse into one room, so local maps can freely reshape the entire array at once; every nonzero tensor has price~$0$ (score~$1$).
+  \item \emph{Legs on two discrete dots ($x = (0, 0, 1)$):} Legs~$1$ and~$2$ park on the same dot~$0$ and merge into one combined axis (literally NumPy's \texttt{reshape}), leaving an ordinary matrix between $0$ and~$1$. Its price is \emph{exact flattening log-rank}, $\log_2 r_{\{1,2\}}(T)$! Ordinary matrix rank is not discarded; it is simply the rigid $0$-or-$1$ special case where every leg must pick one of two endpoints, with nothing in between.
+  \item \emph{Legs placed continuously in $\R^1, \R^2, \dots, \R^d$:} Now we can slide leg~$2$ continuously to~$1/2$ between $0$ and~$1$, pull four legs out to the corners of a square in $\R^2$, or place $2e$ half-edge legs on orthogonal axes in $\R^e$. For $2$D matrices there is only one good notion of rank; for $k$-tensors, placing legs in Euclidean space unlocks a \emph{continuously flexible} family of genuine spectral points~\cite{MO518206}.
+\end{enumerate}
+
+What does this flexibility enable? Given a hard tensor~$T$, we get to choose whichever spatial layout exposes its hidden wiring: put the legs of~$T$ far apart across its real bottleneck (forcing a high target price), while every simple piece an algorithm can build routes through short spokes or a small convex hull (capping the algorithm's price). That move echoes four familiar ideas across physics, engineering, and optimization:
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+  \item \emph{Physics tensor networks (MPS, PEPS, MERA, Feynman diagrams):} Physicists anchor a tensor's legs onto a $1$D chain, $2$D lattice, or tree so that spatial geometry bounds entanglement across cuts~\cite{Bae26a,MO518206}. Here we reverse the arrow: we use spatial placement as a universal lower-bound scoreboard even for algorithms that know nothing about geometry.
+  \item \emph{Chip layout (VLSI) and distributed networks:} Pretending each leg sits at a pin on a silicon chip or a server on a map makes Euclidean distance price pairwise wiring and convex-hull mean width price a shared broadcast bus.
+  \item \emph{Quantum teleportation labs:} Each dot is a laboratory and each wire $E_{AB}(q)$ is a pre-shared entangled register pair letting lab~$A$ teleport a $q$-dimensional state to lab~$B$ via local operations~\cite{MO518206}.
+  \item \emph{Dual test probes:} Just as choosing a dual vector certifies a lower bound in linear programming, choosing coordinates $x_1, \dots, x_k$ picks one geometric probe out of Strassen's spectrum $\Delta(\Tcal_k)$ to separate a hard tensor from easy decompositions.
+\end{itemize}
+
+One honest caveat before we state the theorem: unlike matrix rank or Alman, Li, and Pratt's polynomial-time edge functionals~\cite{ALP26}, the November~2026 theorem~\cite{Euclid} proves \emph{existence} (via Chapter~5's diagonalization and compactness) rather than giving a closed-form formula~\cite{MO518206}. We know exact prices on wires, shared diagonals, and $1$D matrix cuts (which is all every application needs!), whereas whether the Euclidean price functional is uniquely determined or computable in general remains an open question.
+
+We keep $D_q$ when all legs share a $q$-valued label and $E_{AB}(q)$ for a two-point wire; when naming a general nonempty subset $I \subseteq [k]$ of legs (or $S$ of sites) that share the label, we write $D_I(q)$ (or $D_S(q)$), so $E_{12}(2) = D_{\{1,2\}}(2)$.
 \begin{theorem}[Euclidean prices, 2026 preprint~\cite{Euclid}]\label{thm:euclid-price}
 Over any field $\F$, one can assign prices to tensors whose legs sit at points of a real Hilbert space. Specifically, for every finite occupied point set $S$ of positive diameter there is a spectral point $F_S$ such that, setting
 \[
@@ -1770,16 +1801,6 @@ every shared diagonal on a nonempty leg subset $I \subseteq [k]$ costs $H(D_I(q)
 \end{theorem}
 
 Theorem~\ref{thm:euclid-price} is the main permanent engine of this book: almost every lower bound in Chapters~4--10 places a tensor in Euclidean space (or a tree or arithmetic variant) and compares $H(T; x)$ against what a cheap construction can supply. For a quick check of leg-merging, park legs $1$ and $2$ together at~$0$ and leg~$3$ at~$1$, giving $x = (0, 0, 1)$. That reshapes the $3$-tensor into a matrix between $0$ and~$1$: a wire $D_{\{1,2\}}(2)$ now sits wholly inside site~$0$ as a single vector (rank~$1$, cost~$0$), whereas $D_{\{1,3\}}(2)$ still spans from $0$ to~$1$ (cost~$1$). Notice also that the compatibility clause preserves the normalized price~$H$, not the unscaled score $F_S$: on $\{0, 1\}$, a binary wire has $F_{\{0,1\}} = 2$ and $H = 1$, whereas adding a trivial helper site at~$2$ doubles $W$ to~$2$, dropping $F_{\{0,1,2\}}$ to $\sqrt{2}$ while keeping $H = 2\log_2\sqrt{2} = 1$. Compatibility is what makes Theorem~\ref{thm:euclid-price} so handy in proofs. You can drop in temporary helper sites, pay for wires into them, contract them away, and erase the helpers when you are done. Scaling every coordinate by $t > 0$ scales the price by~$t$, averaging two placements cannot raise the price, shipping a $q$-valued index between two sites costs their distance times $\log_2 q$, and sharing a $q$-valued label across~$I$ costs $W(x(I))\log_2 q$.
-
-\aside{Wait: are these still ordinary tensors?}
-Not a single entry inside the array changes when we form a \emph{placed tensor} $(T; x)$. The tensor~$T$ is still an ordinary $k$-axis array of numbers, and the placement $x = (x_1, \dots, x_k)$ is simply an external list of geometric coordinates pinned onto its $k$ axes. Why attach spatial locations to an algebraic problem that never mentions geometry? Because plain matrix flattening (\texttt{reshape} plus \texttt{matrix\_rank}) already places every axis at one of just two points, $0$ or $1$ on a line, which is too rigid to catch $2$D or multi-way bottlenecks. Freeing those coordinates lets us pick whichever spatial shape exposes a problem's hidden wiring (a three-armed tree for matrix multiplication, a grid for circuits, clusters for sunflowers, a thin rectangle for Fourier transforms).
-
-That move echoes three familiar ideas across physics, engineering, and optimization:
-\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
-  \item \emph{Physics tensor networks (MPS, PEPS, MERA):} Quantum physicists anchor a tensor's legs onto a $1$D chain, $2$D lattice, or tree so that spatial geometry bounds entanglement across cuts. Here we reverse the arrow: we use spatial placement as a universal lower-bound scoreboard even for algorithms that know nothing about geometry.
-  \item \emph{Chip layout (VLSI) and distributed networks:} Pretending each axis sits at a pin on a silicon chip or a server on a map makes Euclidean distance price pairwise wiring and convex-hull mean width price a shared broadcast bus.
-  \item \emph{Dual test probes:} In linear programming or optimal transport, you certify a lower bound by choosing a clever test function (dual potential). Picking coordinates $x_1, \dots, x_k$ picks one geometric probe out of Strassen's spectrum $\Delta(\Tcal_k)$ to separate a hard tensor from easy decompositions.
-\end{itemize}
 
 \subsection*{A second way to measure a shared bit}
 There is an equally concrete way to measure $W(S)$ without rotating anything. Imagine a square garden of side~$1$ surrounded by a path of width~$t$ covering every point within distance~$t$ of the garden (Figure~\ref{fig:offset}): four rectangular strips add area $4t$, and the four quarter-circle corners fit together into one disk of area $\pi t^2$.
@@ -2361,11 +2382,38 @@ Euclidean prices test all cuts at once, yet summing many pieces introduces a qua
 \]
 so a contradiction requires $\Delta > 2(n-1)\log_2 m$: a saving of one bit per piece would be erased even by two pieces!
 
-To make the per-piece saving decisively beat the summation fee,~\cite[\S\S 3--4, Lemmas~3.2 and~4.2, Theorem~4.1]{Grid} combines three sharp ingredients:
+To make the per-piece saving decisively beat the summation fee,~\cite{Grid} (following the streamlined exposition of Daniel Lowengrub~\cite{Low26}) proves a clean, self-contained \textbf{Balanced Cut Circuit Bound} directly from Theorem~\ref{thm:euclid-price}. For any connected graph $G = (V, E)$ with $|V| \ge 2$, call a vertex subset $C \subset V$ \emph{balanced} ($C \in \mathcal{B}(V)$) if $\frac{1}{3}|V| < |C| \le \frac{2}{3}|V|$, write $\partial C$ for the edges crossing between $C$ and $C^c$, and let $\beta(G) := \min_{\frac{1}{3}|V| \le |S| \le \frac{2}{3}|V|} |\partial S|$ be its minimum balanced cut size. Then there is a constant $K_G \ge 0$ depending \emph{only on~$G$} (completely independent of the alphabet size~$q$!) such that any arithmetic circuit computing $Z_{G, q}$ has size $L(Z_{G, q})$ obeying
+\begin{equation}\label{eq:balanced-cut-bound}
+  \log_2 L(Z_{G, q}) \;\ge\; \frac{1}{2}\sqrt{\beta(G)}\log_2 q - K_G.
+\end{equation}
+
+\aside{Why~\eqref{eq:balanced-cut-bound} separates $\VP$ from $\VNP$ in four lines.}
+First check that every balanced cut~$S$ of an $r\times r$ grid~$G_r$ ($r \ge 2$) crosses at least $r/3$ edges ($\beta(G_r) \ge r/3$): classify each of the $r$ rows as all-in, all-out, or mixed. If some row is all-in and some row is all-out, every one of the $r$ columns contains a vertical crossing edge (giving at least~$r$); otherwise all vertices on one side lie in mixed rows, so at least $(r^2/3)/r = r/3$ rows are mixed and each contributes a horizontal crossing edge. Next, pinning every edge outside the top-left $r\times r$ corner of~$G_n$ to label~$1$ turns $Z_{G_n, n}$ into $Z_{G_r, n}$ without adding gates, so $L(Z_{G_r, n}) \le L(Z_{G_n, n})$. Now suppose for contradiction that $Z_{G_n, n} \in \VP$, meaning $L(Z_{G_n, n}) \le n^C$ for some fixed $C > 0$. Simply pick one \emph{constant} $r \ge 2$ large enough that $\frac{1}{2}\sqrt{r/3} > C$. Combining the upper bound $C\log_2 n$ with~\eqref{eq:balanced-cut-bound} at $q = n$ gives
+\[
+  \left(\frac{1}{2}\sqrt{\frac{r}{3}} - C\right)\log_2 n \;\le\; K_{G_r}.
+\]
+Because $r$ is fixed, $K_{G_r}$ stays constant while the left-hand side grows without bound as $n \to \infty$, proving $\VP \neq \VNP$ over every field! (Letting $r = \lfloor(\log_2 n)^{1/6}\rfloor$ grow slowly with~$n$ yields~\cite[Theorem~1.1]{Grid}'s quantitative circuit bound $s = n^{\Omega((\log n)^{1/12})}$.)
+
+\aside{Proving~\eqref{eq:balanced-cut-bound} with the Pythagorean theorem.}
+Amazingly, once we have Theorem~\ref{thm:euclid-price}, the entire proof of~\eqref{eq:balanced-cut-bound} takes just three elementary steps~\cite{Low26}:
 \begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=3pt]
-  \item \emph{Shrink the grid, keep the huge alphabet:} Fix $q = n$ (here $w = \log_2 n$ counts bits per edge, not Section~4.1's shared-bit cost) and pin unused edges to restrict $Z_{G_n, n}$ to a tiny $r\times r$ subgrid with $r = \lfloor(\log_2 n)^{1/6}\rfloor$ ($d = r^2$ vertices and $e = 2r(r-1)$ edges). Factor each vertex $v$'s space $\F^{n^{\deg(v)}} = \bigotimes_{e \ni v} \F^n$ into its $\deg(v)$ incident \emph{half-edge legs} ($2e$ terminals in total), and place the two half-edge terminals of edge~$j$ at opposite unit vectors $\pm u_j$ on its own axis in $\R^e$ (note this placement lives in high-dimensional Euclidean space $\R^e$, not just the plane, which is why Chapter~5 must prove Theorem~\ref{thm:euclid-price} in every dimension). Grouping each vertex's half-edges together preserves every vertex cut $U \mid V\setminus U$ below; each edge has length~$2$, so the target price is $P = 2ew$, while all $2e$ terminals lie on the unit sphere and have tiny mean width $W(S) = O(\sqrt{\log(2e)})$.
-  \item \emph{Balanced gate decomposition (Lemma~4.2):} Homogenizing a size-$s$ circuit to degree~$d$ and peeling off gates of intermediate degree ($d/3 < \deg \le 2d/3$) expresses the coefficient tensor as a sum of $m \le 2^d$ pieces $T_U$, one per balanced vertex subset $U$ ($d/3 < |U| \le 2d/3$), where each piece $T_U$ has matrix rank $R \le C(s+1)(d+1)^2$ across its own cut $U \mid V\setminus U$.
-  \item \emph{Movable supply hubs beat the sum fee (Lemma~3.2 \& Theorem~4.1):} Every balanced cut of an $r\times r$ grid crosses at least $b = \lceil r/3\rceil$ edges. Just as Section~3.5 routed $T_+$ through two hubs, routing $T_U$'s rank-$R$ factorization through two movable hubs (shifting one hub slightly toward the boundary edges of~$U$) saves $\Delta \ge wb/(16e)$ whenever $\log_2 R < \frac{1}{2}w\sqrt{b}$. Because $d = r^2 \le w^{1/3}$ is tiny compared with $w = \log_2 n$, the summation fee $W(S)\log_2(2^d) = O(d\sqrt{\log(2d)})$ stays well below $\Delta = \Omega(w/r)$. That forces $\log_2 R = \Omega(\sqrt{r}\log_2 n)$, yielding circuit size $s = n^{\Omega((\log n)^{1/12})}$ over every field (Theorem~1.1 of~\cite{Grid}), separating $\VP$ from $\VNP$.
+  \item \emph{Backward sweep for balanced cut rank:} Let $s = L(Z_{G, q})$ be the size of a circuit with topologically ordered gates $g_1, \dots, g_s = Z_{G, q}$. For any subset $C \subseteq V$, let $\pi_C(p)$ keep only monomials containing one variable from each $v \in C$ and none outside~$C$. Maintain $Z_{G, q} = \sum_{i=1}^s \sum_{|C| > |V|/3} \pi_C(g_i) \otimes M_{i, C}$ starting from $M_{s, V} = 1$, and sweep $i$ backward from $s$ down to~$1$, clearing every entry with $|C| > \frac{2}{3}|V|$: at an input gate $\pi_C(g_i) = 0$ (since $|C| \ge 2$); at an addition gate $g_u + g_v$, copy $M_{i, C}$ to $u$ and~$v$; at a multiplication gate $g_u \cdot g_v$, expand $\pi_C(g_u g_v) = \sum_{A \subseteq C} \pi_A(g_u)\otimes\pi_{C\setminus A}(g_v)$. Because $|A| + |C\setminus A| = |C| > \frac{2}{3}|V|$, whichever piece is larger has size $> \frac{1}{3}|V|$, so pushing its partner into $M_{u, A}$ or $M_{v, C\setminus A}$ keeps every active subset above $\frac{1}{3}|V|$ and moves it strictly earlier. When the sweep finishes, every surviving piece lies in $\mathcal{B}(V)$, writing $Z_{G, q} = \sum_{C \in \mathcal{B}(V)} T_C$ where each $T_C = \sum_{i=1}^s \pi_C(g_i) \otimes M_{i, C}$ has matrix rank at most~$s$ across $C \mid C^c$.
+  \item \emph{Orthogonal half-edge placement in $\R^e$:} Let $e = |E|$. Factor each vertex~$v$'s space $\F^{q^{\deg(v)}} = \bigotimes_{e_i \ni v} \F^q$ into its $\deg(v)$ incident \emph{half-edge legs} ($2e$ terminals in total), and place the two half-edge terminals of edge~$e_i$ at $\pm \frac{1}{2}\mathbf{e}_i$ on the $i$-th coordinate axis in $\R^e$ (note this lives in high-dimensional Euclidean space $\R^e$, which is why Chapter~5 must prove Theorem~\ref{thm:euclid-price} in every dimension). Grouping each vertex's half-edges together preserves every cut rank $\rank_C(T_C) \le s$; each edge wire has length~$1$, so the target tensor costs $H(Z_{G, q}) = e\log_2 q$.
+  \item \emph{Two-hub rewiring in four lines of algebra:} For each balanced cut $C \in \mathcal{B}(V)$ crossing $b := |\partial C| \ge \beta(G)$ edges, let $\sigma_i \in \{+1, -1\}$ be the sign of crossing edge~$e_i$'s terminal on side~$C$, set step size $\lambda := \frac{1}{2e}$, and drop two supply hubs $o_1(C), o_2(C)$ at $\pm x_0$ where $x_0 := \lambda\sum_{e_i \in \partial C} \sigma_i \mathbf{e}_i$, separated by distance $2\|x_0\|_2 = 2\lambda\sqrt{b}$. Just as Section~3.5 routed $T_+$ through two hubs, connect every terminal on side~$C$ to $o_1(C)$ and every terminal on side~$C^c$ to $o_2(C)$ via capacity-$q$ spokes, join $o_1(C)$ to $o_2(C)$ by a rank-$s$ hub wire, and contract the rank-$\le s$ factorization of $T_C$ at the two hubs. By the Pythagorean theorem and the elementary bound $\sqrt{1 + t} \le 1 + t/2$ (valid for all $t \ge -1$):
+  \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+    \item Each crossing edge's two spokes each have squared length $(\frac{1}{2} - \lambda)^2 + (b - 1)\lambda^2 = \frac{1}{4}(1 - 4\lambda + 4b\lambda^2)$, so together they cost at most $\sqrt{1 - 4\lambda + 4b\lambda^2}\log_2 q \le (1 - 2\lambda + 2b\lambda^2)\log_2 q$.
+    \item Each internal edge's two spokes connect to the same hub orthogonally to~$x_0$, with squared length $\frac{1}{4} + b\lambda^2 = \frac{1}{4}(1 + 4b\lambda^2)$, costing at most $(1 + 2b\lambda^2)\log_2 q$.
+  \end{itemize}
+  Summing over $b$ crossing edges and $e - b$ internal edges, the $2b^2\lambda^2$ terms \emph{cancel out identically}, leaving total spoke cost at most $(e - 2b\lambda + 2be\lambda^2)\log_2 q$. Applying our sum bound~\eqref{eq:sum-triangle} over all $|\mathcal{B}(V)|$ cuts (with $W$ the mean width of the fixed point set containing all terminals and hubs, independent of~$q$) gives, for the maximizing cut $C^*$ (with $b = |\partial C^*| \ge \beta(G)$),
+  \[
+    e\log_2 q \;\le\; \bigl(e - 2b\lambda + 2be\lambda^2\bigr)\log_2 q + 2\lambda\sqrt{b}\log_2 s + W\log_2|\mathcal{B}(V)|.
+  \]
+  Canceling $e\log_2 q$ and dividing by $2\lambda\sqrt{b} = \sqrt{b}/e$ (with $1 - e\lambda = 1/2$) gives
+  \[
+    \log_2 s \;\ge\; \sqrt{b}(1 - e\lambda)\log_2 q - \frac{e W\log_2|\mathcal{B}(V)|}{\sqrt{b}}
+    \;\ge\; \frac{1}{2}\sqrt{\beta(G)}\log_2 q - K_G,
+  \]
+  establishing~\eqref{eq:balanced-cut-bound} and completing the proof of $\VP \neq \VNP$!
 \end{enumerate}
 
 The companion paper~\cite{Perm} extends this method to the polynomial summing over Hamiltonian cycles (closed tours visiting every vertex of a graph once) and, outside characteristic $2$, the permanent. The separation $\VP\ne\VNP$ concerns arithmetic circuits computing formal polynomials; the Boolean question $\mathrm{P}$ versus $\mathrm{NP}$ (whether every efficiently checkable decision problem can be solved in polynomial time) remains separate. The grid polynomial $Z_{G,q}$ and balanced gate peeling stay inside this section, though the movable-hub trick and the sum-fee battle~\eqref{eq:sum-triangle} will return in Chapter~6. Next, we leave graphs and circuits behind altogether to test flat Euclidean prices on a pure combinatorics puzzle: set families.
@@ -2982,7 +3030,7 @@ Sums of squares modulo~$8$ is a standalone payoff of single-prime ($p = 2$) stab
 \addtocontents{toc}{\protect\pagebreak}
 \chapter{Adelic comparison across all primes}
 \label{ch:arithmetic}
-In number theory, the word \textbf{adelic} simply means tracking a number's ordinary real size together with its divisibility at every prime~$p$ all at once. Before we build the multi-prime matrix and tensor bounds of Sections~7.2--7.6, Section~7.1 offers a completely self-contained five-line warm-up from Uwe Sch\"oning and Randall Pruim's 1998 book (originally 1995 in German)~\cite{SP95} showing why data compression can prove theorems about primes at all. (Its weak prime count is just a motivating appetizer, not an input to Section~7.2.)
+In number theory, the word \textbf{adelic} simply means tracking a number's ordinary real size together with its divisibility at every prime~$p$ all at once. As Tony Feng~\cite{Feng26} summarized the second half of this wave, it splits into two acts: first, lifting the adelic product formula into an arithmetic tensor theory (Chapters~6--7), and second, \emph{converting our favorite number-theory objects into impossibly efficient algorithms} (Chapters~8--10) that crash into our geometric lower bounds. Before we build the multi-prime matrix and tensor bounds of Sections~7.2--7.6, Section~7.1 offers a completely self-contained five-line warm-up from Uwe Sch\"oning and Randall Pruim's 1998 book (originally 1995 in German)~\cite{SP95} showing why data compression can prove theorems about primes at all. (Its weak prime count is just a motivating appetizer, not an input to Section~7.2.)
 
 \section{Kolmogorov complexity and prime bounds}
 Suppose for contradiction that there were only finitely many prime numbers, $p_1, \dots, p_k$. By unique prime factorization, every integer $2 \le n \le N$ is completely determined by its $k$ exponents:
@@ -3312,9 +3360,9 @@ To see how a single geometric idea, the recording cost from Section~7.4, drives 
 
   % Bottom row: Three arithmetic branches using recording cost
   \node[hub, text=tealink, font=\bfseries\footnotesize] (a) at (0, 0.42) {What does it cost to record one more value?};
-  \foreach \x/\n/\s/\t in {-4.65/8/Riemann hypothesis/Reveal a digit,0/9/{$abc$, Vojta \& Beal}/Find a slot,4.65/10/Periods \& curves/Change the path}{
-    \node[branch, anchor=north] (b\n) at (\x,-0.32) {\textbf{Ch.~\n\;\textperiodcentered\;\s}\\[1pt]{\footnotesize\color{slate}\t}};
-    \draw[->,tealink,thick] (a.south)--(0,-0.02)-|(b\n.north);
+  \foreach \id/\x/\n/\s/\t in {8/-4.65/Ch.~8/Riemann hypothesis/Reveal a digit,9/0/Ch.~9/{$abc$, Vojta \& Beal}/Find a slot,10/4.65/{\S\S 10.1--4}/Periods \& odd zetas/Change the path}{
+    \node[branch, anchor=north] (b\id) at (\x,-0.32) {\textbf{\n\;\textperiodcentered\;\s}\\[1pt]{\footnotesize\color{slate}\t}};
+    \draw[->,tealink,thick] (a.south)--(0,-0.02)-|(b\id.north);
   }
 \end{tikzpicture}
 \caption{Alice lacks one bit~$k$ in both pictures. Adding her to the wire carrying~$k$ increases the half-perimeter $W$ by $0$ on the segment and by $\sqrt{2}-1$ one unit above it, so recording the binary label~$k$ costs $(\sqrt{2}-1)\ln 2$ in natural logs (or $\sqrt{2}-1$ bits in Chapter~3's units). Chapters~8--10 compare this extra cost with a bound from divisibility.}
@@ -3727,7 +3775,7 @@ Assume~\eqref{eq:abc}. Take any coprime solution $x^n + y^n = z^n$. Every prime 
 \[
   z^n \;\le\; K_1\, (z^3)^2 \;=\; K_1 z^6 \quad\Longrightarrow\quad z^{n-6} \;\le\; K_1.
 \]
-Since $z \ge 2$, this rules out every sufficiently large exponent~$n$. Ruling out \emph{all} $n \ge 3$ requires an explicit, checkable threshold instead of an unevaluated constant $K_\eps$. We return to that in Section~9.5.
+Since $z \ge 2$, this rules out every sufficiently large exponent~$n$. While~\cite{ABC} (via Appendix~A of~\cite{Vojta}) does prove an \emph{effective} version of $abc$ with an explicit computable threshold, John Baez~\cite{Bae26a} notes that its constant starts above the astronomical tower $2^{2^{2^{2^{2^{2^{200,000}}}}}}$ (far past any finite computer check). Ruling out \emph{all} $n \ge 3$ therefore takes a sharper local tool: we return to that in Section~9.5.
 
 \aside{Polynomials versus integers.}
 Stothers~\cite{Sto81} and Mason~\cite{Mas84} proved the \emph{polynomial} version of $abc$ using ordinary differentiation (Section~9.2). Over the integers, the best pre-2026 unconditional bounds (by Stewart--Tijdeman and Stewart--Yu, via Baker's linear forms in logarithms) stayed exponentially weaker than~\eqref{eq:abc}.
@@ -4160,7 +4208,7 @@ Exponential $e^z$ & $e$ & $-1$ & $e^\pi$ & $\pi$ & $\pi^e$ \\
 \end{center}
 Because the four real inputs are distinct monomials in the three algebraically independent numbers $e, \pi, \ln\pi$, they satisfy no rational linear relation, while $i\pi$ is purely imaginary. All ten entries in the table lie in $\Q(i, e, \pi, \ln\pi, e^\pi, \pi^e)$; since $i$ is algebraic over~$\Q$, Schanuel's inequality at $m = 5$ forces $e, \pi, \ln\pi, e^\pi, \pi^e$ to be algebraically independent~\cite[Corollary~1.2]{Schanuel}.
 
-Adding $\pi^\pi$ to the five-input table above means appending $z_6 = \pi\ln\pi$ (exponential $e^{\pi\ln\pi} = \pi^\pi$); the same distinct-monomial check shows all six inputs are $\Q$-linearly independent, proving that $e, \pi, \ln\pi, e^\pi, \pi^e, \pi^\pi$ are algebraically independent (and adjoining extra logarithmic inputs such as $\ln 2$ and $\ln(\ln 2)$ similarly proves transcendence and independence of iterated logarithms). More systematically, Giuseppina Terzo~\cite{Ter08} proved that Schanuel's conjecture makes Euler's relation $e^{i\pi} = -1$ (together with $i^2 = -1$) the \emph{only} algebraic obstruction inside the exponential ring generated by arithmetic and exponentiation from $1$ and $i\pi$ (without taking logarithms), giving algebraic independence of exponential towers such as $e, e^e, e^{e^e}, \dots$ and $\pi, e^\pi, e^{e^\pi}, \dots$.
+Adding $\pi^\pi$ to the five-input table above means appending $z_6 = \pi\ln\pi$ (exponential $e^{\pi\ln\pi} = \pi^\pi$); the same distinct-monomial check shows all six inputs are $\Q$-linearly independent, proving that $e, \pi, \ln\pi, e^\pi, \pi^e, \pi^\pi$ are algebraically independent (and adjoining extra logarithmic inputs such as $\ln 2$ and $\ln(\ln 2)$ similarly proves transcendence and independence of iterated logarithms). More systematically, Giuseppina Terzo~\cite{Ter08} proved that Schanuel's conjecture makes Euler's relation $e^{i\pi} = -1$ (together with $i^2 = -1$) the \emph{only} algebraic obstruction inside the exponential ring generated by arithmetic and exponentiation from $1$ and $i\pi$ (without taking logarithms), giving algebraic independence of exponential towers such as $e, e^e, e^{e^e}, \dots$ and $\pi, e^\pi, e^{e^\pi}, \dots$; as John Baez~\cite{Bae26a} highlights, no power tower like $\pi^{\pi^{\pi^\pi}}$ can ever be an integer, a fraction, or a root of any nonzero rational polynomial.
 
 \subsection*{How derivations replace roots}
 The examples above use only the inequality. To see where it comes from, imagine changing the entries of the list a little. If one entry is the square of another, its rate of change is already determined. Counting independent rates of change will tell us how many entries could be independent.
@@ -4452,10 +4500,10 @@ with $q$ and $\eps$ fixed as $n$ grows, we still get $r \ge n^{\sqrt{2}-o(1)}$. 
 Appendix~\ref{app:paper-trail} gives a six-meeting reading-group plan and a table mapping each chapter to the 2026 preprints. The notes below point to background reading, connections to cryptography, and the Lean formalization status.
 
 \aside{Expository companions and reading-group posts.}
-Three posts from the blogs credited in the front matter pair directly with chapters of this book: Alex~R.\ on \emph{Explain My Data}~\cite{EMD16} (Preliminaries, starting from the rank-$1$ multiplication table to contrast exact rank with truncated SVD), Timothy Gowers on the cap-set problem~\cite{Gow16} (Section~2.3, explaining why an exponential saving mattered before slice rank), and John Baez on the December~2026 number-theory wave~\cite{Bae26a,Bae26b} (Sections~9.4 and~10.3, starting from $e + \pi$ and surveying which proofs genuinely require arithmetic tensor geometry).
+Several expository posts and threads pair directly with chapters of this book: Alex~R.\ on \emph{Explain My Data}~\cite{EMD16} (Preliminaries, starting from the rank-$1$ multiplication table to contrast exact rank with truncated SVD), Timothy Gowers on the cap-set problem~\cite{Gow16} (Section~2.3, explaining why an exponential saving mattered before slice rank), a lively MathOverflow thread~\cite{MO518206} unpacking placed tensors, tensor networks, and open uniqueness questions (Sections~1.2 and~3.4), Daniel Lowengrub's complete self-contained walkthrough of the $\VP \ne \VNP$ proof~\cite{Low26} (Section~4.2), Tony Feng's framing of the arithmetic half~\cite{Feng26} (Chapter~7), and John Baez on the December~2026 number-theory wave~\cite{Bae26a,Bae26b} (Sections~9.1, 9.4, and~10.3, starting from $e + \pi$ and surveying which proofs genuinely require arithmetic tensor geometry).
 
 \aside{Matrix products, spectra, and Witt rings.}
-For intuition on tensor axes and index-summation loops, see~\cite{TFtensor}, Eli Bendersky~\cite{Ben25}, and AlphaTensor~\cite{Faw22}. Strassen introduced the seven-product algorithm in~\cite{Str69} and built the asymptotic spectrum across~\cite{Str86,Str87,Str88,Str91}; Kopparty, Moshkovitz, and Zuiddam~\cite{KMZ20} compare restriction and degeneration, and Wigderson and Zuiddam~\cite{WZ25} survey the field. The link from endomorphisms to the big Witt ring runs through Almkvist~\cite{Alm73}, Grayson~\cite{Gra78}, and Ramachandran~\cite{Ram15}, with the e\~ne product and wire-rationality barrier developed in~\cite{PM19,BPR26,LeB26}.
+For intuition on tensor axes and index-summation loops, see~\cite{TFtensor}, Eli Bendersky~\cite{Ben25}, and AlphaTensor~\cite{Faw22}. Strassen introduced the seven-product algorithm in~\cite{Str69} and built the asymptotic spectrum across~\cite{Str86,Str87,Str88,Str91}; Kopparty, Moshkovitz, and Zuiddam~\cite{KMZ20} compare restriction and degeneration, and Wigderson and Zuiddam~\cite{WZ25} give the comprehensive modern survey linking Strassen duality to linear programming duality, the Positivstellensatz, and Shannon capacity. Right before the November~2026 Euclidean wave, Sakabe, Do\u{g}an, and Walter~\cite{SDW26} proved over~$\C$ that Strassen's 1991 support functionals match the quantum functionals, and Alman, Li, and Pratt~\cite{ALP26} built the first explicit nontrivial spectral points over arbitrary fields along the edges of Strassen's triangle via Harder--Narasimhan filtrations. The link from endomorphisms to the big Witt ring runs through Almkvist~\cite{Alm73}, Grayson~\cite{Gra78}, and Ramachandran~\cite{Ram15}, with the e\~ne product and wire-rationality barrier developed in~\cite{PM19,BPR26,LeB26}.
 
 \aside{Geometry, computation, and physics analogies.}
 Vrana and Christandl~\cite{VC16} and Christandl, Vrana, and Zuiddam~\cite{CVZ17} built the quantum functionals for three sites; Bryant and Tupper~\cite{BT14} studied multi-point metrics, and Schneider~\cite{Sch14} is the standard reference on mean width and Steiner's formula. Behind Chapter~5's self-referential proof stand memory checking~\cite{GS89,BS13}, Batcher's sorting networks~\cite{Bat68}, and Williams's diagonalization framework~\cite{Wil13}. For Appendix~\ref{app:connections}, Jay Thrussell~\cite{Thr26} spotted both the electrical-resistance formula for the tripod and the four-dimensional curvature/heat-trace link; see also~\cite{LP16} on resistor networks,~\cite{Ly17} on Fisher information,~\cite{Lee18} on curvature,~\cite{LMP23,Vas03} on heat kernels, and~\cite{Gou07} on general relativity's Hamiltonian constraint.
@@ -4477,7 +4525,7 @@ This book focuses specifically on the October--December 2026 tensor-geometry wav
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
   \item \emph{Anthropic (Claude):} The crossing decomposition in Section~3.5 (splitting two crossed wires with diagonal rank $n^{\sqrt{2}+o(1)}$ to rule out the maximum norm, and powering Section~6.3's mod-$8$ sums-of-squares bound in its integral form) originates in Appendix~B of Anthropic's October~2026 Claude paper on $2^{o(n)}$-time 3-SAT~\cite{Anth26}, later extended by Khoruzhii~\cite{Kho26} and OpenAI~\cite{Euclid}. (The main 3-SAT algorithm of~\cite{Anth26} is outside our scope.)
   \item \emph{OpenAI (\texttt{openai/math}):} Twenty-four October--December~2026 preprints supply the main body of results covered here: Euclidean prices~\cite{Euclid}, matrix multiplication $\omega = 9/4$~\cite{NineFourths,MM94}, $\VP \ne \VNP$ and the permanent~\cite{Grid,Perm}, sunflowers~\cite{Sunflower}, Fourier transforms~\cite{FFT}, tape integer multiplication~\cite{IntMult}, arithmetic tensor geometry and adelic comparisons~\cite{ATG,Adelic,SimAdelic,SpecHeight}, the extended Riemann hypothesis~\cite{ERH}, $abc$, Vojta, Beal, and powerful progressions~\cite{ABC,Vojta,Beal,EMW}, period orbits, Schanuel's inequality, and odd zeta values~\cite{Monodromy,Schanuel,OddZeta}, plus the December~19 preprints on the BSD rank conjecture, Tate--Shafarevich groups, elliptic-curve Riemann hypotheses, and the Tate conjecture~\cite{BSD,Sha,EllRH,Tate26}.
-  \item \emph{Human 2026 follow-ups:} Six contemporaneous papers supply key bridges and analogies: Amanov, van den Berg, and Zuiddam on $\omega \le 9/4$~\cite{ABVZ26}; Khoruzhii on integral crossing decompositions~\cite{Kho26}; Sra on Euclidean prices for sums of squares over fields~\cite{Sra26}; Barsky, P\'erez-Marco, and Ramis~\cite{BPR26} and Le~Blanc~\cite{LeB26} on the e\~ne product and big Witt ring; and Jay Thrussell on the electrical tripod and four-dimensional curvature and heat-trace links~\cite{Thr26}.
+  \item \emph{Human 2026 foundations and follow-ups:} Eight contemporaneous human papers and expositions supply key foundations, bridges, and analogies: Sakabe, Do\u{g}an, and Walter~\cite{SDW26} and Alman, Li, and Pratt~\cite{ALP26} on support functionals and the first explicit positive-characteristic spectral points; Amanov, van den Berg, and Zuiddam on $\omega \le 9/4$~\cite{ABVZ26}; Khoruzhii on integral crossing decompositions~\cite{Kho26}; Sra on Euclidean prices for sums of squares over fields~\cite{Sra26}; Barsky, P\'erez-Marco, and Ramis~\cite{BPR26} and Le~Blanc~\cite{LeB26} on the e\~ne product and big Witt ring; and Jay Thrussell on the electrical tripod and four-dimensional curvature and heat-trace links~\cite{Thr26} (plus Daniel Lowengrub's self-contained $\VP \ne \VNP$ exposition~\cite{Low26}).
 \end{itemize}
 
 \aside{What has been formalized in Lean.}
@@ -4487,7 +4535,7 @@ OpenAI describes how its model produced the \href{https://github.com/openai/math
 \href{https://github.com/openai/math/blob/main/lean/docs/383.md}{$abc$, Vojta, and Lang},
 \href{https://github.com/openai/math/blob/main/lean/docs/385.md}{Beal and Fermat}, and
 \href{https://github.com/openai/math/blob/main/lean/docs/386.md}{BSD, Tate--Shafarevich, and the Tate conjecture}.
-The Lean files do not always mirror the preprints one-to-one. In the earlier December wave, the Lean proof of Beal's conjecture takes a different route from~\cite{Beal} and does not verify the main results of~\cite{SimAdelic,SpecHeight,EMW}. In the December~19 wave, the Lean files verify the BSD rank conjecture over~$\Q$, finiteness of Tate--Shafarevich groups, the elliptic-curve Riemann hypothesis (without higher symmetric powers), and the divisor Tate conjecture for smooth projective varieties (more generally, schemes) of dimension at most~$2$ over finite fields, plus the full BSD formula (including the exact leading Taylor coefficient at $s = 1$ and finiteness of Tate--Shafarevich) for every abelian variety over a global function field. John Baez~\cite{Bae26a,Bae26b} discusses which results genuinely need arithmetic tensor geometry and which may admit shorter routes.
+The Lean files do not always mirror the preprints one-to-one. In the earlier December wave, the Lean proof of Beal's conjecture takes a different route from~\cite{Beal} and does not verify the main results of~\cite{SimAdelic,SpecHeight,EMW}. In the December~19 wave, the Lean files verify the BSD rank conjecture over~$\Q$, finiteness of Tate--Shafarevich groups, the elliptic-curve Riemann hypothesis (without higher symmetric powers), and the divisor Tate conjecture for smooth projective varieties (more generally, schemes) of dimension at most~$2$ over finite fields, plus the full BSD formula (including the exact leading Taylor coefficient at $s = 1$ and finiteness of Tate--Shafarevich) for every abelian variety over a global function field. John Baez~\cite{Bae26a,Bae26b} discusses which results genuinely need arithmetic tensor geometry and which may eventually admit shorter routes, adding a healthy reminder as verification continues: ``math moves at a slower pace than the internet.''
 \par\endgroup
 \FloatBarrier
 \appendix
@@ -4553,9 +4601,10 @@ Ch. & Driving question & Depth & Classical foundation & 2026 preprints \\
 \midrule
 1 & Why do matrix cuts tie $M_2$ and $D_4$? & Proved here & \cite{Str69,Beh46} & -- \\
 2 & How do spectral points recover bulk rates? & Deep dive$^*$ & \cite{Str86,Str87,Str88,TS16,Wit37,WZ25} & \cite{BPR26,LeB26} \\
-3 & Which distances give valid tensor prices? & Deep dive & \cite{VC16,CVZ17,Sch14,BT14,CHLW14,BT95} & \cite{Anth26,Euclid} \\
+3 & Which distances give valid tensor prices? & Deep dive & \cite{VC16,CVZ17,Sch14,BT14,CHLW14,BT95} & \cite{ALP26,SDW26,Anth26,Euclid} \\
 4.1 & How does a tripod pin down $\omega = 9/4$? & Deep dive$^*$ & \cite{Str69,CVZ21} & \cite{NineFourths,ABVZ26,MM94,Thr26} \\
-4.2--4 & How do planar shapes bound circuits, sunflowers, and FFTs? & Roadmap & \cite{Val79,BS83,ALWZ21,CT65,HvH21} & \cite{Grid,Perm,Sunflower,FFT,IntMult} \\
+4.2 & How do Euclidean half-edges prove $\VP \ne \VNP$? & Deep dive & \cite{Val79,BS83} & \cite{Grid,Low26} \\
+4.3--4 & How do clusters and rectangles bound sunflowers and FFTs? & Roadmap & \cite{ALWZ21,CT65,HvH21} & \cite{Perm,Sunflower,FFT,IntMult} \\
 5 & Why do Euclidean prices exist in $\R^k$? & Deep dive & \cite{Bat68,GS89,BS13,Wil13,MN14} & \cite{Euclid} \\
 6 & Can real noise and mod-$2^q$ errors cancel? & Deep dive & -- & \cite{Anth26,ATG,Kho26,Sra26} \\
 7 & How does real size cap loss across all primes? & Deep dive & \cite{SP95,GR11,BC13} & \cite{Blo26,Adelic,SimAdelic} \\
@@ -4853,6 +4902,9 @@ A few letters do double duty across chapters: $F$ (spectral point in Chs.~2--4, 
 \phantomsection
 \addcontentsline{toc}{chapter}{References}
 
+\bibitem{ALP26}
+J.~Alman, B.~Li, and K.~Pratt, \emph{The edge of the asymptotic spectrum of tensors}, FOCS 2026 (\href{https://arxiv.org/abs/2604.01386}{\texttt{arXiv:2604.01386}}, Apr./Sept.~2026).
+
 \bibitem{Alm73}
 G.~Almkvist, \emph{Endomorphisms of finitely generated projective modules over a commutative ring}, \href{https://doi.org/10.1007/BF02388522}{Ark.\ Mat.\ \textbf{11} (1973), 263--301}.
 
@@ -4943,6 +4995,9 @@ Alex~R.\ (\emph{Explain My Data}), \href{https://explainmydata.blogspot.com/2016
 \bibitem{Faw22}
 A.~Fawzi, M.~Balog, B.~Romera-Paredes, D.~Hassabis and P.~Kohli, \href{https://deepmind.google/blog/discovering-novel-algorithms-with-alphatensor/}{\emph{Discovering novel algorithms with AlphaTensor}}, Google DeepMind, Oct.~5, 2022. See also A.~Fawzi et al., \href{https://doi.org/10.1038/s41586-022-05172-4}{Nature \textbf{610} (2022), 47--53}, Figure~1.
 
+\bibitem{Feng26}
+T.~Feng, \emph{Introductory remarks on tensor geometry and the arithmetic theory}, \href{https://x.com/tonylfeng/status/2133988328441881054}{post on X} (Dec.~18, 2026).
+
 \bibitem{GR11}
 \'E.~Gaudron and G.~R\'emond, \emph{Minima, pentes et alg\`ebre tensorielle}, \href{https://doi.org/10.1007/s11856-012-0109-x}{Israel J.\ Math.\ \textbf{195} (2013), 565--591} (\href{https://arxiv.org/abs/1109.2812}{\texttt{arXiv:1109.2812}}).
 
@@ -4979,6 +5034,9 @@ J.~M.~Lee, \href{https://doi.org/10.1007/978-3-319-91755-9}{\emph{Introduction t
 \bibitem{LMP23}
 M.~Levitin, D.~Mangoubi, and I.~Polterovich, \href{https://www.michaellevitin.net/Book/TSG230529.pdf}{\emph{Topics in Spectral Geometry}}, Graduate Studies in Mathematics \textbf{237}, American Mathematical Society, 2023. See Chapter~6 on heat flow.
 
+\bibitem{Low26}
+D.~Lowengrub, \href{https://www.daniellowengrub.com/blog/2026/11/29/vnp}{\emph{Understanding the $\VP \neq \VNP$ Proof}}, blog post (Nov.~29, 2026).
+
 \bibitem{Ly17}
 A.~Ly, M.~Marsman, J.~Verhagen, R.~Grasman, and E.-J.~Wagenmakers, \href{https://arxiv.org/abs/1705.01064}{\emph{A tutorial on Fisher information}}, J.\ Math.\ Psychol.\ \textbf{80} (2017), 40--55.
 
@@ -4987,6 +5045,9 @@ R.~Lyons and Y.~Peres, \href{https://rdlyons.pages.iu.edu/prbtree/}{\emph{Probab
 
 \bibitem{Mas84}
 R.~C.~Mason, \emph{Diophantine Equations over Function Fields}, \href{https://doi.org/10.1017/CBO9780511752490}{London Math.\ Soc.\ Lecture Note Ser.\ \textbf{96}, Cambridge Univ.\ Press,~1984}.
+
+\bibitem{MO518206}
+MathOverflow, \href{https://mathoverflow.net/questions/518206/what-is-the-main-new-idea-in-euclidean-geometry-in-the-asymptotic-spectrum-of-t}{\emph{What is the main new idea in ``Euclidean geometry in the asymptotic spectrum of tensors''?}}, Question~518206 (answers by Wojowu, user202729, and alesia, Dec.~2026).
 
 \bibitem{MN14}
 M.~Mendel and A.~Naor, \emph{Nonlinear spectral calculus and super-expanders}, \href{https://doi.org/10.1007/s10240-013-0053-2}{Publ.\ Math.\ IH\'ES \textbf{119} (2014), 1--95}.
@@ -5081,6 +5142,9 @@ A.~Rao, \emph{Coding for sunflowers}, \href{https://doi.org/10.19086/da.11887}{D
 \bibitem{RVW02}
 O.~Reingold, S.~Vadhan, and A.~Wigderson, \emph{Entropy waves, the zig-zag graph product, and new constant-degree expanders}, \href{https://doi.org/10.2307/3062153}{Ann.\ of Math.\ \textbf{155} (2002), 157--187}.
 
+\bibitem{SDW26}
+K.~Sakabe, M.~L.~Do\u{g}an, and M.~Walter, \emph{Strassen's support functionals coincide with the quantum functionals}, FOCS 2026 (\href{https://arxiv.org/abs/2601.21553}{\texttt{arXiv:2601.21553}}, Jan.~2026).
+
 \bibitem{Sch14}
 R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd ed., \href{https://doi.org/10.1017/CBO9781139003858}{Cambridge Univ.\ Press,~2014}.
 
@@ -5142,7 +5206,7 @@ P.~Vrana and M.~Christandl, \emph{Entanglement distillation from Greenberger--Ho
 A.~Wigderson, \emph{Mathematics and Computation: A Theory Revolutionizing Technology and Science}, \href{https://doi.org/10.2307/j.ctvckq7xb}{Princeton Univ.\ Press,~2019}.
 
 \bibitem{WZ25}
-A.~Wigderson and J.~Zuiddam, \emph{Asymptotic Spectra: Theory, Applications and Extensions}, \href{https://doi.org/10.1090/bull/1880}{Bull.\ Amer.\ Math.\ Soc.\ \textbf{63} (2026), no.~2, 199--331} (\href{https://staff.fnwi.uva.nl/j.zuiddam/papers/convexity.pdf}{preprint}).
+A.~Wigderson and J.~Zuiddam, \emph{Asymptotic Spectra: Theory, Applications and Extensions}, \href{https://doi.org/10.1090/bull/1880}{Bull.\ Amer.\ Math.\ Soc.\ \textbf{63} (2026), no.~2, 199--331} (\href{https://www.math.ias.edu/~avi/PUBLICATIONS/WigdersonZu_Final_Draft_Oct2023.pdf}{Oct.~2023 IAS draft}).
 
 \bibitem{Wil13}
 R.~Williams, \emph{Improving exhaustive search implies superpolynomial lower bounds}, \href{https://doi.org/10.1137/10080703X}{SIAM J.\ Comput.\ \textbf{42} (2013), 1218--1244}.
