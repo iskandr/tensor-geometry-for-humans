@@ -14,8 +14,8 @@ from pypdf.annotations import Link
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-BOOK = ROOT / "output/eight-seven-four/eight-seven-four.tex"
-DEST = ROOT / "output/pdf/eight-seven-four-collected.pdf"
+BOOK = ROOT / "output/tensor-geometry-for-humans/tensor-geometry-for-humans.tex"
+DEST = ROOT / "output/pdf/tensor-geometry-for-humans-collected.pdf"
 
 # Local page numbers in each original, independent of the pagination of the book.
 # The order matches companions.tex. Fail loudly if a source changes length.
@@ -211,7 +211,7 @@ def validate(path, work, notes):
 
 
 def main():
-    with tempfile.TemporaryDirectory(prefix="eight-seven-four-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="tensor-geometry-for-humans-") as tmp:
         work = Path(tmp)
         for name in ("front.tex", "companions.tex"):
             shutil.copyfile(HERE / name, work / name)

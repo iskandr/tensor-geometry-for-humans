@@ -2,7 +2,7 @@
 
 *A Guide to Recent AI Math Breakthroughs*
 
-[Read the book (158 pp.)](output/pdf/eight-seven-four.pdf) · [Print the collected edition (174 pp.)](output/pdf/eight-seven-four-collected.pdf) · [Reading-group & lab guide](output/eight-seven-four/READ-ME.md) · [Open the offline lab](output/eight-seven-four/lab.html) · [Download course ZIP](output/eight-seven-four-course.zip)
+[Read the book (158 pp.)](output/pdf/tensor-geometry-for-humans.pdf) · [Print the collected edition (174 pp.)](output/pdf/tensor-geometry-for-humans-collected.pdf) · [Reading-group & lab guide](output/tensor-geometry-for-humans/READ-ME.md) · [Open the offline lab](output/tensor-geometry-for-humans/lab.html) · [Download course ZIP](output/tensor-geometry-for-humans-course.zip)
 
 ---
 
@@ -10,58 +10,58 @@ In late 2026, a wave of AI-generated preprints from OpenAI (building alongside A
 
 **Tensor Geometry for Humans** is a self-contained reading-group guide to how that formalism works and why one geometric price function connects five areas of math and computer science—multilinear algebra, communication complexity and quantum entanglement, convex geometry, circuit complexity and proof checking, and arithmetic geometry. It assumes only a first course in linear algebra (plus basic calculus/programming) and introduces complexity theory, $p$-adic numbers, zeta functions, and algebraic geometry as they arise, with twelve *Before the proof* orientation cards, thirteen background boxes, 26 TikZ diagrams, 20 worked problems with solutions, and a two-page notation guide.
 
-> **Start here:** Read the [Preface](output/pdf/eight-seven-four.pdf#page=3) for the big picture, see [how a matrix product becomes a tensor](output/pdf/eight-seven-four.pdf#page=14) in §1.2, and check [how two matrix ranks give different spectral points](output/pdf/eight-seven-four.pdf#page=27) in §2.1. *(This repository is an extensively rewritten and expanded fork of [`rain-1/8-7-4`](https://github.com/rain-1/8-7-4), originally titled *Eight, Seven, Four*; see [Relationship to `rain-1/8-7-4` & Licensing](#relationship-to-rain-18-7-4--licensing) below for a full summary of what changed and what was retained.)*
+> **Start here:** Read the [Preface](output/pdf/tensor-geometry-for-humans.pdf#page=3) for the big picture, see [how a matrix product becomes a tensor](output/pdf/tensor-geometry-for-humans.pdf#page=14) in §1.2, and check [how two matrix ranks give different spectral points](output/pdf/tensor-geometry-for-humans.pdf#page=27) in §2.1. *(This repository is an extensively rewritten and expanded fork of [`rain-1/8-7-4`](https://github.com/rain-1/8-7-4), originally titled *Eight, Seven, Four*; see [Relationship to `rain-1/8-7-4` & Licensing](#relationship-to-rain-18-7-4--licensing) below for a full summary of what changed and what was retained.)*
 
 ---
 
 ## Book overview & chapter roadmap
 
-The standalone edition ([output/pdf/eight-seven-four.pdf](output/pdf/eight-seven-four.pdf)) is **158 US Letter pages** organized into four parts, eleven chapters, and two appendices. Chapters 1–3, §4.1, and Chapters 5–7 work out the core mechanisms in full; §§4.2–4.4 and Chapters 8–10 are guided roadmaps that prove the classical arguments by hand and flag which parts of the long 2026 proofs are quoted as black boxes.
+The standalone edition ([output/pdf/tensor-geometry-for-humans.pdf](output/pdf/tensor-geometry-for-humans.pdf)) is **158 US Letter pages** organized into four parts, eleven chapters, and two appendices. Chapters 1–3, §4.1, and Chapters 5–7 work out the core mechanisms in full; §§4.2–4.4 and Chapters 8–10 are guided roadmaps that prove the classical arguments by hand and flag which parts of the long 2026 proofs are quoted as black boxes.
 
 ### Part I · Tensors, spectra, and Euclidean prices
 
 | Chapter | Link | What it covers |
 | --- | --- | --- |
-| **1 · Matrix multiplication as a tensor** | [p. 1](output/pdf/eight-seven-four.pdf#page=10) | Opens with the 8–7–4 puzzle (schoolbook 8, Strassen's 7, Behrend's asymptotic yield of 4), encodes bilinear maps as 3-tensors, defines restriction/rank/subrank, and works through single-copy obstructions and degeneration. |
-| **2 · The asymptotic spectrum of tensors** | [p. 18](output/pdf/eight-seven-four.pdf#page=27) | Builds Strassen's spectral points from flattening ranks, proves the max/min duality formulas for asymptotic rank and subrank, and tests two natural upgrades (eigenvalues/big Witt rings and Tao–Sawin slice rank). |
-| **3 · Euclidean geometry in the asymptotic spectrum** | [p. 28](output/pdf/eight-seven-four.pdf#page=37) | Turns wire scores into continuous distances, covers Christandl–Vrana–Zuiddam vertex weights at three sites, shows why weighted cuts fail on a square, introduces mean width and Euclidean prices, uses crossed wires to rule out non-Euclidean norms, and proves Loomis–Whitney and the Bollobás–Thomason box theorem. |
+| **1 · Matrix multiplication as a tensor** | [p. 1](output/pdf/tensor-geometry-for-humans.pdf#page=10) | Opens with the 8–7–4 puzzle (schoolbook 8, Strassen's 7, Behrend's asymptotic yield of 4), encodes bilinear maps as 3-tensors, defines restriction/rank/subrank, and works through single-copy obstructions and degeneration. |
+| **2 · The asymptotic spectrum of tensors** | [p. 18](output/pdf/tensor-geometry-for-humans.pdf#page=27) | Builds Strassen's spectral points from flattening ranks, proves the max/min duality formulas for asymptotic rank and subrank, and tests two natural upgrades (eigenvalues/big Witt rings and Tao–Sawin slice rank). |
+| **3 · Euclidean geometry in the asymptotic spectrum** | [p. 28](output/pdf/tensor-geometry-for-humans.pdf#page=37) | Turns wire scores into continuous distances, covers Christandl–Vrana–Zuiddam vertex weights at three sites, shows why weighted cuts fail on a square, introduces mean width and Euclidean prices, uses crossed wires to rule out non-Euclidean norms, and proves Loomis–Whitney and the Bollobás–Thomason box theorem. |
 
 ### Part II · Complexity bounds and existence of Euclidean prices
 
 | Chapter | Link | What it covers |
 | --- | --- | --- |
-| **4 · Matrix multiplication, circuits, sunflowers, and FFTs** | [p. 45](output/pdf/eight-seven-four.pdf#page=54) | Steps off the flat plane onto a three-armed tripod (with Thrussell's parallel-resistance discount $w_* = L - R_{\mathrm{eff}}$) for $\omega = 9/4$, then returns to flat Euclidean maps on a square grid ($\mathrm{VP} \neq \mathrm{VNP}$ and the permanent), separated clusters (Erdős–Rado sunflowers), and a thin rectangle ($\Omega(N\sqrt{\log N})$ Fourier transforms, unconditional, and tape multiplication, conditional on variable-count Weak ETH). |
-| **5 · Existence of Euclidean spectral prices** | [p. 56](output/pdf/eight-seven-four.pdf#page=65) | Sketches the existence proof for Euclidean prices in arbitrary dimension via diagonalization, and works out parsimonious tensor traces, offline memory verification with Batcher's sorting networks, and the self-referential controller. |
+| **4 · Matrix multiplication, circuits, sunflowers, and FFTs** | [p. 45](output/pdf/tensor-geometry-for-humans.pdf#page=54) | Steps off the flat plane onto a three-armed tripod (with Thrussell's parallel-resistance discount $w_* = L - R_{\mathrm{eff}}$) for $\omega = 9/4$, then returns to flat Euclidean maps on a square grid ($\mathrm{VP} \neq \mathrm{VNP}$ and the permanent), separated clusters (Erdős–Rado sunflowers), and a thin rectangle ($\Omega(N\sqrt{\log N})$ Fourier transforms, unconditional, and tape multiplication, conditional on variable-count Weak ETH). |
+| **5 · Existence of Euclidean spectral prices** | [p. 56](output/pdf/tensor-geometry-for-humans.pdf#page=65) | Sketches the existence proof for Euclidean prices in arbitrary dimension via diagonalization, and works out parsimonious tensor traces, offline memory verification with Batcher's sorting networks, and the self-referential controller. |
 
 ### Part III · Integer tensors and multi-prime bounds
 
 | Chapter | Link | What it covers |
 | --- | --- | --- |
-| **6 · Integer tensors, two errors, and sums of squares** | [p. 63](output/pdf/eight-seven-four.pdf#page=72) | Moves to integer entries under simultaneous real and 2-adic errors, proves exact matrix rank halving, states modular comparison for tensors, and proves the sudden jump from linearly many squares mod 4 ($r_4(n) = n$ for powers of two, $r_4(3) = 4$) to $n^{\sqrt{2}+o(1)}$ squares mod 8. |
-| **7 · Adelic comparison across all primes** | [p. 72](output/pdf/eight-seven-four.pdf#page=81) | Opens with Schöning & Pruim's five-line Kolmogorov-complexity proof of infinitely many primes (and the Bloom–Gowers discussion), builds Smith normal form soft rank, lifts the product formula to adelic tensor comparison over number fields, and introduces Bose/Fermi prime-power weights, logarithmic circles, dual-number prime derivatives, and recording costs. |
+| **6 · Integer tensors, two errors, and sums of squares** | [p. 63](output/pdf/tensor-geometry-for-humans.pdf#page=72) | Moves to integer entries under simultaneous real and 2-adic errors, proves exact matrix rank halving, states modular comparison for tensors, and proves the sudden jump from linearly many squares mod 4 ($r_4(n) = n$ for powers of two, $r_4(3) = 4$) to $n^{\sqrt{2}+o(1)}$ squares mod 8. |
+| **7 · Adelic comparison across all primes** | [p. 72](output/pdf/tensor-geometry-for-humans.pdf#page=81) | Opens with Schöning & Pruim's five-line Kolmogorov-complexity proof of infinitely many primes (and the Bloom–Gowers discussion), builds Smith normal form soft rank, lifts the product formula to adelic tensor comparison over number fields, and introduces Bose/Fermi prime-power weights, logarithmic circles, dual-number prime derivatives, and recording costs. |
 
 ### Part IV · Applications to number theory
 
 | Chapter | Link | What it covers |
 | --- | --- | --- |
-| **8 · The extended Riemann hypothesis** | [p. 84](output/pdf/eight-seven-four.pdf#page=93) | Reviews Euler's product, von Mangoldt's explicit formula, and Stepanov–Bombieri's finite-field polynomial method, then traces how Dwork's prime weights and an off-line zero's prime surplus contradict the geometric recording cost of masked base-$q$ digits. |
-| **9 · The *abc* conjecture, Vojta, and Beal** | [p. 97](output/pdf/eight-seven-four.pdf#page=106) | Proves Mason–Stothers for polynomials, builds length-two Witt carries and the hidden-slot $abc$ tensor bound, connects $2g - 2 + \deg D$ to Vojta and Bombieri–Lang, and outlines Fontaine-ring prime derivatives for explicit thresholds in Beal's conjecture, Fermat's Last Theorem, and gaps between powerful numbers. |
-| **10 · Periods, transcendence, and elliptic curves** | [p. 110](output/pdf/eight-seven-four.pdf#page=119) | Links monodromy loops and $2$-adic Galois symmetries via period orbits (proving Baker's theorem and elliptic period independence), introduces field derivations for Schanuel's inequality ($e, \pi, \ln\pi, e^\pi, \pi^e$), applies shuffles to odd zeta values ($\pi, \zeta(3), \zeta(5), \dots$), and closes with the December 19 wave on BSD, Tate–Shafarevich, elliptic-curve RH, and the Tate conjecture. |
+| **8 · The extended Riemann hypothesis** | [p. 84](output/pdf/tensor-geometry-for-humans.pdf#page=93) | Reviews Euler's product, von Mangoldt's explicit formula, and Stepanov–Bombieri's finite-field polynomial method, then traces how Dwork's prime weights and an off-line zero's prime surplus contradict the geometric recording cost of masked base-$q$ digits. |
+| **9 · The *abc* conjecture, Vojta, and Beal** | [p. 97](output/pdf/tensor-geometry-for-humans.pdf#page=106) | Proves Mason–Stothers for polynomials, builds length-two Witt carries and the hidden-slot $abc$ tensor bound, connects $2g - 2 + \deg D$ to Vojta and Bombieri–Lang, and outlines Fontaine-ring prime derivatives for explicit thresholds in Beal's conjecture, Fermat's Last Theorem, and gaps between powerful numbers. |
+| **10 · Periods, transcendence, and elliptic curves** | [p. 110](output/pdf/tensor-geometry-for-humans.pdf#page=119) | Links monodromy loops and $2$-adic Galois symmetries via period orbits (proving Baker's theorem and elliptic period independence), introduces field derivations for Schanuel's inequality ($e, \pi, \ln\pi, e^\pi, \pi^e$), applies shuffles to odd zeta values ($\pi, \zeta(3), \zeta(5), \dots$), and closes with the December 19 wave on BSD, Tate–Shafarevich, elliptic-curve RH, and the Tate conjecture. |
 
 ### Problems, appendices, and reference
 
 | Section | Link | What it covers |
 | --- | --- | --- |
-| **11 · Problems, solutions, and further reading** | [p. 123](output/pdf/eight-seven-four.pdf#page=132) | Summary, 20 graded problems with full solutions (including $Q(M_2) = 2$, $\mathbb{F}_{2^r}$ evaluation bounds, pivot-positions box theorem, and sunflower/gcd/$n!+1$ corollaries), cryptography connections, and Lean formalization status. |
-| **Appendix A · A reading-group guide and paper map** | [p. 133](output/pdf/eight-seven-four.pdf#page=142) | Six one-hour meeting plans with whiteboard warm-ups, plus a chapter-by-chapter dependency table separating classical theorems from 2026 preprint claims. |
-| **Appendix B · Statistical estimation, curvature, and heat flow** | [p. 135](output/pdf/eight-seven-four.pdf#page=144) | Optional detours inspired by Jay Thrussell's notes: inverse-variance estimation and parallel resistance, Fisher information ($d^2/(d+1)$), 4D scalar curvature, heat-kernel asymptotics, and the Schwarzschild radius constraint. |
-| **A guide to the notation & References** | [p. 143](output/pdf/eight-seven-four.pdf#page=152) | Two-page linked notation guide (including recycled letters and overloaded words) and 97 linked references. |
+| **11 · Problems, solutions, and further reading** | [p. 123](output/pdf/tensor-geometry-for-humans.pdf#page=132) | Summary, 20 graded problems with full solutions (including $Q(M_2) = 2$, $\mathbb{F}_{2^r}$ evaluation bounds, pivot-positions box theorem, and sunflower/gcd/$n!+1$ corollaries), cryptography connections, and Lean formalization status. |
+| **Appendix A · A reading-group guide and paper map** | [p. 133](output/pdf/tensor-geometry-for-humans.pdf#page=142) | Six one-hour meeting plans with whiteboard warm-ups, plus a chapter-by-chapter dependency table separating classical theorems from 2026 preprint claims. |
+| **Appendix B · Statistical estimation, curvature, and heat flow** | [p. 135](output/pdf/tensor-geometry-for-humans.pdf#page=144) | Optional detours inspired by Jay Thrussell's notes: inverse-variance estimation and parallel resistance, Fisher information ($d^2/(d+1)$), 4D scalar curvature, heat-kernel asymptotics, and the Schwarzschild radius constraint. |
+| **A guide to the notation & References** | [p. 143](output/pdf/tensor-geometry-for-humans.pdf#page=152) | Two-page linked notation guide (including recycled letters and overloaded words) and 97 linked references. |
 
 ---
 
 ## The 2026 preprints covered
 
-This book covers the October–December 2026 tensor-geometry wave across three source groups (detailed in [§11.4](output/pdf/eight-seven-four.pdf#page=139) and [Appendix A.2](output/pdf/eight-seven-four.pdf#page=143)):
+This book covers the October–December 2026 tensor-geometry wave across three source groups (detailed in [§11.4](output/pdf/tensor-geometry-for-humans.pdf#page=139) and [Appendix A.2](output/pdf/tensor-geometry-for-humans.pdf#page=143)):
 
 - **Anthropic (Claude):** Appendix B of *A $2^{o(n)}$ time algorithm for 3-SAT* (Oct. 2026) introduced the crossing decomposition splitting two crossed wires with diagonal rank $n^{\sqrt{2}+o(1)}$, used in §3.5 and (in integral form) §6.3.
 - **OpenAI (`openai/math`):** Twenty-four October–December 2026 preprints across six families:
@@ -83,14 +83,14 @@ All 2026 preprint claims remain under active mathematical review. OpenAI tracks 
 
 ## Collected print edition
 
-The [collected print edition](output/pdf/eight-seven-four-collected.pdf) is **174 US Letter pages**. Print at actual size, double-sided on **87 sheets**, flipping on the long edge (the only blank page is inside the back cover). The [Guide to Appendices](output/pdf/eight-seven-four-collected.pdf#page=8) on page vi maps all four optional, non-overlapping appendices:
+The [collected print edition](output/pdf/tensor-geometry-for-humans-collected.pdf) is **174 US Letter pages**. Print at actual size, double-sided on **87 sheets**, flipping on the long edge (the only blank page is inside the back cover). The [Guide to Appendices](output/pdf/tensor-geometry-for-humans-collected.pdf#page=8) on page vi maps all four optional, non-overlapping appendices:
 
 | Appendix | Purpose | Printed page | PDF page |
 | --- | --- | ---: | ---: |
-| **A · A reading-group guide and paper map** | Six-meeting plan and paper dependency map. | 133 | [143](output/pdf/eight-seven-four-collected.pdf#page=143) |
-| **B · Statistical estimation, curvature, and heat flow** | Inverse-variance weighting, Fisher information, 4D curvature, and heat flow. | 135 | [145](output/pdf/eight-seven-four-collected.pdf#page=145) |
-| **C · What can one corner see?** | Two-page board warm-up handout for Meeting 1. | 149 | [159](output/pdf/eight-seven-four-collected.pdf#page=159) |
-| **D · Marking a chessboard** | Original `rain-1/8-7-4` workshop extending §6.3 to $k$ axes, 7-sheet gadgets, and fault-tolerant rectangles. | 152 | [162](output/pdf/eight-seven-four-collected.pdf#page=162) |
+| **A · A reading-group guide and paper map** | Six-meeting plan and paper dependency map. | 133 | [143](output/pdf/tensor-geometry-for-humans-collected.pdf#page=143) |
+| **B · Statistical estimation, curvature, and heat flow** | Inverse-variance weighting, Fisher information, 4D curvature, and heat flow. | 135 | [145](output/pdf/tensor-geometry-for-humans-collected.pdf#page=145) |
+| **C · What can one corner see?** | Two-page board warm-up handout for Meeting 1. | 149 | [159](output/pdf/tensor-geometry-for-humans-collected.pdf#page=159) |
+| **D · Marking a chessboard** | Original `rain-1/8-7-4` workshop extending §6.3 to $k$ axes, 7-sheet gadgets, and fault-tolerant rectangles. | 152 | [162](output/pdf/tensor-geometry-for-humans-collected.pdf#page=162) |
 
 The three other untouched `rain-1/8-7-4` notes (`short-proofs.tex`, `seminar.tex`, `tensor-geometry.tex`, plus their standalone A4 PDFs in `output/pdf/`) remain in the repository for provenance rather than being duplicated in print, with their standout standalone arguments folded into Chapter 11 (Problems 19 and 20). References inside Appendix D use its original local page numbers (1–10); the volume page number sits in the bottom margin.
 
@@ -98,13 +98,13 @@ The three other untouched `rain-1/8-7-4` notes (`short-proofs.tex`, `seminar.tex
 
 ## Digital companions, verification, and building
 
-- **Course bundle:** [output/eight-seven-four/](output/eight-seven-four/) holds the PDF, LaTeX source, [reader's guide](output/eight-seven-four/READ-ME.md), [offline interactive lab](output/eight-seven-four/lab.html) (six interactive experiments), and five standard-library Python verification scripts (`chapter_one.py`, `worked.py`, `trace.py`, `examples.py`, `board_checks.py`). All nine files are also packaged in [output/eight-seven-four-course.zip](output/eight-seven-four-course.zip).
+- **Course bundle:** [output/tensor-geometry-for-humans/](output/tensor-geometry-for-humans/) holds the PDF, LaTeX source, [reader's guide](output/tensor-geometry-for-humans/READ-ME.md), [offline interactive lab](output/tensor-geometry-for-humans/lab.html) (six interactive experiments), and five standard-library Python verification scripts (`chapter_one.py`, `worked.py`, `trace.py`, `examples.py`, `board_checks.py`). All nine files are also packaged in [output/tensor-geometry-for-humans-course.zip](output/tensor-geometry-for-humans-course.zip).
 - **Mathematical audit:** [MATH-CHECKS.md](MATH-CHECKS.md) distinguishes self-contained calculations, finite examples verified by Python, and external research claims.
 
 ### Run the Python checks (Python 3.9+, standard library only)
 
 ```sh
-cd output/eight-seven-four
+cd output/tensor-geometry-for-humans
 python3 -B chapter_one.py
 python3 -B worked.py
 python3 -B trace.py
@@ -117,11 +117,11 @@ python3 -B board_checks.py
 Requires TeX Live (`pdflatex` with `newpxtext`, `newpxmath`, `microtype`, `tikz`, `tcolorbox`, `booktabs`, `caption`, `hyperref`, `needspace`, `placeins`):
 
 ```sh
-cd output/eight-seven-four
+cd output/tensor-geometry-for-humans
 for pass in 1 2 3; do
-  pdflatex -interaction=nonstopmode -halt-on-error eight-seven-four.tex || break
+  pdflatex -interaction=nonstopmode -halt-on-error tensor-geometry-for-humans.tex || break
 done
-cp eight-seven-four.pdf ../pdf/eight-seven-four.pdf
+cp tensor-geometry-for-humans.pdf ../pdf/tensor-geometry-for-humans.pdf
 ```
 
 ### Rebuild and validate the collected print edition
@@ -133,19 +133,19 @@ uv run print-edition/build.py
 # or: python3 print-edition/build.py
 ```
 
-[print-edition/build.py](print-edition/build.py) compiles the book, the [Meeting-1 handout](output/pdf/what-can-one-corner-see.tex), and `marking-a-board.tex` in a scratch directory, restores internal links, and validates all contents targets, page sizes, section order, zero blank interior pages, and zero digital references before writing [output/pdf/eight-seven-four-collected.pdf](output/pdf/eight-seven-four-collected.pdf).
+[print-edition/build.py](print-edition/build.py) compiles the book, the [Meeting-1 handout](output/pdf/what-can-one-corner-see.tex), and `marking-a-board.tex` in a scratch directory, restores internal links, and validates all contents targets, page sizes, section order, zero blank interior pages, and zero digital references before writing [output/pdf/tensor-geometry-for-humans-collected.pdf](output/pdf/tensor-geometry-for-humans-collected.pdf).
 
 ---
 
 ## Relationship to `rain-1/8-7-4` & Licensing
 
-This repository (`iskandr/tensor-geometry-for-humans`) began as a fork of **[`rain-1/8-7-4`](https://github.com/rain-1/8-7-4)** (commits from December 12–14, 2026, originally a 105-page plain-TeX A4 draft titled *Eight, Seven, Four: A first course in tensor geometry*) and intentionally preserves its connection to that project—including keeping the `eight-seven-four.*` file paths for git history and link continuity.
+This repository (`iskandr/tensor-geometry-for-humans`) began as a fork of **[`rain-1/8-7-4`](https://github.com/rain-1/8-7-4)** (commits from December 12–14, 2026, originally a 105-page plain-TeX A4 draft titled *Eight, Seven, Four: A first course in tensor geometry*) and intentionally preserves its attribution, git history, and untouched original root files for provenance.
 
 ### How much changed from the original repo
 
 While rooted in `rain-1/8-7-4`'s core pedagogy, the book has been **rebuilt from the ground up across 20+ revision passes**:
 
-- **Re-typeset and re-architected in LaTeX:** Converted from a 3,065-line plain-TeX (`pdftex -ini`) A4 manuscript with raw PDF-literal graphics into a 5,008-line LaTeX `book` (`pdflatex`, US Letter, Palatino typography, 26 vector TikZ diagrams, 156 standalone pages / 172 collected print pages) organized into four parts and eleven balanced chapters with direct, non-metaphorical titles.
+- **Re-typeset and re-architected in LaTeX:** Converted from a 3,065-line plain-TeX (`pdftex -ini`) A4 manuscript with raw PDF-literal graphics into a 5,020+ line LaTeX `book` (`pdflatex`, US Letter, Palatino typography, 26 vector TikZ diagrams, 158 standalone pages / 174 collected print pages) organized into four parts and eleven balanced chapters with direct, non-metaphorical titles.
 - **Substantially expanded mathematical scope:** Added full coverage of the **December 14 wave** (simultaneous adelic comparison, Bose/Fermi prime-power laws, logarithmic circles, Fontaine prime derivatives, explicit Beal/Fermat/Erdős–Mollin–Walsh bounds), the **December 19 wave** (Family 386: BSD rank conjecture over $\mathbb{Q}$, finiteness of Tate–Shafarevich groups, elliptic-curve RH, and the Tate conjecture / function-field BSD), **Anthropic's October 2026 crossing decomposition**, and **six human 2026 follow-ups** (Amanov–van den Berg–Zuiddam, Khoruzhii, Sra, Barsky–Pérez-Marco–Ramis, Le Blanc on the eñe product and big Witt ring, and Jay Thrussell on the electrical tripod, Fisher information, 4D curvature, and heat flow—expanded into Appendix B).
 - **Rewritten for a linear-algebra-only reading group:** Added *Preliminaries*, Schöning & Pruim's five-line Kolmogorov-complexity warm-up on infinitely many primes (with the Bloom–Gowers discussion), twelve *Before the proof* orientation cards, thirteen *Optional background* boxes, inline glosses for every advanced term and notation collision, a two-page linked Notation Guide, 97 linked references, 20 graded problems with full solutions (folding in standout proofs from the standalone notes), a six-meeting reading-group guide and paper dependency map (Appendix A), a two-page Meeting-1 whiteboard handout (Appendix C), a mathematical audit ([MATH-CHECKS.md](MATH-CHECKS.md)), and an automated US Letter collected print-edition builder and validator ([print-edition/build.py](print-edition/build.py)).
 - **What was retained from `rain-1/8-7-4`:** The opening 8–7–4 matrix-multiplication puzzle, ink/teal/rust color palette, core worked examples (Strassen table, `CAR`/`BAT`/`COT` word triangle, memory trace, bitonic sort trace, 4-voxel sculpture), adapted offline lab (`lab.html`) and Python scripts, plus all untouched original root files (`seminar.tex`, `short-proofs.tex`, `marking-a-board.tex`, `tensor-geometry.tex`, `tensor-lab.html`, `board_checks.py`, `examples.py`, and their standalone A4 PDFs) kept verbatim for provenance.
@@ -159,10 +159,10 @@ While rooted in `rain-1/8-7-4`'s core pedagogy, the book has been **rebuilt from
 
 | Files | Status |
 | --- | --- |
-| `output/eight-seven-four/eight-seven-four.tex`, `output/eight-seven-four/eight-seven-four.pdf`, `output/pdf/eight-seven-four.pdf`, `output/eight-seven-four/READ-ME.md`, `README.md`, `MATH-CHECKS.md` | **Extensively rewritten LaTeX edition derived from `rain-1/8-7-4`.** Freshly typeset (`book` class, Palatino typography, TikZ figures) with rewritten exposition, expanded late-2026 coverage, problems, solutions, bibliography, and tripod cover, while retaining the palette, opening 8–7–4 puzzle, and core worked examples from `rain-1/8-7-4` alongside material from the primary literature and Apache-2.0 `openai/math` preprints. |
-| `output/eight-seven-four/lab.html`, `worked.py`, `chapter_one.py`, `trace.py`, `examples.py`, `board_checks.py` | **Adapted from `rain-1/8-7-4`** and expanded to stay consistent with the revised chapters, examples, and problems. |
+| `output/tensor-geometry-for-humans/tensor-geometry-for-humans.tex`, `output/tensor-geometry-for-humans/tensor-geometry-for-humans.pdf`, `output/pdf/tensor-geometry-for-humans.pdf`, `output/tensor-geometry-for-humans/READ-ME.md`, `README.md`, `MATH-CHECKS.md` | **Extensively rewritten LaTeX edition derived from `rain-1/8-7-4`.** Freshly typeset (`book` class, Palatino typography, TikZ figures) with rewritten exposition, expanded late-2026 coverage, problems, solutions, bibliography, and tripod cover, while retaining the palette, opening 8–7–4 puzzle, and core worked examples from `rain-1/8-7-4` alongside material from the primary literature and Apache-2.0 `openai/math` preprints. |
+| `output/tensor-geometry-for-humans/lab.html`, `worked.py`, `chapter_one.py`, `trace.py`, `examples.py`, `board_checks.py` | **Adapted from `rain-1/8-7-4`** and expanded to stay consistent with the revised chapters, examples, and problems. |
 | `seminar.tex`, `short-proofs.tex`, `marking-a-board.tex`, `tensor-geometry.tex`, `tensor-lab.html`, `board_checks.py`, `examples.py`, `output/eight-seven-four-first-edition.zip`, the four standalone A4 PDFs | **Untouched originals from `rain-1/8-7-4`.** |
-| `print-edition/`, `output/pdf/eight-seven-four-collected.pdf`, `output/pdf/what-can-one-corner-see.tex` and its PDF | **New reading-group and print materials.** The collected edition appends the Meeting-1 handout (Appendix C) and the chessboard workshop note (Appendix D) with a shared Guide to Appendices. |
+| `print-edition/`, `output/pdf/tensor-geometry-for-humans-collected.pdf`, `output/pdf/what-can-one-corner-see.tex` and its PDF | **New reading-group and print materials.** The collected edition appends the Meeting-1 handout (Appendix C) and the chessboard workshop note (Appendix D) with a shared Guide to Appendices. |
 
 ### Redistribution note
 
