@@ -99,7 +99,7 @@ The three other untouched `rain-1/8-7-4` notes (`short-proofs.tex`, `seminar.tex
 ## Digital companions, verification, and building
 
 - **Course bundle:** [output/eight-seven-four/](output/eight-seven-four/) holds the PDF, LaTeX source, [reader's guide](output/eight-seven-four/READ-ME.md), [offline interactive lab](output/eight-seven-four/lab.html) (six interactive experiments), and five standard-library Python verification scripts (`chapter_one.py`, `worked.py`, `trace.py`, `examples.py`, `board_checks.py`). All nine files are also packaged in [output/eight-seven-four-course.zip](output/eight-seven-four-course.zip).
-- **Mathematical audit:** [MATH-CHECKS.md](MATH-CHECKS.md) distinguishes self-contained calculations, finite examples verified by Python, and external research claims. ([BOOK-REVIEW.md](BOOK-REVIEW.md) and [FIGURE-RECOMMENDATIONS.md](FIGURE-RECOMMENDATIONS.md) are archived notes from earlier drafts.)
+- **Mathematical audit:** [MATH-CHECKS.md](MATH-CHECKS.md) distinguishes self-contained calculations, finite examples verified by Python, and external research claims.
 
 ### Run the Python checks (Python 3.9+, standard library only)
 
@@ -162,7 +162,7 @@ While rooted in `rain-1/8-7-4`'s core pedagogy, the book has been **rebuilt from
 | `output/eight-seven-four/eight-seven-four.tex`, `output/eight-seven-four/eight-seven-four.pdf`, `output/pdf/eight-seven-four.pdf`, `output/eight-seven-four/READ-ME.md`, `README.md`, `MATH-CHECKS.md` | **Extensively rewritten LaTeX edition derived from `rain-1/8-7-4`.** Freshly typeset (`book` class, Palatino typography, TikZ figures) with rewritten exposition, expanded late-2026 coverage, problems, solutions, bibliography, and tripod cover, while retaining the palette, opening 8–7–4 puzzle, and core worked examples from `rain-1/8-7-4` alongside material from the primary literature and Apache-2.0 `openai/math` preprints. |
 | `output/eight-seven-four/lab.html`, `worked.py`, `chapter_one.py`, `trace.py`, `examples.py`, `board_checks.py` | **Adapted from `rain-1/8-7-4`** and expanded to stay consistent with the revised chapters, examples, and problems. |
 | `seminar.tex`, `short-proofs.tex`, `marking-a-board.tex`, `tensor-geometry.tex`, `tensor-lab.html`, `board_checks.py`, `examples.py`, `output/eight-seven-four-first-edition.zip`, the four standalone A4 PDFs | **Untouched originals from `rain-1/8-7-4`.** |
-| `print-edition/`, `output/pdf/eight-seven-four-collected.pdf`, `output/pdf/what-can-one-corner-see.tex` and its PDF, `output/pdf/figure-1-5-sample.pdf` | **New reading-group and print materials.** The collected edition appends the Meeting-1 handout (Appendix C) and the chessboard workshop note (Appendix D) with a shared Guide to Appendices. |
+| `print-edition/`, `output/pdf/eight-seven-four-collected.pdf`, `output/pdf/what-can-one-corner-see.tex` and its PDF | **New reading-group and print materials.** The collected edition appends the Meeting-1 handout (Appendix C) and the chessboard workshop note (Appendix D) with a shared Guide to Appendices. |
 
 ### Redistribution note
 
