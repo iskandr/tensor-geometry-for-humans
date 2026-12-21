@@ -638,12 +638,43 @@ The trace $\tr(A) = \sum_i A_{ii}$ adds the diagonal entries of~$A$. Starting fr
 
 The same trick turns any \textbf{bilinear} map $B\colon \F^{n_1}\times\F^{n_2}\to\F^{n_3}$ into a trilinear polynomial $\sum_{k=1}^{n_3} z_k B(x,y)_k$. Its coefficient $T_{ijk}$ of $x_i y_j z_k$ records how much of $x_i y_j$ feeds into output~$k$. The three axes can have different lengths, and the entries $T_{ijk}$ can be any elements of~$\F$.
 
-\aside{What does $\otimes$ mean here?}
-Let $e_i$ be the standard basis vector with a~$1$ in slot~$i$ and zeros elsewhere. Then $e_i\otimes e_j\otimes e_k$ is the $3$D array with a single~$1$ at $(i,j,k)$ and zeros everywhere else. Scaling each basis array by $T_{ijk}$ and summing writes the whole tensor as
+\subsection*{Building tensors from simple pieces}
+Before we combine tensors or prove bounds about them, let's build the symbol $\otimes$ from scratch using tiny concrete numbers.
+
+Start in two dimensions with two plain lists of numbers, $u = (2, 3)$ and $v = (1, 5, 10)$. Their \textbf{tensor product} (also called the \emph{outer product}, \texttt{np.outer(u, v)} in NumPy) multiplies every entry of~$u$ by every entry of~$v$ to fill a $2\times 3$ multiplication table:
+\[
+  u \otimes v \;=\;
+  \begin{pmatrix}2\\3\end{pmatrix} \otimes \begin{pmatrix}1 & 5 & 10\end{pmatrix}
+  \;=\;
+  \begin{pmatrix}
+    2 & 10 & 20 \\
+    3 & 15 & 30
+  \end{pmatrix}.
+\]
+Notice how compact this table is: just $2 + 3 = 5$ numbers generate all $2\cdot 3 = 6$ entries, and every row is a multiple of $(1, 5, 10)$ (matrix rank~$1$).
+
+Now bring in a third vector, say $w = (1, -1)$. Taking the $3$-way tensor product $u \otimes v \otimes w$ simply makes two copies of that $2\times 3$ table, scaling the front page by $+1$ and the back page by $-1$:
+\[
+  \text{page } 1\text{ (}\times 1\text{): }
+  \begin{pmatrix}2 & 10 & 20 \\ 3 & 15 & 30\end{pmatrix},
+  \qquad
+  \text{page } 2\text{ (}\times{-1}\text{): }
+  \begin{pmatrix}-2 & -10 & -20 \\ -3 & -15 & -30\end{pmatrix}.
+\]
+In general, the $(i, j, k)$ entry of $u \otimes v \otimes w$ is simply the three-way product $u_i v_j w_k$ (in NumPy: \texttt{u[:, None, None] * v[None, :, None] * w[None, None, :]}). We call any array of this form a \textbf{simple tensor} (or \emph{rank-one tensor}): just $2 + 3 + 2 = 7$ numbers specify all $12$ cells of the $2\times 3\times 2$ box. In our polynomial language (with $u, v, w$ now denoting arbitrary coefficient vectors rather than the scalar readers above), a simple tensor is a single product of three linear forms: $\bigl(\sum_i u_i x_i\bigr)\bigl(\sum_j v_j y_j\bigr)\bigl(\sum_k w_k z_k\bigr)$.
+
+Can every matrix or $3$D box be built from just one simple piece? No. Already the $2\times 2$ identity matrix $\bigl(\begin{smallmatrix}1&0\\0&1\end{smallmatrix}\bigr)$ cannot be written as $u \otimes v$, because its second row is not a multiple of its first. Instead, we build it by \emph{adding} two simple pieces together:
+\[
+  \begin{pmatrix}1 & 0 \\ 0 & 1\end{pmatrix}
+  \;=\; \begin{pmatrix}1\\0\end{pmatrix}\otimes\begin{pmatrix}1 & 0\end{pmatrix}
+  \;+\; \begin{pmatrix}0\\1\end{pmatrix}\otimes\begin{pmatrix}0 & 1\end{pmatrix}
+  \;=\; e_1 \otimes e_1 + e_2 \otimes e_2,
+\]
+where $e_i$ is the standard basis vector with a~$1$ in slot~$i$ and zeros elsewhere. In three dimensions, $e_i \otimes e_j \otimes e_k$ is a box holding a single~$1$ at cell $(i, j, k)$ and zeros everywhere else. Scaling each one-cell box by $T_{ijk}$ and adding them up builds \emph{any} $n_1\times n_2\times n_3$ tensor out of simple pieces:
 \[
   T = \sum_{i,j,k} T_{ijk}\, e_i \otimes e_j \otimes e_k \;\in\; \F^{n_1} \otimes \F^{n_2} \otimes \F^{n_3}.
 \]
-Here $\F^{n_1} \otimes \F^{n_2} \otimes \F^{n_3}$ is just the vector space of $n_1\times n_2\times n_3$ arrays over~$\F$. We write $A \cong B$ if invertible basis changes applied separately to each axis turn $A$ into~$B$. Replacing the basis vectors by arbitrary vectors $u,v,w$ (distinct from the scalar readers above) gives a \textbf{simple tensor} $u\otimes v\otimes w$ with entry $u_i v_j w_k$ (in NumPy: \texttt{u[:, None, None] * v[None, :, None] * w[None, None, :]}). As a polynomial, a simple tensor is one product of three linear forms: $\bigl(\sum_i u_i x_i\bigr)\bigl(\sum_j v_j y_j\bigr)\bigl(\sum_k w_k z_k\bigr)$.
+Here $\F^{n_1} \otimes \F^{n_2} \otimes \F^{n_3}$ simply names the vector space of $n_1\times n_2\times n_3$ arrays over~$\F$ (keeping the three axes separate), and we write $A \cong B$ if invertible basis changes applied separately to each axis turn $A$ into~$B$. Building $M_2$ one cell at a time takes eight simple pieces (one per~$1$ in the cube). Just like Strassen's algorithm, cleverer simple blocks with several nonzeros can build the exact same cube using fewer pieces.
 
 \aside{Strassen's seven products as seven simple tensors.}
 Write the $2\times2$ reader matrix as $Z = \bigl(\begin{smallmatrix} u & w \\ v & z \end{smallmatrix}\bigr)$, transposed relative to~$C$ because $\tr(CZ) = C_{11}Z_{11} + C_{12}Z_{21} + C_{21}Z_{12} + C_{22}Z_{22}$. Then $u, v, w, z$ read out $C_{11}, C_{12}, C_{21}, C_{22}$. Strassen's first product $p_1 = (a+d)(e+h)$ feeds into both $C_{11}$ and $C_{22}$, so it enters $M_2(X,Y,Z)$ as one simple tensor:
@@ -677,7 +708,32 @@ When $k = 2$, $D_q$ is just the $q\times q$ identity matrix, which we think of a
 \label{fig:shared-bit}
 \end{figure}
 
-\Needspace{10\baselineskip}Just as matrices combine by block-diagonal stacking ($A \oplus B$) and entrywise block multiplication ($A \otimes B$, replacing each entry $A_{ij}$ by $A_{ij}B$), any two 3-tensors $T$ and $S$ of shapes $(a,b,c)$ and $(d,e,f)$ combine in the same two ways (Figure~\ref{fig:tensor-ops}):
+\Needspace{10\baselineskip}Next, how do we combine two \emph{entire} tensors $T$ and $S$? Start with two tiny $2\times 2$ matrices, $A = \bigl(\begin{smallmatrix}1&0\\0&2\end{smallmatrix}\bigr)$ and $B = \bigl(\begin{smallmatrix}3&4\\5&6\end{smallmatrix}\bigr)$, and watch the two ways to combine them into a $4\times 4$ matrix:
+\[
+  A \oplus B \;=\;
+  \begin{pmatrix}
+    1 & 0 & 0 & 0 \\
+    0 & 2 & 0 & 0 \\
+    0 & 0 & 3 & 4 \\
+    0 & 0 & 5 & 6
+  \end{pmatrix},
+  \qquad
+  A \otimes B \;=\;
+  \begin{pmatrix}
+    1\cdot B & 0\cdot B \\
+    0\cdot B & 2\cdot B
+  \end{pmatrix}
+  \;=\;
+  \begin{pmatrix}
+    3 & 4 & 0 & 0 \\
+    5 & 6 & 0 & 0 \\
+    0 & 0 & 6 & 8 \\
+    0 & 0 & 10 & 12
+  \end{pmatrix}.
+\]
+Read $\oplus$ as ``side by side'' (running $A$ \emph{or} $B$ on separate variables: dimensions \emph{add}, $2 + 2 = 4$, and ranks add). Read $\otimes$ as ``paired labels'' (running $A$ \emph{and} $B$ together by replacing every entry $A_{ij}$ with the scaled block $A_{ij} B$: Alice's new row label is a pair $(i, p)$ holding one index from~$A$ and one from~$B$, so dimensions \emph{multiply}, $2\cdot 2 = 4$, and ranks multiply).
+
+The exact same two constructions combine any two $3$-tensors $T$ and $S$ of shapes $(a,b,c)$ and $(d,e,f)$ (Figure~\ref{fig:tensor-ops}):
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
 \item \textbf{Direct sum $T\oplus S$.} Place $T$ and $S$ in opposite corners of a zero box of shape $(a+d,b+e,c+f)$, running the two tasks side by side on disjoint coordinates; in particular, $D_2\oplus D_3 \cong D_5$.
 \item \textbf{Kronecker product $T\otimes S$.} Replace each entry $T_{ijk}$ by the block $T_{ijk}S$, giving shape $(ad,be,cf)$ with entry $T_{ijk}S_{pqr}$ at the paired indices $((i,p),(j,q),(k,r))$. Each diagonal~$1$ of $D_2$ turns into a copy of $D_3$, so $D_2\otimes D_3 \cong D_6$.
@@ -792,7 +848,13 @@ When $k = 2$, $D_q$ is just the $q\times q$ identity matrix, which we think of a
 \label{fig:tensor-ops}
 \end{figure}
 
-The same rules apply on $k$ sites, though $\otimes$ plays two distinct roles depending on what sits around it: $u\otimes v\otimes w$ joins vectors from different sites into one tensor, whereas $T\otimes S$ pairs the two labels held by each person (three people with two labels apiece are still three people). In the next section we will also write $L_1\otimes\cdots\otimes L_k$ to apply a separate linear map inside each site.
+\aside{Quick cheat sheet: three uses of the same symbol $\otimes$.}
+Because mathematics reuses $\otimes$ in three closely related ways, check what sits on its left and right:
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \emph{Vectors at different sites ($u \otimes v \otimes w$):} builds one rank-$1$ box out of three lists (outer product).
+  \item \emph{Two $k$-site tensors ($T \otimes S$):} pairs the labels inside each site, keeping the same $k$ people (Kronecker product, \texttt{np.kron}).
+  \item \emph{Local linear maps ($L_1 \otimes \cdots \otimes L_k$):} applies a separate linear transformation to each axis independently (coming next in Section~1.3).
+\end{enumerate}
 \FloatBarrier
 \aside{What is a wire?} Suppose Alice and Ben share a single bit, so their two slips always match: either $00$ or $11$, never $01$ or $10$. Recording Alice's value on the rows and Ben's on the columns puts a~$1$ in each allowed cell:
 \[
@@ -841,6 +903,14 @@ Whenever separate linear maps at the individual sites can turn a tensor~$A$ into
   B \;=\; (L_1 \otimes \cdots \otimes L_k)(A),
 \]
 where $L_1 \otimes \cdots \otimes L_k$ acts on simple tensors by sending $v_1 \otimes \cdots \otimes v_k \mapsto (L_1 v_1) \otimes \cdots \otimes (L_k v_k)$ and extends linearly to sums. On a two-site matrix $M = \sum u_\alpha v_\alpha^\top$, that rule gives $(L_1 \otimes L_2)(M) = \sum (L_1 u_\alpha)(L_2 v_\alpha)^\top = L_1 M L_2^\top$. When one map outputs a single scalar ($L_i\colon V_i \to \F$), it takes a linear combination of the slices along site~$i$ and collapses that axis to length~$1$, an operation called \textbf{contracting} site~$i$.
+
+\aside{Collapsing (contracting) tensors with concrete numbers.}
+You already know how to build tensors from pieces and combine them with $\oplus$ and $\otimes$; collapsing an axis is the reverse move that powers almost every proof later in this book. Watch two tiny examples:
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+  \item \emph{Collapsing a stack of pages into one matrix:} Take a $2\times 2\times 2$ tensor~$T$ whose front page is $P_1 = \bigl(\begin{smallmatrix}1&2\\0&1\end{smallmatrix}\bigr)$ and back page is $P_2 = \bigl(\begin{smallmatrix}0&1\\3&0\end{smallmatrix}\bigr)$. Applying the scalar-valued map $L_3(z_1, z_2) = 2z_1 - z_2$ to the third axis collapses the page axis from length~$2$ down to~$1$, leaving the single $2\times 2$ matrix $2P_1 - P_2 = \bigl(\begin{smallmatrix}2&3\\-3&2\end{smallmatrix}\bigr)$ (in NumPy: \texttt{np.tensordot(T, [2, -1], axes=([2], [0]))}).
+  \item \emph{Splicing two wires by collapsing a middle room:} Suppose Alice and Ben share a binary wire $E_{AB}(2) = \sum_{i=0}^1 e_i \otimes e_i \otimes 1$ and Ben and Cora share a second wire $E_{BC}(2) = \sum_{j=0}^1 1 \otimes e_j \otimes e_j$. Their Kronecker product $E_{AB}(2) \otimes E_{BC}(2) = \sum_{i,j=0}^1 e_i \otimes (e_i \otimes e_j) \otimes e_j$ puts both labels $(i, j)$ inside Ben's room. Now Ben applies the collapsing map $L_B(e_i \otimes e_j) = \delta_{ij}$ ($1$ when $i = j$, $0$ when $i \neq j$). Every mismatched pair dies, Ben's room shrinks to a single placeholder~$1$, and Alice and Cora are left holding $\sum_{i=0}^1 e_i \otimes 1 \otimes e_i = E_{AC}(2)$, one direct wire from Alice to Cora!
+\end{itemize}
+That exact wire-splicing collapse is how we prove the triangle inequality in Section~3.1, route crossed wires through temporary hubs in Section~3.5, and wire up the $\VP \neq \VNP$ proof in Section~4.2.
 
 Because $(L_1 u)^\top x = u^\top (L_1^\top x)$, transforming the coefficient vectors by $L_i$ in the polynomial viewpoint simply substitutes $L_i^\top x$ for the variables (using ordinary transposes without complex conjugation even over~$\C$):
 \[
@@ -2337,86 +2407,249 @@ Theorem~1.1 of~\cite{MM94} concludes $\omega = 9/4$ over every field.
 \aside{Building versus extracting.}
 Under $\omega=9/4$, the limiting cost of building $M_2$ is $\Rtilde(M_2)=2^{9/4}\approx4.757$, while the limiting yield in reverse is $\Qtilde(M_2)=4$. You cannot convert back and forth without loss, a gap called \emph{irreversibility}~\cite{CVZ21}. The tripod and its parallel resistance $R_{\mathrm{eff}}$ are a one-section tool tailored to three-site matrix multiplication (revisited optionally in Appendix~\ref{app:connections}). Why return to flat Euclidean distances for Sections~4.2--4.4 and Chapters~5--10? Because three points in a plane are trapped by $2w = P$; once we have four or more sites, flat Euclidean prices break free of matrix cuts and handle grids, clusters, and rectangles cleanly.
 
-\section{Arithmetic circuits, \texorpdfstring{$\VP \neq \VNP$}{VP != VNP}, and the permanent}
-\begin{proofintro}{Valiant's hierarchy ($\VP \neq \VNP$) and the permanent}{Euclidean prices on a grid}
-\textbf{The problem.} Gaussian elimination computes an $n\times n$ determinant in $O(n^3)$ steps, yet flipping all minus signs to plus signs turns it into the permanent, for which no fast algorithm is known. Valiant's algebraic $\VP$ versus $\VNP$ problem asks whether any polynomial-size arithmetic circuit can compute the permanent (outside characteristic~$2$, the hardest polynomial in Valiant's class $\VNP$, defined below) or other equally hard polynomials.
+\clearpage
+\section{Separating \texorpdfstring{$\VP$}{VP} and \texorpdfstring{$\VNP$}{VNP}: a complete proof}
+\begin{proofintro}{Valiant's hierarchy ($\VP \neq \VNP$) and the permanent}{Euclidean prices on orthogonal half-edges}
+\textbf{The problem.} Gaussian elimination computes an $n\times n$ determinant in $O(n^3)$ steps, yet flipping all minus signs to plus signs turns it into the permanent, for which no fast algorithm is known. Valiant's algebraic $\VP$ versus $\VNP$ problem asks whether any polynomial-size arithmetic circuit can compute the permanent (outside characteristic~$2$, the hardest polynomial in Valiant's class $\VNP$) or other equally hard exponentially summed polynomials.
 
-\textbf{How tensor geometry enters.} Encode an $n\times n$ grid polynomial whose coefficient tensor is a wire along every grid edge, and place each edge's two endpoints at separated Euclidean sites. Any small arithmetic circuit decomposes into a sum of pieces that each have low rank across some balanced cut of the grid; moving a supply hub for each piece shaves off more Euclidean price than the summation fee can repay~\cite{Grid,Perm}.
+\textbf{How tensor geometry enters.} Encode an $n\times n$ grid graph as a polynomial whose coefficient tensor is a wire along every grid edge, split each vertex into half-edge legs, and place each edge on its own coordinate axis in $\R^e$. Any small arithmetic circuit breaks the tensor into pieces that each have low matrix rank across some balanced cut of the grid; routing each piece through two slightly nudged hubs saves enough Euclidean wire length to force a superpolynomial circuit size~\cite{Grid,Low26,Perm}.
 \end{proofintro}
 
-Back in flat Euclidean space, our first target is algebraic circuit complexity: telling apart easy polynomials like the determinant from hard ones like the permanent. A circuit can reuse the result of a gate. A \textbf{formula} is a tree, so a repeated expression must appear twice. For example, to compute $x^8$ a circuit squares $x$, then $x^2$, then $x^4$. A formula needs eight copies of $x$. More generally, repeated squaring takes $O(\log d)$ gates for $x^d$, while a formula needs at least $d$ copies of $x$.
+Back in flat Euclidean space, this section slows down and walks all the way through a complete proof of $\VP \neq \VNP$ over every field (assuming only Theorem~\ref{thm:euclid-price} from Chapter~3, following~\cite{Grid} and Daniel Lowengrub's streamlined exposition~\cite{Low26}). Nothing here assumes prior complexity theory: we build circuits, $\VP$, $\VNP$, graph polynomials, balanced cuts, and the geometric rewiring from tiny concrete examples.
 
-Valiant~\cite{Val79} considered families of polynomials $f_n$ whose degree and number of variables grow at most polynomially in $n$. The family belongs to $\VP$ if a circuit with at most $Cn^k$ gates computes $f_n$, for constants $C,k$ independent of $n$. Think of $\VNP$ as the algebraic cousin of NP: instead of asking whether at least one binary guess~$b$ succeeds, it sums an easily computed polynomial $g_n(x, b)$ over all $2^{m(n)}$ binary guesses:
-\[
-             f_n(x)=\sum_{b\in\{0,1\}^{m(n)}}g_n(x,b),
-             \qquad (g_n)\in\VP,
-\]
-where $m(n)$ is polynomially bounded. Taking $m=0$ gives $\VP\subseteq\VNP$. For $m=n$ the sum has $2^n$ terms. To separate the classes we need an example where no polynomial-size circuit computes the sum.
+\subsection*{What are arithmetic circuits, $\VP$, and $\VNP$?}
+Think of an \textbf{arithmetic circuit} over a field~$\F$ as a tiny spreadsheet or computation graph (a \emph{directed acyclic graph}, or DAG) with no loops. At the bottom sit input nodes labeled by variables $x_1, \dots, x_N$ or field constants $c \in \F$. Above them sit internal \emph{gates}, each taking two earlier values and computing either their sum ($+$) or their product ($\times$); one top gate outputs the final polynomial $f(x_1, \dots, x_N)$. The \textbf{size} of the circuit is its total number of nodes (inputs plus gates), and we write $L(f)$ for the smallest size of any circuit computing~$f$.
 
-The signature contrast between $\VP$ and $\VNP$ compares two $n\times n$ matrix polynomials (already differing by a single sign at $2\times 2$: $ad - bc$ versus $ad + bc$)~\cite{Wig19,Tao08}:
+The power of a circuit comes from \emph{reusing} intermediate values. A \textbf{formula} is a tree with no reuse, so any repeated subexpression has to be rebuilt from scratch. For example, to compute $x^8$, a circuit squares $x$ to get $x^2$, squares $x^2$ to get $x^4$, and squares $x^4$ to get $x^8$ (four nodes in all), whereas a formula needs eight leaves labeled~$x$. In general, repeated squaring computes $x^d$ in $O(\log d)$ gates while a formula needs at least~$d$ copies of~$x$.
+
+In 1979, Leslie Valiant~\cite{Val79} defined algebraic cousins of the Boolean classes $\mathrm{P}$ and $\mathrm{NP}$ for sequences of multivariate polynomials $\{f_n\}_{n \ge 1}$:
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Easy polynomials ($\VP$):} A family $\{f_n\}$ belongs to $\VP$ if the number of variables, the total degree $\deg(f_n)$, and the circuit size $L(f_n)$ are all bounded by fixed powers of~$n$ (polynomial in~$n$). Why cap the degree too? Because repeated squaring builds $x^{2^n}$ using only $n + 1$ nodes, an astronomical degree that does not reflect ordinary polynomial computation.
+  \item \textbf{Exponentially summed polynomials ($\VNP$):} In Boolean complexity, $\mathrm{NP}$ asks whether \emph{there exists} a binary witness $b \in \{0, 1\}^{m(n)}$ passing an easy check. In $\VNP$, we replace ``exists'' with a \emph{sum} over all $2^{m(n)}$ binary assignments to a polynomial number $m(n)$ of extra variables:
+  \[
+    f_n(x) \;=\; \sum_{b \in \{0,1\}^{m(n)}} g_n(x, b), \qquad \{g_n\} \in \VP.
+  \]
+  Taking $m(n) = 0$ immediately gives $\VP \subseteq \VNP$. Even $m(n) = n$ creates $2^n$ terms in the sum. Separating $\VP$ from $\VNP$ means exhibiting an explicit family in $\VNP$ whose circuit size $L(f_n)$ outgrows every polynomial $n^C$.
+\end{itemize}
+
+The flagship contrast between $\VP$ and $\VNP$ compares two $n\times n$ matrix polynomials (already differing by a single minus sign at $2\times 2$: $ad - bc$ versus $ad + bc$)~\cite{Wig19,Tao08}:
 \[
   \det(A) \;=\; \sum_{\sigma \in S_n} \operatorname{sgn}(\sigma) \prod_{i=1}^n a_{i,\sigma(i)},
   \qquad
   \operatorname{per}(A) \;=\; \sum_{\sigma \in S_n} \prod_{i=1}^n a_{i,\sigma(i)}.
 \]
-Both sum over all $n!$ permutations $\sigma$ of $\{1, \dots, n\}$, differing only in the sign $\operatorname{sgn}(\sigma) \in \{+1, -1\}$ ($+1$ for an even number of swaps, $-1$ for odd). When $A_{ij} \in \{0,1\}$ records edges between $n$ left vertices and $n$ right vertices (the adjacency matrix of a bipartite graph), each nonzero product picks one partner $\sigma(i)$ for each $i$, so $\operatorname{per}(A)$ counts all one-to-one pairings (perfect matchings). Because $+, -, \times$ circuits forbid Gaussian elimination's divisions by pivots, Berkowitz's division-free polynomial-size algorithm is what puts $\det$ in $\VP$ over any field. For the permanent, Ryser's inclusion--exclusion formula uses $O(n2^n)$ operations, and outside characteristic~$2$ Valiant~\cite{Val79} proved $\operatorname{per}$ is $\VNP$-complete: a polynomial-size circuit for it would collapse $\VNP$ into $\VP$. (In characteristic~$2$ the signs agree, so $\operatorname{per} = \det$.)
+Both sum over all $n!$ permutations $\sigma$ of $\{1, \dots, n\}$, differing only in the parity sign $\operatorname{sgn}(\sigma) \in \{+1, -1\}$. When $A_{ij} \in \{0,1\}$ records edges between $n$ left vertices and $n$ right vertices of a bipartite graph, $\operatorname{per}(A)$ counts all one-to-one pairings (perfect matchings). Because $+, \times$ circuits forbid Gaussian elimination's divisions by pivots, Berkowitz's division-free polynomial-size algorithm is what puts $\det$ in $\VP$ over any field. For the permanent, Ryser's inclusion--exclusion formula still uses $O(n 2^n)$ operations, and outside characteristic~$2$ Valiant~\cite{Val79} proved $\operatorname{per}$ is $\VNP$-complete: any polynomial-size circuit for $\operatorname{per}$ would collapse all of $\VNP$ into $\VP$. (In characteristic~$2$, $-1 = 1$, so $\operatorname{per} = \det$.)
 
-In characteristic zero (for $d \ge 2$), Baur and Strassen~\cite{BS83} proved a lower bound of $\Omega(N\log d)$ for $x_1^d+\cdots+x_N^d$ in 1983 (over characteristic~$p$, by contrast, $\sum x_i^{p^r} = (\sum x_i)^{p^r}$ takes only $O(N+\log d)$ gates). For four decades that was the strongest known general circuit lower bound for an explicit polynomial.
+In characteristic zero (for $d \ge 2$), Baur and Strassen~\cite{BS83} proved a lower bound of $\Omega(N\log d)$ for $x_1^d + \cdots + x_N^d$ in 1983 (over characteristic~$p$, by contrast, $\sum x_i^{p^r} = (\sum x_i)^{p^r}$ takes only $O(N+\log d)$ gates). For over forty years, that slightly superlinear bound remained the strongest known general circuit lower bound for an explicit polynomial.
 
-\aside{Turning a grid into a tensor, and why one matrix cut is not enough.}
-The triangle in the preface has one label per edge. Multiply the entries at the vertices and sum over all edge labels to get $\tr(XYZ)=M_q(X,Y,Z)$. On a four-cycle the same rule gives $\tr(ABCD)$, and on an $n$-vertex path it gives the chain $x^\top A_1\cdots A_{n-2}y$.
+\subsection*{Step 1: Turning a graph into a polynomial (and a wire network)}
+Instead of attacking the permanent directly on our first pass,~\cite{Grid} builds a family of polynomials from graphs that turns out to be \emph{even simpler} to analyze with Euclidean prices, and still separates $\VP$ from $\VNP$ over every field.
 
-In general, take any graph $G = (V, E)$ and alphabet size~$q$. Attach a variable array $X_v$ to each vertex~$v$, indexed by the labels on edges touching~$v$ (so an interior vertex of a square grid holds a $q^4$-entry array), and sum over all edge labelings:
+Start with the tiniest graphs possible, coloring each edge with one of $q$ labels from $\{1, \dots, q\}$:
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+  \item \emph{One edge ($u\text{--}v$):} Vertex~$u$ holds variables $(x_1, \dots, x_q)$ and vertex~$v$ holds $(y_1, \dots, y_q)$. Summing over the edge color $c \in [q]$ gives $\sum_{c=1}^q x_c y_c$, a plain dot product whose coefficient tensor is one $q$-valued wire $E_{uv}(q)$.
+  \item \emph{A triangle ($3$ vertices, $3$ edges):} Each corner touches two edges, so its variable bag is a $q\times q$ matrix ($X_{ij}, Y_{jk}, Z_{ki}$). Summing over all $q^3$ colorings of the three edges gives $\sum_{i,j,k=1}^q X_{ij} Y_{jk} Z_{ki} = \tr(XYZ) = M_q$, our matrix-multiplication tensor from Chapter~1!
+  \item \emph{A $4$-cycle ($2\times 2$ square):} Each of the four corners touches two edges, giving $\tr(ABCD)$.
+\end{itemize}
+
+In general, take any finite undirected graph $G = (V, E)$ and alphabet size $q \ge 1$. For each vertex $v \in V$, let $E(v)$ be the edges touching~$v$ (with degree $\deg(v) = |E(v)|$). Give vertex~$v$ one variable $x_{v, \rho}$ for every local coloring $\rho\colon E(v) \to [q]$ of its incident edges (so an interior vertex of a square grid holds $q^4$ variables), and sum the product of vertex variables over all global edge colorings $\ell\colon E \to [q]$:
 \[
-  Z_{G, q} \;:=\; \sum_{\ell\colon E(G)\to [q]} \prod_{v \in V} X_v\bigl(\ell|_{E(v)}\bigr).
+  Z_{G, q}(X) \;:=\; \sum_{\ell\colon E \to [q]} \prod_{v \in V} x_{v,\, \ell|_{E(v)}}.
 \]
-Here $\ell|_{E(v)}$ records the labels on the edges touching~$v$. The coefficient tensor of $Z_{G,q}$ is just a product of $q$-valued wires along the edges of~$G$.
+Here $\ell|_{E(v)}$ simply reads off the colors assigned by~$\ell$ to the edges touching~$v$. We call $Z_{G, q}$ a \textbf{graph state sum}.
 
-On a path, multiply one matrix at a time and pass a $q$-component vector to the next vertex. Only one edge crosses from the vertices we've processed to those that remain. Specializing to $q=n$ takes $O(n^3)$ operations. A formula cannot reuse those vectors and needs $n^{\Omega(\log\log n)}$ gates~\cite{Grid}.
-
-Now consider the $n\times n$ grid $G_n$ with alphabet $q = n$ ($w = \log_2 n$ bits per edge). Encoding each of the $2n(n-1)$ edge labels takes $\lceil\log_2 n\rceil$ bits (only $O(n^2\log n)$ bits in total, zeroing out unused bit strings when $n$ is not a power of~$2$), and fixing all edge labels makes the product easy to compute, putting $Z_{G_n, n}$ in $\VNP$. Why could a plain $1$D matrix cut not rule out a polynomial circuit? Even though a straight cut down the middle crosses $n$ edges (rank $n^n$), a tiny circuit can easily reach rank $n^n$ across one fixed cut (for example, multiplying $n$ small bilinear sums $\prod_{r=1}^n (\sum_{s=1}^n x_{r,s} y_{r,s})$ takes $O(n^2)$ gates yet has flattening rank $n^n$ across $x \mid y$).
-
-Euclidean prices test all cuts at once, yet summing many pieces introduces a quantitative hurdle. Even on the plain $2$D placement $\{1, \dots, n\}^2$, the outer square has mean width $W = 2(n-1)$ and the grid tensor has target price $P = 2n(n-1)\log_2 n$. If a circuit expresses the coefficient tensor as a sum of $m$ pieces each of price at most $P - \Delta$, our sum bound~\eqref{eq:sum-triangle} forces
+Notice two immediate facts about $Z_{G, q}$. First, every monomial picks \emph{exactly one} variable from each vertex's variable bag $X_v$ (computer scientists call such a polynomial \emph{set-multilinear} across the vertex partition $X = \bigsqcup_{v \in V} X_v$), so $Z_{G, q}$ has degree $|V|$ and corresponds one-to-one with a $|V|$-site tensor $T_{G, q} \in \bigotimes_{v \in V} U_v$ (where $U_v$ has basis $\{e_\rho\}$ indexed by local colorings at~$v$, matching our polynomial-to-tensor dictionary in Section~1.2). Second, what \emph{is} that tensor $T_{G, q}$? At every vertex~$v$, the space $U_v$ is literally $\bigotimes_{e \in E(v)} \F^q$, so expanding the Kronecker product of one $q$-valued wire along every edge of~$G$ reproduces $Z_{G, q}$ term by term:
 \[
-  P \;\le\; P - \Delta + W \log_2 m \;=\; P - \Delta + 2(n-1)\log_2 m,
+  T_{G, q} \;=\; \bigotimes_{e = \{u, v\} \in E} E_{uv}(q).
 \]
-so a contradiction requires $\Delta > 2(n-1)\log_2 m$: a saving of one bit per piece would be erased even by two pieces!
+In other words, $T_{G, q}$ is simply a network of $q$-valued wires drawn directly on the edges of~$G$!
 
-To make the per-piece saving decisively beat the summation fee,~\cite{Grid} (following the streamlined exposition of Daniel Lowengrub~\cite{Low26}) proves a clean, self-contained \textbf{Balanced Cut Circuit Bound} directly from Theorem~\ref{thm:euclid-price}. For any connected graph $G = (V, E)$ with $|V| \ge 2$, call a vertex subset $C \subset V$ \emph{balanced} ($C \in \mathcal{B}(V)$) if $\frac{1}{3}|V| < |C| \le \frac{2}{3}|V|$, write $\partial C$ for the edges crossing between $C$ and $C^c$, and let $\beta(G) := \min_{\frac{1}{3}|V| \le |S| \le \frac{2}{3}|V|} |\partial S|$ be its minimum balanced cut size. Then there is a constant $K_G \ge 0$ depending \emph{only on~$G$} (completely independent of the alphabet size~$q$!) such that any arithmetic circuit computing $Z_{G, q}$ has size $L(Z_{G, q})$ obeying
+\aside{Checking that the $n\times n$ grid polynomial $Z_{G_n, n}$ belongs to $\VNP$.}
+Let $G_n = (V_n, E_n)$ be the $n\times n$ square grid ($|V_n| = n^2$ vertices, $|E_n| = 2n(n-1)$ edges, maximum degree~$4$) with alphabet size $q = n$. To show $\{Z_{G_n, n}\} \in \VNP$, we rewrite the sum over edge colorings $\ell\colon E_n \to [n]$ as a sum over binary bits~\cite{Low26}. Set $\ell_{\mathrm{bit}} := \lceil \log_2 n \rceil$ and give each edge $e \in E_n$ a block of $\ell_{\mathrm{bit}}$ binary guess variables $y_e = (y_{e,1}, \dots, y_{e,\ell_{\mathrm{bit}}}) \in \{0, 1\}^{\ell_{\mathrm{bit}}}$, using only $m(n) = 2n(n-1)\ell_{\mathrm{bit}} = O(n^2\log n)$ guess bits in total.
+
+Write $\delta_1(y) := y$ and $\delta_0(y) := 1 - y$, so on $y \in \{0,1\}$, $\delta_b(y) = 1$ precisely when $y = b$. For each valid color $c \in \{1, \dots, n\}$, let $(b_1, \dots, b_{\ell_{\mathrm{bit}}})$ be the binary digits of $c - 1$ and define the indicator polynomial $I_{e, c}(y_e) := \prod_{j=1}^{\ell_{\mathrm{bit}}} \delta_{b_j}(y_{e, j})$. For a quick check at $n = 3$ ($\ell_{\mathrm{bit}} = 2$), colors $1, 2, 3$ correspond to bit pairs $00, 01, 10$, while the leftover bit string $11$ makes $I_{e, 1} = I_{e, 2} = I_{e, 3} = 0$, automatically killing invalid bit strings! Now form, at each vertex~$v$,
+\[
+  P_v(X, y) \;:=\; \sum_{\rho\colon E_n(v) \to [n]} x_{v, \rho} \prod_{e \in E_n(v)} I_{e, \rho(e)}(y_e),
+  \qquad
+  g_n(X, y) \;:=\; \prod_{v \in V_n} P_v(X, y).
+\]
+Whenever $y$ encodes a valid coloring~$\ell$, exactly one term survives inside each $P_v$, returning $\prod_v x_{v, \ell|_{E_n(v)}}$; whenever any edge gets an invalid bit string $\ge n$, both its endpoints evaluate to~$0$, giving $g_n = 0$. Summing $g_n(X, y)$ over all $y \in \{0,1\}^{m(n)}$ therefore recovers $Z_{G_n, n}(X)$ exactly. Counting resources checks $\VP$: $g_n$ has at most $n^2 \cdot n^4 + O(n^2\log n) = O(n^6)$ variables, degree $O(n^2\log n)$, and circuit size $O(n^6)$ (computing all $n|E_n|$ indicators takes $O(n^3\log n)$ gates, and each $P_v$ sums at most $n^4$ products of five factors). Because we only used $+, \times, 0, 1$, this proves $\{Z_{G_n, n}\} \in \VNP$ over every field.
+
+\subsection*{Step 2: Balanced cuts, and why one bound finishes $\VP \neq \VNP$}
+How hard is $Z_{G, q}$ to compute on different graphs? Compare an $n$-vertex \emph{path} against our $n\times n$ \emph{grid}:
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+  \item \emph{On a path:} $Z_{\mathrm{path}, n}$ is just a chain of matrix products $x^\top A_1 \cdots A_{n-2} y$. Multiplying one matrix into a vector at a time carries only a single $n$-component vector across each edge, taking $O(n^3)$ gates (so paths sit cleanly inside $\VP$; formulas cannot reuse those vectors and still need $n^{\Omega(\log\log n)}$ gates~\cite{Grid}).
+  \item \emph{On a grid:} You can never chop a square grid into two roughly equal halves by cutting just one edge!
+\end{itemize}
+
+To capture that difference precisely, call a vertex subset $C \subset V$ \textbf{balanced} if it holds between one third and two thirds of the vertices, $\frac{1}{3}|V| < |C| \le \frac{2}{3}|V|$, and write $\mathcal{B}(V)$ for the collection of all balanced cuts. Write $\partial C$ for the \emph{edge boundary} of~$C$ (the edges with one endpoint in~$C$ and the other in $C^c := V \setminus C$), and define the graph's \textbf{balanced cut size} as the narrowest bottleneck across any balanced split:
+\[
+  \beta(G) \;:=\; \min_{\frac{1}{3}|V| \le |S| \le \frac{2}{3}|V|} |\partial S|.
+\]
+For a path, snipping the middle edge gives $\beta(\mathrm{path}) = 1$. For an $r\times r$ grid $G_r$ ($r \ge 2$), $\beta(G_r) \ge r/3$. Checking that takes five lines: take any subset $S \subset V_r$ with $\frac{1}{3}r^2 \le |S| \le \frac{2}{3}r^2$, and classify each of the $r$ rows as \emph{all-in} (every vertex in~$S$), \emph{all-out} (every vertex in~$S^c$), or \emph{mixed} (vertices from both). If at least one row is all-in and at least one row is all-out, then every one of the $r$ columns connects an $S$-vertex to an $S^c$-vertex and must contain a vertical edge in $\partial S$, giving $|\partial S| \ge r \ge r/3$. Otherwise there are either no all-in rows (so all $|S| \ge r^2/3$ vertices of~$S$ sit in mixed rows) or no all-out rows (so all $|S^c| \ge r^2/3$ vertices of~$S^c$ sit in mixed rows); in either case at least $(r^2/3)/r = r/3$ rows are mixed, and each mixed row contains a horizontal edge in $\partial S$, proving $\beta(G_r) \ge r/3$.
+
+Here is the centerpiece theorem connecting this elementary graph number $\beta(G)$ to arithmetic circuit size~\cite{Grid,Low26}:
+\begin{theorem}[Balanced Cut Circuit Bound, 2026~\cite{Grid,Low26}]\label{thm:balanced-cut}
+Let $G = (V, E)$ be any connected graph with $|V| \ge 2$. Over every field~$\F$, there exists a constant $K_G \ge 0$ depending \emph{only on the graph~$G$} (completely independent of the alphabet size~$q$) such that for every integer $q \ge 1$,
 \begin{equation}\label{eq:balanced-cut-bound}
-  \log_2 L(Z_{G, q}) \;\ge\; \frac{1}{2}\sqrt{\beta(G)}\log_2 q - K_G.
+  \log_2 L(Z_{G, q}) \;\ge\; \frac{1}{2}\sqrt{\beta(G)}\,\log_2 q - K_G.
 \end{equation}
+\end{theorem}
 
-\aside{Why~\eqref{eq:balanced-cut-bound} separates $\VP$ from $\VNP$ in four lines.}
-First check that every balanced cut~$S$ of an $r\times r$ grid~$G_r$ ($r \ge 2$) crosses at least $r/3$ edges ($\beta(G_r) \ge r/3$): classify each of the $r$ rows as all-in, all-out, or mixed. If some row is all-in and some row is all-out, every one of the $r$ columns contains a vertical crossing edge (giving at least~$r$); otherwise all vertices on one side lie in mixed rows, so at least $(r^2/3)/r = r/3$ rows are mixed and each contributes a horizontal crossing edge. Next, pinning every edge outside the top-left $r\times r$ corner of~$G_n$ to label~$1$ turns $Z_{G_n, n}$ into $Z_{G_r, n}$ without adding gates, so $L(Z_{G_r, n}) \le L(Z_{G_n, n})$. Now suppose for contradiction that $Z_{G_n, n} \in \VP$, meaning $L(Z_{G_n, n}) \le n^C$ for some fixed $C > 0$. Simply pick one \emph{constant} $r \ge 2$ large enough that $\frac{1}{2}\sqrt{r/3} > C$. Combining the upper bound $C\log_2 n$ with~\eqref{eq:balanced-cut-bound} at $q = n$ gives
-\[
-  \left(\frac{1}{2}\sqrt{\frac{r}{3}} - C\right)\log_2 n \;\le\; K_{G_r}.
-\]
-Because $r$ is fixed, $K_{G_r}$ stays constant while the left-hand side grows without bound as $n \to \infty$, proving $\VP \neq \VNP$ over every field! (Letting $r = \lfloor(\log_2 n)^{1/6}\rfloor$ grow slowly with~$n$ yields~\cite[Theorem~1.1]{Grid}'s quantitative circuit bound $s = n^{\Omega((\log n)^{1/12})}$.)
-
-\aside{Proving~\eqref{eq:balanced-cut-bound} with the Pythagorean theorem.}
-Amazingly, once we have Theorem~\ref{thm:euclid-price}, the entire proof of~\eqref{eq:balanced-cut-bound} takes just three elementary steps~\cite{Low26}:
-\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=3pt]
-  \item \emph{Backward sweep for balanced cut rank:} Let $s = L(Z_{G, q})$ be the size of a circuit with topologically ordered gates $g_1, \dots, g_s = Z_{G, q}$. For any subset $C \subseteq V$, let $\pi_C(p)$ keep only monomials containing one variable from each $v \in C$ and none outside~$C$. Maintain $Z_{G, q} = \sum_{i=1}^s \sum_{|C| > |V|/3} \pi_C(g_i) \otimes M_{i, C}$ starting from $M_{s, V} = 1$, and sweep $i$ backward from $s$ down to~$1$, clearing every entry with $|C| > \frac{2}{3}|V|$: at an input gate $\pi_C(g_i) = 0$ (since $|C| \ge 2$); at an addition gate $g_u + g_v$, copy $M_{i, C}$ to $u$ and~$v$; at a multiplication gate $g_u \cdot g_v$, expand $\pi_C(g_u g_v) = \sum_{A \subseteq C} \pi_A(g_u)\otimes\pi_{C\setminus A}(g_v)$. Because $|A| + |C\setminus A| = |C| > \frac{2}{3}|V|$, whichever piece is larger has size $> \frac{1}{3}|V|$, so pushing its partner into $M_{u, A}$ or $M_{v, C\setminus A}$ keeps every active subset above $\frac{1}{3}|V|$ and moves it strictly earlier. When the sweep finishes, every surviving piece lies in $\mathcal{B}(V)$, writing $Z_{G, q} = \sum_{C \in \mathcal{B}(V)} T_C$ where each $T_C = \sum_{i=1}^s \pi_C(g_i) \otimes M_{i, C}$ has matrix rank at most~$s$ across $C \mid C^c$.
-  \item \emph{Orthogonal half-edge placement in $\R^e$:} Let $e = |E|$. Factor each vertex~$v$'s space $\F^{q^{\deg(v)}} = \bigotimes_{e_i \ni v} \F^q$ into its $\deg(v)$ incident \emph{half-edge legs} ($2e$ terminals in total), and place the two half-edge terminals of edge~$e_i$ at $\pm \frac{1}{2}\mathbf{e}_i$ on the $i$-th coordinate axis in $\R^e$ (note this lives in high-dimensional Euclidean space $\R^e$, which is why Chapter~5 must prove Theorem~\ref{thm:euclid-price} in every dimension). Grouping each vertex's half-edges together preserves every cut rank $\rank_C(T_C) \le s$; each edge wire has length~$1$, so the target tensor costs $H(Z_{G, q}) = e\log_2 q$.
-  \item \emph{Two-hub rewiring in four lines of algebra:} For each balanced cut $C \in \mathcal{B}(V)$ crossing $b := |\partial C| \ge \beta(G)$ edges, let $\sigma_i \in \{+1, -1\}$ be the sign of crossing edge~$e_i$'s terminal on side~$C$, set step size $\lambda := \frac{1}{2e}$, and drop two supply hubs $o_1(C), o_2(C)$ at $\pm x_0$ where $x_0 := \lambda\sum_{e_i \in \partial C} \sigma_i \mathbf{e}_i$, separated by distance $2\|x_0\|_2 = 2\lambda\sqrt{b}$. Just as Section~3.5 routed $T_+$ through two hubs, connect every terminal on side~$C$ to $o_1(C)$ and every terminal on side~$C^c$ to $o_2(C)$ via capacity-$q$ spokes, join $o_1(C)$ to $o_2(C)$ by a rank-$s$ hub wire, and contract the rank-$\le s$ factorization of $T_C$ at the two hubs. By the Pythagorean theorem and the elementary bound $\sqrt{1 + t} \le 1 + t/2$ (valid for all $t \ge -1$):
-  \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
-    \item Each crossing edge's two spokes each have squared length $(\frac{1}{2} - \lambda)^2 + (b - 1)\lambda^2 = \frac{1}{4}(1 - 4\lambda + 4b\lambda^2)$, so together they cost at most $\sqrt{1 - 4\lambda + 4b\lambda^2}\log_2 q \le (1 - 2\lambda + 2b\lambda^2)\log_2 q$.
-    \item Each internal edge's two spokes connect to the same hub orthogonally to~$x_0$, with squared length $\frac{1}{4} + b\lambda^2 = \frac{1}{4}(1 + 4b\lambda^2)$, costing at most $(1 + 2b\lambda^2)\log_2 q$.
-  \end{itemize}
-  Summing over $b$ crossing edges and $e - b$ internal edges, the $2b^2\lambda^2$ terms \emph{cancel out identically}, leaving total spoke cost at most $(e - 2b\lambda + 2be\lambda^2)\log_2 q$. Applying our sum bound~\eqref{eq:sum-triangle} over all $|\mathcal{B}(V)|$ cuts (with $W$ the mean width of the fixed point set containing all terminals and hubs, independent of~$q$) gives, for the maximizing cut $C^*$ (with $b = |\partial C^*| \ge \beta(G)$),
+Before proving Theorem~\ref{thm:balanced-cut}, watch how it separates $\VP$ from $\VNP$ in four lines! We cannot plug $G_n$ directly into~\eqref{eq:balanced-cut-bound} as $n$ grows, because $K_{G_n}$ depends on the graph size and could blow up faster than $\sqrt{n}\log_2 n$. Instead, we freeze a \emph{constant-size} $r\times r$ subgrid $G_r$ inside $G_n$ while keeping the huge alphabet $q = n$:
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+  \item \emph{Subgrid reduction ($L(Z_{G_r, n}) \le L(Z_{G_n, n})$):} Identify $G_r$ with the top-left $r\times r$ corner of $G_n$, and pin every edge outside $E_r$ to color~$1$: for any vertex $v \notin V_r$, set $x_{v, \rho} = 1$ if $\rho$ assigns color~$1$ to all edges touching~$v$ and $0$ otherwise; for $v \in V_r$, keep $x_{v, \rho}$ if every incident edge outside $E_r$ has color~$1$ and set it to~$0$ otherwise. Every global coloring using a color $\neq 1$ outside $E_r$ vanishes, leaving $Z_{G_r, n}$ exactly. Substituting constants into an arithmetic circuit never increases its size, so $L(Z_{G_r, n}) \le L(Z_{G_n, n})$.
+  \item \emph{Four-line contradiction:} Suppose for contradiction that $\{Z_{G_n, n}\} \in \VP$, so $L(Z_{G_n, n}) \le n^C$ for some fixed exponent $C > 0$ and all large~$n$. Pick one \emph{constant} integer $r \ge 2$ large enough that $\frac{1}{2}\sqrt{r/3} > C$ (if $C = 10$, just fix $r = 1201$!). For all large $n \ge r$, combining $L(Z_{G_r, n}) \le L(Z_{G_n, n}) \le n^C$ with Theorem~\ref{thm:balanced-cut} and $\beta(G_r) \ge r/3$ yields
   \[
-    e\log_2 q \;\le\; \bigl(e - 2b\lambda + 2be\lambda^2\bigr)\log_2 q + 2\lambda\sqrt{b}\log_2 s + W\log_2|\mathcal{B}(V)|.
+    \frac{1}{2}\sqrt{\frac{r}{3}}\,\log_2 n - K_{G_r} \;\le\; \log_2 L(Z_{G_r, n}) \;\le\; C\log_2 n
+    \quad\Longrightarrow\quad
+    \left(\frac{1}{2}\sqrt{\frac{r}{3}} - C\right)\log_2 n \;\le\; K_{G_r}.
   \]
-  Canceling $e\log_2 q$ and dividing by $2\lambda\sqrt{b} = \sqrt{b}/e$ (with $1 - e\lambda = 1/2$) gives
-  \[
-    \log_2 s \;\ge\; \sqrt{b}(1 - e\lambda)\log_2 q - \frac{e W\log_2|\mathcal{B}(V)|}{\sqrt{b}}
-    \;\ge\; \frac{1}{2}\sqrt{\beta(G)}\log_2 q - K_G,
-  \]
-  establishing~\eqref{eq:balanced-cut-bound} and completing the proof of $\VP \neq \VNP$!
+  Since $r$ is frozen, $K_{G_r}$ is a fixed constant while the left-hand side grows without bound as $n \to \infty$, a contradiction! That proves $\VP \neq \VNP$ over every field. (Letting $r = \lfloor(\log_2 n)^{1/6}\rfloor$ grow slowly with~$n$ recovers~\cite[Theorem~1.1]{Grid}'s quantitative circuit bound $n^{\Omega((\log n)^{1/12})}$.)
 \end{enumerate}
 
-The companion paper~\cite{Perm} extends this method to the polynomial summing over Hamiltonian cycles (closed tours visiting every vertex of a graph once) and, outside characteristic $2$, the permanent. The separation $\VP\ne\VNP$ concerns arithmetic circuits computing formal polynomials; the Boolean question $\mathrm{P}$ versus $\mathrm{NP}$ (whether every efficiently checkable decision problem can be solved in polynomial time) remains separate. The grid polynomial $Z_{G,q}$ and balanced gate peeling stay inside this section, though the movable-hub trick and the sum-fee battle~\eqref{eq:sum-triangle} will return in Chapter~6. Next, we leave graphs and circuits behind altogether to test flat Euclidean prices on a pure combinatorics puzzle: set families.
+All that remains is proving Theorem~\ref{thm:balanced-cut}, which splits into two clean halves: turning any size-$s$ circuit into a sum of low-rank balanced-cut pieces (Step~3), and pricing those pieces in Euclidean space via two movable hubs (Step~4).
+
+\subsection*{Step 3: Splitting any circuit into balanced-cut pieces}
+Why could a plain $1$D matrix cut not prove Theorem~\ref{thm:balanced-cut} on its own? Even though a straight vertical cut down the middle of~$G_n$ crosses $n$ edges (giving flattening rank $n^n$), a tiny circuit can easily reach rank $n^n$ across one fixed cut: for example, multiplying $n$ small bilinear sums $\prod_{r=1}^n \bigl(\sum_{s=1}^n x_{r, s} y_{r, s}\bigr)$ takes only $O(n^2)$ gates yet has flattening rank $n^n$ across $x \mid y$.
+
+What a small circuit \emph{cannot} avoid is creating intermediate subexpressions that separate some balanced chunk $C \in \mathcal{B}(V)$ of vertices from the rest! Define the \textbf{balanced cut rank} $\mathrm{rk}_{\mathcal{B}}(T)$ of a $|V|$-site tensor $T$ as the smallest integer $r$ such that
+\[
+  T \;=\; \sum_{C \in \mathcal{B}(V)} T_C, \qquad\text{where}\qquad \rank_C(T_C) \;\le\; r \quad\text{for every } C \in \mathcal{B}(V).
+\]
+Notice the flexibility: each piece $T_C$ only needs small matrix rank across \emph{its own} cut $C \mid C^c$; across every other cut, $T_C$ can have enormous rank.
+
+\aside{Why $\mathrm{rk}_{\mathcal{B}}(T) \le L(T)$ (the backward sweep).}
+How do we turn a size-$s$ circuit for $Z_{G, q}$ (with topologically ordered nodes $g_1, \dots, g_s = Z_{G, q}$) into such a decomposition? Picture peeling a computation tree downward from the output gate until every active chunk of vertices lands in the Goldilocks window $\frac{1}{3}|V| < |C| \le \frac{2}{3}|V|$~\cite{Low26}.
+
+For any polynomial~$p$ and subset $C \subseteq V$, let $\pi_C(p)$ keep only the monomials containing exactly one variable from each $v \in C$ and no variables outside~$C$ (viewed as a tensor on the sites of~$C$). Because variable degrees are nonnegative, $\pi_C$ obeys two exact rules:
+\[
+  \pi_C(p + q) \;=\; \pi_C(p) + \pi_C(q), \qquad
+  \pi_C(p \cdot q) \;=\; \sum_{A \subseteq C} \pi_A(p) \otimes \pi_{C \setminus A}(q).
+\]
+Throughout the sweep, we maintain the exact identity
+\[
+  T_{G, q} \;=\; \sum_{i=1}^s \sum_{|C| > |V|/3} \pi_C(g_i) \otimes M_{i, C},
+\]
+where each $M_{i, C}$ is a tensor on the complementary sites $C^c$. Start at the output gate by setting $M_{s, V} = 1$ (and every other $M_{i, C} = 0$), which holds trivially because $T_{G, q} = \pi_V(g_s) \otimes 1$. Now walk $i$ backward from $s$ down to~$1$, clearing every ``oversized'' entry $M_{i, C}$ with $|C| > \frac{2}{3}|V|$:
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+  \item \emph{Input gate:} Since $|V| \ge 2$, any $|C| > \frac{2}{3}|V|$ has $|C| \ge 2$, while an input node holds at most one variable, so $\pi_C(g_i) = 0$ and we simply zero out $M_{i, C}$.
+  \item \emph{Addition gate ($g_i = g_u + g_v$ with $u, v < i$):} Add $M_{i, C}$ onto both $M_{u, C}$ and $M_{v, C}$, and set $M_{i, C} \leftarrow 0$.
+  \item \emph{Multiplication gate ($g_i = g_u \cdot g_v$ with $u, v < i$):} Expand $\pi_C(g_u g_v) \otimes M_{i, C} = \sum_{A \subseteq C} \pi_A(g_u) \otimes \pi_{B}(g_v) \otimes M_{i, C}$ where $B := C \setminus A$. Here is the magic inequality: because $|A| + |B| = |C| > \frac{2}{3}|V|$, \emph{at least one of $|A|$ or $|B|$ is strictly greater than $\frac{1}{3}|V|$}! If $|A| \ge |B|$, tuck $\pi_B(g_v) \otimes M_{i, C}$ into $M_{u, A}$ (keeping the active subset $A$ above $\frac{1}{3}|V|$); if $|B| > |A|$, tuck $\pi_A(g_u) \otimes M_{i, C}$ into $M_{v, B}$. Then set $M_{i, C} \leftarrow 0$.
+\end{itemize}
+Check that on a tiny $3$-vertex triangle ($|V| = 3$, balanced cuts have size~$2$): whenever an oversized subset $|C| = 3 > 2$ hits a multiplication gate, every split $3 = 3 + 0$ or $2 + 1$ puts a piece of size~$3$ or~$2$ (both strictly larger than $3/3 = 1$) onto an earlier gate! Because every step pushes oversized subsets strictly to earlier indices ($< i$) and never creates an active subset of size $\le \frac{1}{3}|V|$, when $i$ reaches~$1$ every surviving nonzero $M_{i, C}$ satisfies $\frac{1}{3}|V| < |C| \le \frac{2}{3}|V|$, i.e., $C \in \mathcal{B}(V)$. Grouping by $C \in \mathcal{B}(V)$ writes
+\[
+  T_{G, q} \;=\; \sum_{C \in \mathcal{B}(V)} T_C, \qquad T_C \;:=\; \sum_{i=1}^s \pi_C(g_i) \otimes M_{i, C}.
+\]
+Each $T_C$ is literally a sum of at most $s$ rank-$1$ outer products across $C \mid C^c$, so $\rank_C(T_C) \le s$, proving $\mathrm{rk}_{\mathcal{B}}(T_{G, q}) \le L(Z_{G, q})$!
+
+\subsection*{Step 4: Half-edge placement, 2-hub rewiring, and the Pythagorean finale}
+Now Euclidean tensor geometry takes over. We have $T_{G, q} = \sum_{C \in \mathcal{B}(V)} T_C$ with $\rank_C(T_C) \le s$ for every balanced cut $C \in \mathcal{B}(V)$. Why not place the vertices of $G$ directly in the plane $\R^2$? Because on the plain $2$D square $\{1, \dots, r\}^2$, each piece $T_C$ only saves a tiny amount of length while summing over $m \le 2^{r^2}$ cuts pays a large summation fee $W\log_2 m$ in~\eqref{eq:sum-triangle}. Instead, we lift $G$ into $e$-dimensional Euclidean space $\R^e$ (where $e = |E|$), giving every single edge its own private perpendicular coordinate axis! (This high-dimensional placement is why Chapter~5 must prove Theorem~\ref{thm:euclid-price} in every dimension $\R^e$, not just the plane.)
+
+\aside{Splitting vertices into half-edge legs.}
+One small snag: in a grid, an interior vertex touches four edges, so it cannot sit on four different coordinate axes at once. Remember what the vector space at vertex~$v$ is: $U_v = \bigotimes_{e_i \ni v} \F^q$. Splitting each vertex~$v$ into its $\deg(v)$ incident \textbf{half-edge legs} $(v, e_i)$ gives $2e$ terminals $V'$ in total (two half-edges per edge $e_i = \{u_i, v_i\}$), each holding a $q$-dimensional space $\F^q$, without changing a single entry of the tensor! Placing edge $e_i$'s two half-edge terminals at opposite points on the $i$-th standard basis axis in $\R^e$,
+\[
+  x(u_i, e_i) \;:=\; +\tfrac{1}{2}\mathbf{e}_i, \qquad
+  x(v_i, e_i) \;:=\; -\tfrac{1}{2}\mathbf{e}_i,
+\]
+gives every edge wire length $\bigl\|\frac{1}{2}\mathbf{e}_i - (-\frac{1}{2}\mathbf{e}_i)\bigr\|_2 = 1$, so the target wire network costs exactly
+\[
+  H(T_{G, q}) \;=\; e\log_2 q.
+\]
+Crucially, every balanced vertex cut $C \in \mathcal{B}(V)$ simply groups each vertex's half-edges together into $C' := \{(v, e_i) \in V' : v \in C\}$, preserving the exact same matrix rank $\rank_{C'}(T_C) = \rank_C(T_C) \le s$.
+
+\aside{Two-hub rewiring using Chapter~1's wire collapse.}
+How do we turn $\rank_{C'}(T_C) \le s$ into an upper bound on $H(T_C)$? Just as Section~3.5 routed $T_+$ through two temporary hubs, introduce two auxiliary hub sites $o_1(C)$ and $o_2(C)$ for each cut $C \in \mathcal{B}(V)$, and build the \textbf{2-hub rewiring network} $N_C$:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item Connect every half-edge terminal $w \in C'$ to hub $o_1(C)$ by a $q$-valued spoke wire $E_{w, o_1(C)}(q)$,
+  \item Connect every half-edge terminal $w \notin C'$ to hub $o_2(C)$ by a $q$-valued spoke wire $E_{w, o_2(C)}(q)$,
+  \item Connect the two hubs $o_1(C)$ and $o_2(C)$ by one single hub wire $E_{o_1(C), o_2(C)}(s)$ of capacity~$s$.
+\end{itemize}
+Why does $N_C$ restrict to $T_C$ ($N_C \ge T_C$)? Because $\rank_{C'}(T_C) \le s$, we can factor $T_C = \sum_{\ell=1}^s a_\ell \otimes b_\ell$ across $C' \mid (C')^c$. Exactly like Section~1.3's wire-splicing collapse, keep the identity map at every terminal $w \in V'$, collapse hub $o_1(C)$ by mapping its gathered spoke labels and hub label~$\ell$ to the corresponding coordinate of $a_\ell$, and collapse hub $o_2(C)$ to the corresponding coordinate of $b_\ell$. Contracting both hubs away outputs $T_C$ exactly, so monotonicity gives $H(T_C) \le H(N_C)$!
+
+\aside{Why nudging the hubs beats Pythagoras.}
+Now choose where to place the two hubs $o_1(C), o_2(C)$ in $\R^e$! Suppose the cut $C$ crosses $b := |\partial C| \ge \beta(G)$ edges. For each crossing edge $e_i \in \partial C$, let $\sigma_i \in \{+1, -1\}$ record the sign of its terminal on side~$C'$ (so side~$C'$ holds $+\frac{1}{2}\sigma_i \mathbf{e}_i$ and side $(C')^c$ holds $-\frac{1}{2}\sigma_i \mathbf{e}_i$). Pick a tiny step size $\lambda := \frac{1}{2e}$, and nudge $o_1(C)$ slightly toward the crossing terminals on side~$C'$, and $o_2(C)$ symmetrically toward $(C')^c$:
+\[
+  x\bigl(o_1(C)\bigr) \;:=\; \lambda \sum_{e_i \in \partial C} \sigma_i \mathbf{e}_i,
+  \qquad
+  x\bigl(o_2(C)\bigr) \;:=\; -x\bigl(o_1(C)\bigr).
+\]
+Look at Figure~\ref{fig:vp-vnp-hubs} to see immediately why this beats the original wire length~$e$: sliding $o_1(C)$ and $o_2(C)$ a small step $\lambda$ \emph{along} every crossing axis shortens every crossing spoke by a \emph{first-order} amount ($-\lambda$), while moving \emph{perpendicular} to every internal edge stretches each internal spoke only by a tiny \emph{second-order} Pythagorean amount ($+O(\lambda^2)$)!
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[font=\small, >=Stealth, scale=1.08,
+  term/.style={circle, fill=ink, inner sep=2.2pt},
+  hub/.style={circle, fill=rust, inner sep=2.5pt}]
+  % Orthogonal axes e_1 (crossing) and e_2 (internal)
+  \draw[->, rulegray, line width=0.8pt] (-3.35, 0) -- (3.45, 0) node[right=2pt, font=\footnotesize, text=ink!80] {$\mathbf{e}_1$ (crossing)};
+  \draw[->, rulegray, line width=0.8pt] (0, -2.55) -- (0, 2.65) node[above=2pt, font=\footnotesize, text=ink!80] {$\mathbf{e}_2$ (internal)};
+
+  % Original edges (dashed slate)
+  \draw[slate!75, densely dashed, line width=1.1pt] (-2.70, 0) -- (2.70, 0);
+  \draw[slate!75, densely dashed, line width=1.1pt] (0, -2.15) -- (0, 2.15);
+
+  % Crossing spokes (shortened!)
+  \draw[tealink, line width=1.55pt] (0.78, 0) -- node[above=3pt, font=\footnotesize\bfseries, text=tealink] {$\frac{1}{2}-\lambda$} (2.70, 0);
+  \draw[tealink, line width=1.55pt] (-0.78, 0) -- node[above=3pt, font=\footnotesize\bfseries, text=tealink] {$\frac{1}{2}-\lambda$} (-2.70, 0);
+
+  % Internal spokes (both endpoints on side C' connect to o1!)
+  \draw[tealink!85, line width=1.25pt] (0.78, 0) -- (0, 2.15);
+  \draw[tealink!85, line width=1.25pt] (0.78, 0) -- (0, -2.15);
+  \node[right=4pt, font=\footnotesize, text=tealink] at (0.48, 1.25) {$\sqrt{\tfrac{1}{4}+\lambda^2}$};
+  \node[right=4pt, font=\footnotesize, text=tealink] at (0.48, -1.25) {$\sqrt{\tfrac{1}{4}+\lambda^2}$};
+
+  % Hub wire between o1 and o2
+  \draw[rust, line width=2.1pt] (-0.78, 0) -- (0.78, 0);
+  \node[font=\footnotesize\bfseries, text=rust, fill=white, inner sep=1.6pt] at (-1.38, -0.58) {hub wire ($2\lambda$, cap.~$s$)};
+  \draw[->, rust, line width=0.75pt] (-0.52, -0.44) -- (-0.18, -0.07);
+
+  % Terminal dots
+  \node[term, label=above right:{\footnotesize $+\tfrac{1}{2}\mathbf{e}_1\in C'$}] at (2.70, 0) {};
+  \node[term, label=above left:{\footnotesize $-\tfrac{1}{2}\mathbf{e}_1\notin C'$}] at (-2.70, 0) {};
+  \node[term, label=left:{\footnotesize $+\tfrac{1}{2}\mathbf{e}_2\in C'$}] at (0, 2.15) {};
+  \node[term, label=left:{\footnotesize $-\tfrac{1}{2}\mathbf{e}_2\in C'$}] at (0, -2.15) {};
+
+  % Hub dots with clean non-overlapping labels
+  \node[hub] at (0.78, 0) {};
+  \node[font=\footnotesize\bfseries, text=rust, fill=white, inner sep=1.2pt] at (1.02, -0.26) {$o_1$};
+  \node[hub] at (-0.78, 0) {};
+  \node[font=\footnotesize\bfseries, text=rust, fill=white, inner sep=1.2pt] at (-0.78, 0.28) {$o_2$};
+\end{tikzpicture}
+\caption{A $2$D cross-section of $\R^e$ showing one crossing edge ($\mathbf{e}_1$) and one internal edge ($\mathbf{e}_2$, both ends in~$C'$). Nudging the hubs $o_1, o_2$ by $\pm\lambda$ along $\mathbf{e}_1$ shortens the crossing spokes linearly (by $-\lambda$ each), while moving perpendicular to $\mathbf{e}_2$ stretches the internal spokes only quadratically ($\sqrt{\frac{1}{4}+\lambda^2} \le \frac{1}{2} + \lambda^2$).}
+\label{fig:vp-vnp-hubs}
+\end{figure}
+
+Now compute every spoke length in $\R^e$ by the Pythagorean theorem, using the elementary inequality $\sqrt{1 + t} \le 1 + t/2$ (valid for all $t \ge -1$, since $(1 + t/2)^2 = 1 + t + t^2/4 \ge 1 + t$):
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+  \item \emph{Hub wire:} Because the $b$ crossing basis vectors are mutually orthogonal, $\|x(o_1(C)) - x(o_2(C))\|_2 = 2\|x(o_1(C))\|_2 = 2\lambda\sqrt{b}$, so the rank-$s$ hub wire costs $2\lambda\sqrt{b}\,\log_2 s$.
+  \item \emph{Crossing edges ($b$ edges, $2b$ spokes):} For $e_i \in \partial C$, its terminal $+\frac{1}{2}\sigma_i \mathbf{e}_i$ in~$C'$ differs from $x(o_1(C))$ by $\frac{1}{2} - \lambda$ along axis~$i$ and by $\pm\lambda$ along the other $b - 1$ crossing axes, giving squared length
+  \[
+    \left(\frac{1}{2} - \lambda\right)^{\!2} + (b - 1)\lambda^2 \;=\; \frac{1}{4}\bigl(1 - 4\lambda + 4b\lambda^2\bigr) \;\ge\; 0.
+  \]
+  Symmetrically, the terminal in $(C')^c$ has the exact same distance to $o_2(C)$. Adding both spokes of edge~$e_i$ cancels the factor of~$1/2$, giving combined length $\sqrt{1 - 4\lambda + 4b\lambda^2} \le 1 - 2\lambda + 2b\lambda^2$.
+  \item \emph{Internal edges ($e - b$ edges, $2(e - b)$ spokes):} For $e_i \notin \partial C$, both terminals $\pm\frac{1}{2}\mathbf{e}_i$ connect to the same hub, and $\mathbf{e}_i$ is perpendicular to $x(o_1(C))$. Each spoke has squared length $\frac{1}{4} + b\lambda^2 = \frac{1}{4}(1 + 4b\lambda^2)$, so the two spokes together have length $\sqrt{1 + 4b\lambda^2} \le 1 + 2b\lambda^2$.
+\end{itemize}
+Sum over all $b$ crossing edges and $e - b$ internal edges. Watch the $2b^2\lambda^2$ terms \emph{cancel out identically}:
+\[
+  b(1 - 2\lambda + 2b\lambda^2) + (e - b)(1 + 2b\lambda^2)
+  \;=\; e - 2b\lambda + 2be\lambda^2.
+\]
+Hence every piece $T_C$ obeys $H(T_C) \le H(N_C) \le (e - 2b\lambda + 2be\lambda^2)\log_2 q + 2\lambda\sqrt{b}\log_2 s$.
+
+Finally, apply our permanent sum bound~\eqref{eq:sum-triangle} to $T_{G, q} = \sum_{C \in \mathcal{B}(V)} T_C$ on the single finite point set $\widetilde{V}$ containing all $2e$ terminals and all $2|\mathcal{B}(V)|$ hubs (notice $\widetilde{V}$ and its mean width~$W$ depend \emph{only on~$G$}, not on~$q$!). Letting $C^* \in \mathcal{B}(V)$ attain the maximum (with $b = |\partial C^*| \ge \beta(G)$),
+\[
+  e\log_2 q \;=\; H(T_{G, q}) \;\le\; \bigl(e - 2b\lambda + 2be\lambda^2\bigr)\log_2 q + 2\lambda\sqrt{b}\,\log_2 s + W\log_2|\mathcal{B}(V)|.
+\]
+Cancel $e\log_2 q$ from both sides, plug in $\lambda = \frac{1}{2e}$ (so $1 - e\lambda = 1/2$ and $2\lambda\sqrt{b} = \sqrt{b}/e$), and divide by $2\lambda\sqrt{b}$:
+\[
+  \log_2 s \;\ge\; \sqrt{b}(1 - e\lambda)\log_2 q - \frac{e W \log_2|\mathcal{B}(V)|}{\sqrt{b}}
+  \;\ge\; \frac{1}{2}\sqrt{\beta(G)}\,\log_2 q - K_G,
+\]
+where $K_G := e W \log_2|\mathcal{B}(V)|/\sqrt{\beta(G)}$ depends only on~$G$. That proves Theorem~\ref{thm:balanced-cut}, completing the entire proof of $\VP \neq \VNP$!
+
+\tryit{Test the Pythagorean spoke bound on a $2\times 2$ square ($e = 4$ edges) with a balanced cut crossing $b = 2$ edges and step $\lambda = 1/(2e) = 1/8$. Check that the two crossing edges contribute at most $2(13/16)$ and the two internal edges at most $2(17/16)$, summing to $15/4 < 4$, and verify that dividing the $1/4$ saving by the hub distance $\sqrt{2}/4$ gives $\frac{1}{2}\sqrt{2} = \frac{1}{2}\sqrt{b}$.}
+
+The companion paper~\cite{Perm} extends this method to the polynomial summing over Hamiltonian cycles (closed tours visiting every vertex of a graph once) and, outside characteristic~$2$, the permanent. Remember that $\VP \neq \VNP$ concerns arithmetic circuits computing formal polynomials; the Boolean question $\mathrm{P}$ versus $\mathrm{NP}$ (whether every efficiently checkable decision problem can be solved in polynomial time) remains separate. The graph state sum $Z_{G, q}$ and backward sweep stay inside this section, though 2-hub rewiring and the sum-fee battle~\eqref{eq:sum-triangle} will return in Chapter~6. Next, we leave graphs and circuits behind altogether to test flat Euclidean prices on a pure combinatorics puzzle: set families.
 
 \Needspace{14\baselineskip}
 \section{The Erd\H{o}s--Rado sunflower conjecture}
@@ -2441,7 +2674,7 @@ The preprint~\cite[\S\S 1.1--1.2, \S 2.3, \S 3.2]{Sunflower} solves this by desi
 \end{itemize}
 Applying Theorem~\ref{thm:euclid-price} and subtracting gives $\eta\log_2 N = \bigl(W(S) - \sum_{i=1}^r W(J_i)\bigr)\log_2 N \le k C_r$, capping $N$ exponentially in~$k$. Restoring the $e^k$ coloring loss gives $B_r^k$ for fixed $r\ge3$; whether $B_r$ grows linearly in $r$ remains open. (For a quick number-theory payoff, finding three integers with identical pairwise gcds, see Problem~\ref{prob:corollaries}.) These separated clusters and column tests are a one-section tool for sunflowers. For our final Chapter~4 application, we drop all the way down to four points in the plane, arranged as a razor-thin rectangle, to bound the fast Fourier transform.
 
-\Needspace{14\baselineskip}
+\clearpage
 \section{Finite Fourier transforms and tape multiplication}
 \begin{proofintro}{Linear circuits for Fourier transforms and tape multiplication}{Euclidean prices on a thin rectangle}
 \textbf{The problem.} Cooley and Tukey's 1965 fast Fourier transform computes an $N$-point transform in $O(N\log N)$ linear gates, yet for sixty years nobody could prove even a mildly superlinear lower bound without restricting scalar sizes. Similarly, on a Turing tape, could integer multiplication beat $O(n\log n)$?
