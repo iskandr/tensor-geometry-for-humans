@@ -10,13 +10,13 @@ In late 2026, a wave of AI-generated preprints from OpenAI (building alongside A
 
 **Tensor Geometry for Humans** is a self-contained reading-group guide to how that formalism works and why the same scorecard connects five fields—multilinear algebra, communication complexity and quantum entanglement, convex geometry, circuit complexity and proof checking, and arithmetic geometry. It assumes only a first course in linear algebra (plus basic calculus/programming) and introduces complexity theory, $p$-adic numbers, zeta functions, and algebraic geometry as they arise, with twelve *Before the proof* orientation cards, thirteen background boxes, 26 TikZ diagrams, 20 worked problems with solutions, and a two-page notation guide.
 
-> **Start here:** Read the [Preface](output/pdf/eight-seven-four.pdf#page=3) for the big picture, see [how a matrix product becomes a tensor](output/pdf/eight-seven-four.pdf#page=14) in §1.2, and check [how two matrix ranks give different spectral points](output/pdf/eight-seven-four.pdf#page=27) in §2.1.
+> **Start here:** Read the [Preface](output/pdf/eight-seven-four.pdf#page=3) for the big picture, see [how a matrix product becomes a tensor](output/pdf/eight-seven-four.pdf#page=14) in §1.2, and check [how two matrix ranks give different spectral points](output/pdf/eight-seven-four.pdf#page=27) in §2.1. *(This repository is an extensively rewritten and expanded fork of [`rain-1/8-7-4`](https://github.com/rain-1/8-7-4), originally titled *Eight, Seven, Four*; see [Relationship to `rain-1/8-7-4` & Licensing](#relationship-to-rain-18-7-4--licensing) below for a full summary of what changed and what was retained.)*
 
 ---
 
 ## Book overview & chapter roadmap
 
-The standalone edition ([output/pdf/eight-seven-four.pdf](output/pdf/eight-seven-four.pdf)) is **156 US Letter pages** organized into four parts, eleven chapters, and two appendices. Chapters 1–3, §4.1, and Chapters 5–7 work out the core mechanisms in full; §§4.2–4.4 and Chapters 8–10 are guided roadmaps that prove the classical engines by hand and flag which parts of the long 2026 proofs are quoted as black boxes.
+The standalone edition ([output/pdf/eight-seven-four.pdf](output/pdf/eight-seven-four.pdf)) is **156 US Letter pages** organized into four parts, eleven chapters, and two appendices. Chapters 1–3, §4.1, and Chapters 5–7 work out the core mechanisms in full; §§4.2–4.4 and Chapters 8–10 are guided roadmaps that prove the classical arguments by hand and flag which parts of the long 2026 proofs are quoted as black boxes.
 
 ### Part I · Tensors, spectra, and Euclidean prices
 
@@ -137,21 +137,32 @@ uv run print-edition/build.py
 
 ---
 
-## Provenance and Licensing
+## Relationship to `rain-1/8-7-4` & Licensing
 
-This repository (`iskandr/tensor-geometry-for-humans`) is a fork and revised edition of **`rain-1/8-7-4`** (`git@github.com:rain-1/8-7-4.git`, December 12–14, 2026 commits) and intentionally preserves its connection to that project.
+This repository (`iskandr/tensor-geometry-for-humans`) began as a fork of **[`rain-1/8-7-4`](https://github.com/rain-1/8-7-4)** (commits from December 12–14, 2026, originally a 105-page plain-TeX A4 draft titled *Eight, Seven, Four: A first course in tensor geometry*) and intentionally preserves its connection to that project—including keeping the `eight-seven-four.*` file paths for git history and link continuity.
 
-- **Upstream repository (`rain-1/8-7-4`):** Contains **no `LICENSE` file and no license headers**, so its licensing terms are unknown (under default copyright law, unlicensed repositories are *All Rights Reserved*). This edition borrows heavily from `rain-1/8-7-4`—including the opening *Eight, Seven, Four* puzzle, visual palette, key worked examples (the Strassen table, three-word triangle seed, memory trace, bitonic sort trace, and voxel example), the offline interactive lab, and the Python companion scripts—and does not claim to be a clean-room rewrite or to sever ties with the original work.
+### How much changed from the original repo
+
+While rooted in `rain-1/8-7-4`'s core pedagogy, the book has been **rebuilt from the ground up across 20+ revision passes**:
+
+- **Re-typeset and re-architected in LaTeX:** Converted from a 3,065-line plain-TeX (`pdftex -ini`) A4 manuscript with raw PDF-literal graphics into a 5,008-line LaTeX `book` (`pdflatex`, US Letter, Palatino typography, 26 vector TikZ diagrams, 156 standalone pages / 172 collected print pages) organized into four parts and eleven balanced chapters with direct, non-metaphorical titles.
+- **Substantially expanded mathematical scope:** Added full coverage of the **December 14 wave** (simultaneous adelic comparison, Bose/Fermi prime-power laws, logarithmic circles, Fontaine prime derivatives, explicit Beal/Fermat/Erdős–Mollin–Walsh bounds), the **December 19 wave** (Family 386: BSD rank conjecture over $\mathbb{Q}$, finiteness of Tate–Shafarevich groups, elliptic-curve RH, and the Tate conjecture / function-field BSD), **Anthropic's October 2026 crossing decomposition**, and **six human 2026 follow-ups** (Amanov–van den Berg–Zuiddam, Khoruzhii, Sra, Barsky–Pérez-Marco–Ramis, Le Blanc on the eñe product and big Witt ring, and Jay Thrussell on the electrical tripod, Fisher information, 4D curvature, and heat flow—expanded into Appendix B).
+- **Rewritten for a linear-algebra-only reading group:** Added *Preliminaries*, Schöning & Pruim's five-line Kolmogorov-complexity warm-up on infinitely many primes (with the Bloom–Gowers discussion), twelve *Before the proof* orientation cards, thirteen *Optional background* boxes, inline glosses for every advanced term and notation collision, a two-page linked Notation Guide, 97 linked references, 20 graded problems with full solutions (folding in standout proofs from the standalone notes), a six-meeting reading-group guide and paper dependency map (Appendix A), a two-page Meeting-1 whiteboard handout (Appendix C), a mathematical audit ([MATH-CHECKS.md](MATH-CHECKS.md)), and an automated US Letter collected print-edition builder and validator ([print-edition/build.py](print-edition/build.py)).
+- **What was retained from `rain-1/8-7-4`:** The opening 8–7–4 matrix-multiplication puzzle, ink/teal/rust color palette, core worked examples (Strassen table, `CAR`/`BAT`/`COT` word triangle, memory trace, bitonic sort trace, 4-voxel sculpture), adapted offline lab (`lab.html`) and Python scripts, plus all untouched original root files (`seminar.tex`, `short-proofs.tex`, `marking-a-board.tex`, `tensor-geometry.tex`, `tensor-lab.html`, `board_checks.py`, `examples.py`, and their standalone A4 PDFs) kept verbatim for provenance.
+
+### Licensing
+
+- **Upstream repository (`rain-1/8-7-4`):** Contains **no `LICENSE` file and no license headers**, so its licensing terms are unknown (under default copyright law, unlicensed repositories are *All Rights Reserved*). Because this edition builds directly on `rain-1/8-7-4`'s structure, palette, examples, lab, and scripts, it does not claim to be a clean-room rewrite or to sever ties with the original work.
 - **Primary mathematical preprints (`openai/math`):** Licensed under **Apache License 2.0 (`Apache-2.0`)**.
 
 ### File-by-file status
 
 | Files | Status |
 | --- | --- |
-| `output/eight-seven-four/eight-seven-four.tex`, `output/eight-seven-four/eight-seven-four.pdf`, `output/pdf/eight-seven-four.pdf`, `output/eight-seven-four/READ-ME.md`, `README.md`, `MATH-CHECKS.md` | **Revised LaTeX edition derived from `rain-1/8-7-4`.** Freshly typeset (`book` class, Palatino typography, TikZ figures) with rewritten exposition, problems, solutions, bibliography, and tripod cover, while retaining the palette, opening *Eight, Seven, Four* theme, and core worked examples from `rain-1/8-7-4` alongside material from the primary literature and Apache-2.0 `openai/math` preprints. |
-| `output/eight-seven-four/lab.html`, `worked.py`, `chapter_one.py`, `trace.py`, `examples.py`, `board_checks.py` | **Adapted from `rain-1/8-7-4`** and updated to stay consistent with the revised chapters, examples, and problems. |
+| `output/eight-seven-four/eight-seven-four.tex`, `output/eight-seven-four/eight-seven-four.pdf`, `output/pdf/eight-seven-four.pdf`, `output/eight-seven-four/READ-ME.md`, `README.md`, `MATH-CHECKS.md` | **Extensively rewritten LaTeX edition derived from `rain-1/8-7-4`.** Freshly typeset (`book` class, Palatino typography, TikZ figures) with rewritten exposition, expanded late-2026 coverage, problems, solutions, bibliography, and tripod cover, while retaining the palette, opening 8–7–4 puzzle, and core worked examples from `rain-1/8-7-4` alongside material from the primary literature and Apache-2.0 `openai/math` preprints. |
+| `output/eight-seven-four/lab.html`, `worked.py`, `chapter_one.py`, `trace.py`, `examples.py`, `board_checks.py` | **Adapted from `rain-1/8-7-4`** and expanded to stay consistent with the revised chapters, examples, and problems. |
 | `seminar.tex`, `short-proofs.tex`, `marking-a-board.tex`, `tensor-geometry.tex`, `tensor-lab.html`, `board_checks.py`, `examples.py`, `output/eight-seven-four-first-edition.zip`, the four standalone A4 PDFs | **Untouched originals from `rain-1/8-7-4`.** |
-| `print-edition/`, `output/pdf/eight-seven-four-collected.pdf`, `output/pdf/what-can-one-corner-see.tex` and its PDF, `output/pdf/figure-1-5-sample.pdf` | **Reading-group and print materials.** The collected edition appends the Meeting-1 handout (Appendix C) and the chessboard workshop note (Appendix D) with a shared Guide to Appendices. |
+| `print-edition/`, `output/pdf/eight-seven-four-collected.pdf`, `output/pdf/what-can-one-corner-see.tex` and its PDF, `output/pdf/figure-1-5-sample.pdf` | **New reading-group and print materials.** The collected edition appends the Meeting-1 handout (Appendix C) and the chessboard workshop note (Appendix D) with a shared Guide to Appendices. |
 
 ### Redistribution note
 
