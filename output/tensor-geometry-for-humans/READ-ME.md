@@ -8,20 +8,20 @@ The [preface](tensor-geometry-for-humans.pdf#page=3) explains how tensor geometr
 
 ## Digital companions
 
-The print exercises are self-contained. The six optional activities below run offline. Keep the HTML file beside the PDF to use its page links. These links refer to the 158-page standalone edition.
+The print exercises are self-contained. The six optional activities below run offline. Keep the HTML file beside the PDF to use its page links. These links refer to the standalone edition.
 
 | In the book | Activity |
 | --- | --- |
-| [§1.1 · Strassen’s seven multiplications](tensor-geometry-for-humans.pdf#page=11) | [Multiply](lab.html#multiply) shows how a product contributes to several outputs. |
+| [§1.1 · Strassen’s seven multiplications](tensor-geometry-for-humans.pdf#page=12) | [Multiply](lab.html#multiply) shows how a product contributes to several outputs. |
 | [§1.2 · Bilinear maps as tensors](tensor-geometry-for-humans.pdf#page=14) and [§2.1 · Spectral points](tensor-geometry-for-humans.pdf#page=27) | [Layers](lab.html#layers) shows which inputs contribute to an output and how ranks change when we exchange axes. |
-| [§1.4 · Ghost triangles](tensor-geometry-for-humans.pdf#page=22) | [Extract](lab.html#triangles) shows why three pairs of letters can produce a fourth word. |
+| [§1.4 · Ghost triangles](tensor-geometry-for-humans.pdf#page=23) | [Extract](lab.html#triangles) shows why three pairs of letters can produce a fourth word. |
 | [§3.5 · Crossed wires](tensor-geometry-for-humans.pdf#page=48) and [§4.1 · The tripod](tensor-geometry-for-humans.pdf#page=54) | [Measure](lab.html#rulers) compares two norms and varies the length of a tripod arm. |
-| [§5.3 · Memory verification](tensor-geometry-for-humans.pdf#page=67) | [Verify](lab.html#historytrace) sorts a memory trace in two orders. |
-| [§6.1 · Rank stability under two errors](tensor-geometry-for-humans.pdf#page=72) | [Perturb](lab.html#errors) changes two entries of a matrix separately and together. |
+| [§5.3 · Memory verification](tensor-geometry-for-humans.pdf#page=68) | [Verify](lab.html#historytrace) sorts a memory trace in two orders. |
+| [§6.1 · Rank stability under two errors](tensor-geometry-for-humans.pdf#page=73) | [Perturb](lab.html#errors) changes two entries of a matrix separately and together. |
 
-The later chapters cover [adelic comparison across all primes](tensor-geometry-for-humans.pdf#page=81) (opening with a Kolmogorov-complexity warm-up on infinitely many primes), [the extended Riemann hypothesis](tensor-geometry-for-humans.pdf#page=93), [the *abc* conjecture, Vojta, and Beal](tensor-geometry-for-humans.pdf#page=106) and [periods, transcendence, and elliptic curves](tensor-geometry-for-humans.pdf#page=119) (including the December 19 BSD and Tate conjecture wave). Chapter 11 contains [20 problems](tensor-geometry-for-humans.pdf#page=132), [solutions](tensor-geometry-for-humans.pdf#page=135) and a [guide to the sources](tensor-geometry-for-humans.pdf#page=139). Problem 18 compares the information in two views of a solid, Problem 19 gives an elementary pivot-positions proof of the tensor-rank box theorem, and Problem 20 derives two number-theory corollaries (pairwise gcds and square factors of $n!+1$).
+The later chapters cover [adelic comparison across all primes](tensor-geometry-for-humans.pdf#page=82) (opening with a Kolmogorov-complexity warm-up on infinitely many primes), [the extended Riemann hypothesis](tensor-geometry-for-humans.pdf#page=94), [the *abc* conjecture, Vojta, and Beal](tensor-geometry-for-humans.pdf#page=108) and [periods, transcendence, and elliptic curves](tensor-geometry-for-humans.pdf#page=121) (including the December 19 BSD and Tate conjecture wave). Chapter 11 contains [20 problems](tensor-geometry-for-humans.pdf#page=135), [solutions](tensor-geometry-for-humans.pdf#page=138) and a [guide to the sources](tensor-geometry-for-humans.pdf#page=142). Problem 18 compares the information in two views of a solid, Problem 19 gives an elementary pivot-positions proof of the tensor-rank box theorem, and Problem 20 derives two number-theory corollaries (pairwise gcds and square factors of $n!+1$).
 
-[Appendix A](tensor-geometry-for-humans.pdf#page=142) gives a six-meeting reading-group plan and paper dependency map. [Appendix B](tensor-geometry-for-humans.pdf#page=144) covers statistical estimation, curvature and heat flow. The [notation guide](tensor-geometry-for-humans.pdf#page=152) links symbols to their definitions.
+[Appendix A](tensor-geometry-for-humans.pdf#page=144) gives a six-meeting reading-group plan and paper dependency map. [Appendix B](tensor-geometry-for-humans.pdf#page=146) covers statistical estimation, curvature and heat flow. The [notation guide](tensor-geometry-for-humans.pdf#page=154) links symbols to their definitions.
 
 ## Check the examples
 
