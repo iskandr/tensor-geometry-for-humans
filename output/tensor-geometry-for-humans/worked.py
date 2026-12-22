@@ -144,18 +144,18 @@ def cuts():
 
 
 def geometry():
-    """§§3.3–3.4 Equilateral triangle + center weights, and 3-4-5 mean width."""
+    """§§3.3–3.5 Equilateral triangle + center weights, and 3-4-5 mean width."""
     # §3.3: equilateral triangle of side 1 plus its center.
     verts = [(0.0, 0.0), (1.0, 0.0), (0.5, sqrt(3) / 2), (0.5, 1 / (2 * sqrt(3)))]
     weights = [0.5, 0.5, 0.5, 1 / sqrt(3) - 0.5]
     for i in range(4):
         for j in range(i + 1, 4):
             assert abs(dist(verts[i], verts[j]) - (weights[i] + weights[j])) < 1e-12
-    # §3.4 & Problem 2: collinear triple and 3-4-5 right triangle.
+    # §3.5 & Problem 2: collinear triple and 3-4-5 right triangle.
     a, b = (0, 0), (5, 0)
     prices = [(dist(a, b) + dist(b, c) + dist(c, a)) / 2 for c in [(2, 0), (1.8, 2.4)]]
     assert prices == [5, 6] and 2 * prices[1] == 12
-    print('§3.4  Mean width on segment and 3-4-5 triangle', *prices)
+    print('§3.5  Mean width on segment and 3-4-5 triangle', *prices)
 
 
 def shadows():

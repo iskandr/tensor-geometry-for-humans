@@ -66,7 +66,7 @@ Suppose each edge, or wire, has the same value $x$. The three independent bits g
   \underbrace{7}_{\text{build in one call}}
   \qquad\Longrightarrow\qquad 1 < x < 2.
 \]
-A cut assigns each edge either one or two, depending on whether it crosses the cut. A symmetric test needs intermediate values. Taking logarithms makes the values add along a route. If a detour could cost less than the direct wire, splicing its two wires at the middle corner would produce the direct wire and raise the price. That's the triangle inequality, and the reason geometry enters the book.
+A cut assigns each edge either one or two, depending on whether it crosses the cut. A symmetric test needs intermediate values. Taking logarithms makes the values add along a route. If a two-hop path could cost less than the direct wire, splicing its two wires at the middle corner would produce the direct wire and raise the price. That's the triangle inequality, and the reason geometry enters the book.
 
 \cue{Try at the board}Two cuts give one wire values $(2,1)$ and a second wire $(1,2)$. Taking the geometric mean gives $\sqrt{2}$ each. Their direct sum gets $\sqrt{3\cdot3}=3$. Which rule did we break?
 
@@ -101,7 +101,7 @@ All pairs & $1,4,2,8$ & $3\times 5=15$ & $5\times17=85$\\\bottomrule
 \end{tabular*}\par\endgroup
 The same pattern works for every positive integer power. Counting solutions over finite fields works this way too. Disjoint cases add their counts. Pairing any solution of one system with any solution of another multiplies the counts.
 
-Algebraists pack this all-pairs rule into polynomials such as $(1 - z)(1 - 2z)$ and power series (the \emph{e\~ne product} and \emph{big Witt ring}, an optional detour in Appendix~C whose coordinates return in Chapter~9). Over the reals, one series can also store the answers to a sequence of Strassen's tests. The powers come naturally with a matrix; for a tensor we have to \emph{find} tests that respect every allowed conversion.
+Algebraists pack this all-pairs rule into polynomials such as $(1 - z)(1 - 2z)$ and power series (the \emph{e\~ne product} and \emph{big Witt ring}, an optional section in Appendix~C whose coordinates return in Chapter~9). Over the reals, one series can also store the answers to a sequence of Strassen's tests. The powers come naturally with a matrix; for a tensor we have to \emph{find} tests that respect every allowed conversion.
 
 \heading{Why primes belong in this book}
 A positive integer divisible by both $4$ and $3$ is at least $12$. Both divisibility tests constrain the \emph{same} number. A nonzero integer determinant lets us do the same. What about a tensor?
