@@ -12,16 +12,16 @@ The print exercises are self-contained. The six optional activities below run of
 
 | In the book | Activity |
 | --- | --- |
-| [§1.1 · Strassen’s seven multiplications](tensor-geometry-for-humans.pdf#page=15) | [Multiply](lab.html#multiply) shows how a product contributes to several outputs. |
-| [§1.2 · Bilinear maps as tensors](tensor-geometry-for-humans.pdf#page=17) and [§2.1 · Spectral points](tensor-geometry-for-humans.pdf#page=36) | [Layers](lab.html#layers) shows which inputs contribute to an output and how ranks change when we exchange axes. |
-| [§1.4 · Ghost triangles](tensor-geometry-for-humans.pdf#page=31) | [Extract](lab.html#triangles) shows why three pairs of letters can produce a fourth word. |
-| [§3.5 · Crossed wires](tensor-geometry-for-humans.pdf#page=66) and [§4.1 · The tripod](tensor-geometry-for-humans.pdf#page=73) | [Measure](lab.html#rulers) compares two norms and varies the length of a tripod arm. |
-| [§5.3 · Memory verification](tensor-geometry-for-humans.pdf#page=99) | [Verify](lab.html#historytrace) sorts a memory trace in two orders. |
-| [§6.1 · Rank stability under two errors](tensor-geometry-for-humans.pdf#page=104) | [Perturb](lab.html#errors) changes two entries of a matrix separately and together. |
+| [§1.1 · Strassen’s seven multiplications](tensor-geometry-for-humans.pdf#page=14) | [Multiply](lab.html#multiply) shows how a product contributes to several outputs. |
+| [§1.2 · Bilinear maps as tensors](tensor-geometry-for-humans.pdf#page=16) and [§2.1 · Spectral points](tensor-geometry-for-humans.pdf#page=35) | [Layers](lab.html#layers) shows which inputs contribute to an output and how ranks change when we exchange axes. |
+| [§1.4 · Ghost triangles](tensor-geometry-for-humans.pdf#page=30) | [Extract](lab.html#triangles) shows why three pairs of letters can produce a fourth word. |
+| [§3.5 · Crossed wires](tensor-geometry-for-humans.pdf#page=60) and [§4.1 · The tripod](tensor-geometry-for-humans.pdf#page=67) | [Measure](lab.html#rulers) compares two norms and varies the length of a tripod arm. |
+| [§5.3 · Memory verification](tensor-geometry-for-humans.pdf#page=93) | [Verify](lab.html#historytrace) sorts a memory trace in two orders. |
+| [§6.1 · Rank stability under two errors](tensor-geometry-for-humans.pdf#page=98) | [Perturb](lab.html#errors) changes two entries of a matrix separately and together. |
 
-The later chapters cover [adelic comparison across all primes](tensor-geometry-for-humans.pdf#page=115) (opening with a Kolmogorov-complexity warm-up on infinitely many primes), [the extended Riemann hypothesis](tensor-geometry-for-humans.pdf#page=130), [the *abc* conjecture, Vojta, and Beal](tensor-geometry-for-humans.pdf#page=147) and [periods, transcendence, and elliptic curves](tensor-geometry-for-humans.pdf#page=163) (including the December 19 BSD and Tate conjecture wave). Chapter 11 contains [20 problems](tensor-geometry-for-humans.pdf#page=180), [solutions](tensor-geometry-for-humans.pdf#page=183) and a [guide to the sources](tensor-geometry-for-humans.pdf#page=187). Problem 18 compares the information in two views of a solid, Problem 19 gives an elementary pivot-positions proof of the tensor-rank box theorem, and Problem 20 derives two number-theory corollaries (pairwise gcds and square factors of $n!+1$).
+The later chapters cover [adelic comparison across all primes](tensor-geometry-for-humans.pdf#page=109) (opening with a Kolmogorov-complexity warm-up on infinitely many primes), [the extended Riemann hypothesis](tensor-geometry-for-humans.pdf#page=123), [the *abc* conjecture, Vojta, and Beal](tensor-geometry-for-humans.pdf#page=137) and [periods, transcendence, and elliptic curves](tensor-geometry-for-humans.pdf#page=152) (including the December 19 BSD and Tate conjecture wave). Chapter 11 contains [20 problems](tensor-geometry-for-humans.pdf#page=170), [solutions](tensor-geometry-for-humans.pdf#page=173) and a [guide to the sources](tensor-geometry-for-humans.pdf#page=177). Problem 18 compares the information in two views of a solid, Problem 19 gives an elementary pivot-positions proof of the tensor-rank box theorem, and Problem 20 derives two number-theory corollaries (pairwise gcds and square factors of $n!+1$).
 
-[Appendix A](tensor-geometry-for-humans.pdf#page=191) gives a reading-group meeting plan and paper dependency map. [Appendix B](tensor-geometry-for-humans.pdf#page=195) covers statistical estimation, curvature and heat flow. The [notation guide](tensor-geometry-for-humans.pdf#page=204) links symbols to their definitions.
+[Appendix A](tensor-geometry-for-humans.pdf#page=181) gives a reading-group meeting plan and paper dependency map. [Appendix B](tensor-geometry-for-humans.pdf#page=185) holds six optional technical proofs and side trails (Witt rings, slice rank, mod-$k$-flat induction, Bose/Fermi weights, Dwork's slope, and Fontaine/Eisenstein details). [Appendix C](tensor-geometry-for-humans.pdf#page=195) covers statistical estimation, curvature and heat flow. The [notation guide](tensor-geometry-for-humans.pdf#page=204) links symbols to their definitions.
 
 ## Check the examples
 
@@ -38,7 +38,7 @@ python3 -B board_checks.py
 | Script | Checks |
 | --- | --- |
 | `chapter_one.py` | Strassen’s products, the three-word example and all 225 pairs of hyperplanes over the two-element field in Problem 13 |
-| `worked.py` | The coefficients of M₂, the polynomial product, the spectral points in §2.1, Behrend’s sphere, the missing voxel and the entropies in Problem 18, 512 tripods, the sorting network, soft rank counts, the masked digit, Witt addition and the constants in Appendix B |
+| `worked.py` | The coefficients of M₂, the polynomial product, the spectral points in §2.1, Behrend’s sphere, the missing voxel and the entropies in Problem 18, 512 tripods, the sorting network, soft rank counts, the masked digit, Witt addition and the constants in Appendix C |
 | `trace.py` | The AND gate, signed counts and memory trace in Chapter 5 |
 | `examples.py` | Rank halving, sums of squares, rounding in Theorem 6.3 and the finite examples for Problems 14–15 |
 | `board_checks.py` | The symmetrized tensor in §6.3 and the related grid calculation |

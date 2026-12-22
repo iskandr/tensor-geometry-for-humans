@@ -1,4 +1,4 @@
-"""Worked examples for Chapters 1–9 and Appendix B. Run with python3 worked.py.
+"""Worked examples for Chapters 1–9 and Appendix C. Run with python3 worked.py.
 
 The examples print intermediate values, and assertions check the printed book.
 No packages beyond the Python standard library are needed.
@@ -205,7 +205,7 @@ def network(keys):
 
 
 def tripods():
-    """§4.1 and Appendix B. Check the bound's arithmetic, including equality."""
+    """§4.1 and Appendix C. Check the bound's arithmetic, including equality."""
     for arms in product(range(1, 9), repeat=3):
         a, b, c = arms
         ab, ac, bc = a + b, a + c, b + c
@@ -231,7 +231,7 @@ def tripods():
 
 
 def shared_bit():
-    """Appendix B and Problem 17. Compare independent formulas for the constants."""
+    """Appendix C and Problem 17. Compare independent formulas for the constants."""
     for d in range(2, 33):
         a = Fraction(d, 2)
         second_moment = a * (a + 1) / (2*a * (2*a + 1))
@@ -251,7 +251,7 @@ def shared_bit():
     assert isclose(width, 3*pi)
     assert isclose(heat, sqrt(pi)/2) and isclose(heat, width/(6*sqrt(pi)))
     assert isclose(temperature, 1/(4*pi)) and isclose(temperature*width, 3/4)
-    print('App. B  Fisher information, stadium area, sphere heat coefficient and temperature checked')
+    print('App. C  Fisher information, stadium area, sphere heat coefficient and temperature checked')
 
 
 def sorting():
