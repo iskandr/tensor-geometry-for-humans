@@ -352,7 +352,7 @@ Chapters~1--3 and~5--7 prove the core constructions in full; Sections~4.1--4.2 w
 \chapter*{Preliminaries}
 \addcontentsline{toc}{chapter}{Preliminaries}
 \markboth{Preliminaries}{Preliminaries}
-This short reference gathers the algebra, matrix operations, array notation, and asymptotic conventions used throughout the book. We also restate key definitions inline whenever a chapter first uses them, so feel free to skim here and refer back as needed.
+This short reference gathers the standard algebra, matrix operations, array notation, and asymptotic conventions used throughout the book. We also restate key definitions inline whenever a chapter first uses them, so feel free to skim here and refer back as needed. For book-specific symbols introduced across Chapters~1--10 (and a quick cheat sheet of recycled letters like $F, W, h, L, R$), bookmark \hyperref[guide:notation]{A guide to the notation} at the back of the book (page~\pageref{guide:notation}).
 
 The symbols $\Z$, $\Q$, $\R$, and $\C$ stand for the integers, rational numbers, real numbers, and complex numbers. Read $x \in \Q$ as \emph{$x$ is rational} and $:=$ as \emph{is defined to be}.
 
@@ -416,7 +416,7 @@ page_k = T[:, :, k]              # 2D slice for fixed k
 flat   = T.reshape(n1, n2 * n3)  # flatten axis 1 vs (2, 3)
 \end{verbatim}
 \end{tcolorbox}
-The number of indices is the \emph{order} (some machine-learning libraries call this ``rank''~\cite{TFtensor,Torch}; in this book, \emph{tensor rank} counts how many simple rank-$1$ pieces sum to the array), and the list of axis lengths is the \emph{shape} (for instance, $4\times 4\times 4$ in Section~\ref{sec:lookup}).
+The number of indices is the \emph{order} (some machine-learning libraries call this ``rank''~\cite{TFtensor,Torch}; in this book, \emph{tensor rank} counts how many simple rank-$1$ pieces sum to the array), and the list of axis lengths is the \emph{shape} (for instance, a stack of four $4\times 4$ matrices has shape $4\times 4\times 4$).
 
 Different fields name the separate index slots differently: \emph{axes} or \emph{modes} in array libraries, \emph{factors} in algebra, \emph{parties} in quantum information, and \emph{sites} in lattice physics and tensor networks. We use \emph{sites} because local linear changes act independently at each site, multiple indices placed at one site can combine freely, and Chapter~3 assigns each site a point in space.
 
@@ -2678,7 +2678,7 @@ Let one arm shrink to zero. The parallel resistance tends to zero and $w_*$ tend
 \aside{Why the upper and lower bounds ask opposite questions.}
 Strassen's duality (Section~2.2) holds over every field and writes the exponent as a maximum over all spectral points, $\omega = \max_F \log_2 F(M_2)$, while the tripod inequality $w \ge w_*$ above is stated over an algebraically closed field (governing both bullets below):
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=3pt]
-  \item \emph{Bounding the maximum from above ($\omega \le 9/4$):} You have to cap \emph{every} spectral point~$F$. Every three-site spectral point $F$ induces pairwise distances obeying the triangle inequality, hence arm lengths $a, b, c \ge 0$ by Section~3.2. Writing $H = w\log_2 F$ so $D_2$ costs~$w$ gives $\log_2 F(M_2) = 2L/w \le 9/4$ for every $F$ (even if one arm is~$0$, where monotonicity already forces $w \ge L$ and $2L/w \le 2 < 9/4$). Strassen's duality immediately yields
+  \item \emph{Bounding the maximum from above ($\omega \le 9/4$):} You have to cap \emph{every} spectral point~$F$. Every three-site spectral point $F$ induces pairwise distances obeying the triangle inequality, hence nonnegative arm lengths $a = \frac{1}{2}(d_{AB} + d_{CA} - d_{BC}) \ge 0$ (and symmetrically for $b, c$; Section~3.2). Writing $H = w\log_2 F$ so $D_2$ costs~$w$ gives $\log_2 F(M_2) = 2L/w \le 9/4$ for every $F$ (even if one arm is~$0$, where monotonicity already forces $w \ge L$ and $2L/w \le 2 < 9/4$). Strassen's duality immediately yields
   \[
     \omega \;=\; \log_2 \Rtilde(M_2) \;=\; \max_{F} \log_2 F(M_2) \;\le\; \frac{9}{4}.
   \]
@@ -2992,7 +2992,7 @@ Sum over all $b$ crossing edges and $e - b$ internal edges. Watch the $2b^2\lamb
 \]
 Hence every piece $T_C$ obeys $H(T_C) \le H(N_C) \le (e - 2b\lambda + 2be\lambda^2)\log_2 q + 2\lambda\sqrt{b}\log_2 s$.
 
-Finally, apply the sum bound~\eqref{eq:sum-triangle} to $T_{G, q} = \sum_{C \in \mathcal{B}(V)} T_C$ on the single finite point set $\widetilde{V}$ containing all $2e$ terminals and all $2|\mathcal{B}(V)|$ hubs (notice $\widetilde{V}$ and its mean width~$W$ depend \emph{only on~$G$}, not on~$q$!). Letting $C^* \in \mathcal{B}(V)$ attain the maximum (with $b = |\partial C^*| \ge \beta(G)$),
+Finally, apply the direct-sum fee bound~\eqref{eq:sum-triangle} ($H(\sum_{i=1}^m T_i) \le \max_i H(T_i) + W\log_2 m$) to $T_{G, q} = \sum_{C \in \mathcal{B}(V)} T_C$ on the single finite point set $\widetilde{V}$ containing all $2e$ terminals and all $2|\mathcal{B}(V)|$ hubs (notice $\widetilde{V}$ and its mean width~$W$ depend \emph{only on~$G$}, not on~$q$!). Letting $C^* \in \mathcal{B}(V)$ attain the maximum (with $b = |\partial C^*| \ge \beta(G)$),
 \[
   e\log_2 q \;=\; H(T_{G, q}) \;\le\; \bigl(e - 2b\lambda + 2be\lambda^2\bigr)\log_2 q + 2\lambda\sqrt{b}\,\log_2 s + W\log_2|\mathcal{B}(V)|.
 \]
@@ -3001,7 +3001,7 @@ Cancel $e\log_2 q$ from both sides, plug in $\lambda = \frac{1}{2e}$ (so $1 - e\
   \log_2 s \;\ge\; \sqrt{b}(1 - e\lambda)\log_2 q - \frac{e W \log_2|\mathcal{B}(V)|}{\sqrt{b}}
   \;\ge\; \frac{1}{2}\sqrt{\beta(G)}\,\log_2 q - K_G,
 \]
-where $K_G := e W \log_2|\mathcal{B}(V)|/\sqrt{\beta(G)}$ depends only on~$G$. Notice how quickly we can also bound $K_{G_r}$ for the quantitative exponent in Step~2: on an $r\times r$ grid ($e = 2r(r-1)$, $\lambda = 1/(2e)$), every terminal has Euclidean norm $1/2$ and every hub has norm $\sqrt{b}/(2e) \le 1/2$ (since $b \le e$). By Section~3.5's Gaussian mean-width formula for a standard Gaussian vector $g \in \R^e$,
+where $K_G := e W \log_2|\mathcal{B}(V)|/\sqrt{\beta(G)}$ depends only on~$G$. Notice how quickly we can also bound $K_{G_r}$ for the quantitative exponent in Step~2: on an $r\times r$ grid ($e = 2r(r-1)$, $\lambda = 1/(2e)$), every terminal has Euclidean norm $1/2$ and every hub has norm $\sqrt{b}/(2e) \le 1/2$ (since $b \le e$). By Section~3.5's Gaussian mean-width formula $W(S) = \sqrt{2\pi}\,\E[\max_{x\in S}\langle g, x\rangle]$ for a standard Gaussian vector $g \in \R^e$,
 \[
   W(\widetilde{V}) \;\le\; \frac{\sqrt{2\pi}}{2}\,\E\|g\|_2 \;\le\; \frac{\sqrt{2\pi}}{2}\sqrt{e} \;=\; O(r).
 \]
@@ -3721,7 +3721,7 @@ Each outer arm has length $a(t) = \sqrt{1 + (1-t)^2}$, with $a(0) = \sqrt{2}$, $
 \[
   a(t) \;\le\; \sqrt{2} - \frac{t}{\sqrt{2}} + \frac{t^2}{2}.
 \]
-Because $W = 4$, adding the two pieces $U$ and $V$ via~\eqref{eq:sum-triangle} costs at most $W\log_2 2 = 4$~bits, while rescaling by $1/2$ is free for the ordinary spectral price.
+Because $W = 4$, adding the two pieces $U$ and $V$ via the direct-sum fee bound~\eqref{eq:sum-triangle} ($H(U + V) \le \max(H(U), H(V)) + W\log_2 2$) costs at most $W\log_2 2 = 4$~bits, while rescaling by $1/2$ is free for the ordinary spectral price.
 
 Combining the lower and upper bounds yields
 \[
@@ -4039,7 +4039,7 @@ Theorem~\ref{thm:adelic} caps the prime losses of a single tensor~$T$. In Chapte
 
 To see how this \emph{recording cost} works in miniature, suppose Alice (at site~$a$) knows her own bit $x_1$, and Ben (at site~$b$) knows $x_2$. What does it cost Alice to learn whether their bits match? Represent their joint state as a sum of summands $S(x_1, x_2) = e_{x_1}^a \otimes e_{x_2}^b$, which sums to the rank-$1$ matrix $T = \sum_{x_1, x_2} S(x_1, x_2) = (e_0^a + e_1^a)\otimes(e_0^b + e_1^b)$.
 
-To price recording a function $f(x_1, x_2)$ at Alice's site~$a$, attach a new basis vector $[f(x_1, x_2)]_a$ directly at~$a$, merging the new leg with Alice's existing leg into one composite axis by Section~3.4's rule (compare attaching an address leg to a $3$D voxel in Appendix~\ref{sec:app-projections}):
+To price recording a function $f(x_1, x_2)$ at Alice's site~$a$, attach a new basis vector $[f(x_1, x_2)]_a$ directly at~$a$, merging the new leg with Alice's existing leg into one composite axis (parking two legs at the same point combines them by Kronecker product; Section~3.4, and compare attaching an address leg to a $3$D voxel in Appendix~\ref{sec:app-projections}):
 \[
   T' \;=\; \sum_{x_1, x_2} S(x_1, x_2) \otimes [f(x_1, x_2)]_a.
 \]
@@ -4499,7 +4499,7 @@ Fix that prime~$q$, the regular prime data~\eqref{eq:persistent-excess} coming f
     e(T) \;\ge\; \frac{\Delta\ln q}{100}\,A - o(A), \qquad
     \Delta \;=\; \frac{1}{2}\int_2^3 \frac{dt}{(1+t^2)^{3/2}} \;>\; 0.
   \]
-  Here $\Delta$ averages the planar half-perimeter jump when the recording site sits slightly off the base segment, the continuous cousin of Alice's $\sqrt{2}-1$ jump in Figure~\ref{fig:adelic-branches}.
+  Here $\Delta$ averages the planar half-perimeter jump when the recording site sits slightly off the base segment, the continuous cousin of Alice's $\sqrt{2}-1$ jump when stepping one unit above the length-$2$ Ben--Cora segment (Figure~\ref{fig:adelic-branches}).
 \end{itemize}
 Plug Theorem~5.6's family into Theorem~5.5's bound. As $m$ grows, $A = \lfloor\sqrt{\ln m}\rfloor$ climbs to infinity, so the lower bound blows up while the upper bound shrinks to zero. That contradiction rules out the off-line zero.
 
@@ -5193,7 +5193,7 @@ On a smooth projective surface~$S$ over a finite field $\F_q$, degree-$2$ $\ell$
 \textbf{How tensor geometry enters.} Four December~19, 2026 preprints~\cite{BSD,Sha,EllRH,Tate26} apply planar wire prices and height-versus-prime balance to curves and surfaces. For the Tate conjecture (and function-field BSD),~\cite{Tate26} turns a counterexample into an approximate register-exchange protocol violating a restricted communication bound proved from planar wire prices; over~$\Q$,~\cite{BSD,EllRH} balance global heights against local prime-by-prime congruences via synthetic intersection theory.
 \end{proofintro}
 
-This closing section is self-contained: it draws on Chapter~3, Section~8.2, and Chapter~7, with no need for Sections~10.1--10.4. Section~9.4 left genus-$1$ curves at the boundary between finitely and infinitely many rational points: unlike genus $g \ge 2$ (always finite), an elliptic curve $E\colon y^2 = x^3 + ax + b$ over~$\Q$ can have finitely or infinitely many rational points under its chord-and-tangent addition law. By the Mordell--Weil theorem (see Silverman~\cite{Sil09}), $E(\Q)$ is finitely generated: finitely many \emph{torsion} points (whose finite multiples return to the identity) plus integer combinations of $r_{\mathrm{alg}}$ independent infinite-order generators, the \textbf{algebraic rank} of~$E$. Can counting points modulo finite primes~$p$ possibly predict $r_{\mathrm{alg}}$?
+This closing section is self-contained: it draws on Chapter~3 (planar wire prices), Section~8.2 (finite-field curve point counts), and Chapter~7 (height-versus-prime balance), with no need for Sections~10.1--10.4. Section~9.4 left genus-$1$ curves at the boundary between finitely and infinitely many rational points: unlike genus $g \ge 2$ (always finite), an elliptic curve $E\colon y^2 = x^3 + ax + b$ over~$\Q$ can have finitely or infinitely many rational points under its chord-and-tangent addition law. By the Mordell--Weil theorem (see Silverman~\cite{Sil09}), $E(\Q)$ is finitely generated: finitely many \emph{torsion} points (whose finite multiples return to the identity) plus integer combinations of $r_{\mathrm{alg}}$ independent infinite-order generators, the \textbf{algebraic rank} of~$E$. Can counting points modulo finite primes~$p$ possibly predict $r_{\mathrm{alg}}$?
 
 Let's check this concretely on $E\colon y^2 = x^3 - x$ from Section~10.2. Here $(0, 0)$ is its own inverse, and in fact $E(\Q)$ has only four torsion points and no infinite-order generators ($r_{\mathrm{alg}} = 0$ and $L(E, 1) \neq 0$). By contrast, $y^2 + y = x^3 - x$ right below has $r_{\mathrm{alg}} = 1$: the point $(0, 0)$ generates infinitely many rational points, matching $L(E, 1) = 0$ and $L'(E, 1) \neq 0$.
 
@@ -5639,7 +5639,7 @@ Finally, pick a \emph{spanning tree} of this connected graph ($k - 1$ edges link
 \end{proof}
 
 \phantomsection\aside{Additivity of the quantum entropy functional (Section~3.2).}\label{sec:app-gibbs}
-Here is the direct-sum calculation summarized in Section~3.2 for the Christandl--Vrana--Zuiddam functional~\eqref{eq:cvz-quantum}. Given $T \oplus S$, pick invertible local maps on $T$ and $S$ separately whose weighted entropies approach $H(T)$ and $H(S)$, normalize both pieces to unit Frobenius norm, and stack them block-diagonally. Fix a probability $\theta \in (0, 1)$, and scale the $T$-block by $\sqrt{\theta}$ and the $S$-block by $\sqrt{1-\theta}$ using a diagonal map at one site; this preserves unit Frobenius norm since $\theta + (1-\theta) = 1$, and scales the squared singular values of each flattening by $\theta$ and $1-\theta$.
+Here is the direct-sum calculation summarized in Section~3.2 for the Christandl--Vrana--Zuiddam functional~\eqref{eq:cvz-quantum} ($H(T) = \sup_{\|(\otimes_i L_i)T\|_F=1}\sum_j w_j h_j((\otimes_i L_i)T)$, $F = 2^{H/c}$). Given $T \oplus S$, pick invertible local maps on $T$ and $S$ separately whose weighted entropies approach $H(T)$ and $H(S)$, normalize both pieces to unit Frobenius norm, and stack them block-diagonally. Fix a probability $\theta \in (0, 1)$, and scale the $T$-block by $\sqrt{\theta}$ and the $S$-block by $\sqrt{1-\theta}$ using a diagonal map at one site; this preserves unit Frobenius norm since $\theta + (1-\theta) = 1$, and scales the squared singular values of each flattening by $\theta$ and $1-\theta$.
 
 Every flattening's squared singular values therefore form a $\theta : (1-\theta)$ mixture of two disjoint distributions (with entropies $h_j$ and $h_j'$). By the Shannon entropy chain rule (choose which block first, then pick inside that block), the mixture entropy equals $\theta h_j + (1-\theta) h_j' + h_2(\theta)$, where $h_2(\theta) = -\theta\log_2\theta - (1-\theta)\log_2(1-\theta)$ (with $0\log_2 0 = 0$).
 
@@ -5652,7 +5652,7 @@ Differentiating in~$\theta$ yields $u - v + \log_2\frac{1-\theta}{\theta} = 0$, 
 
 \Needspace{6\baselineskip}
 \section{The modular \texorpdfstring{$k$}{k}-flat induction for two errors}\label{sec:app-mod-kflat}
-Section~6.2 stated the quantitative two-error bound (Theorem~\ref{thm:two-error}) for shared-label products $Y = Z + G + L$. Here is how~\cite{ATG} proves it without circularity by climbing Euclidean dimension~$k$.
+Section~6.2 stated the quantitative two-error bound (Theorem~\ref{thm:two-error}: $\Pcal_k(Z) \ge w(Y) - (K_G + K_L + W(S)H_{\mathrm{ent}})/\theta$ for shared-label products $Y = Z + G + L$ with $\theta = \frac{q}{q+b} - \alpha > 0$). Here is how~\cite{ATG} proves it without circularity by climbing Euclidean dimension~$k$.
 
 Call a Euclidean placement in $\R^k$ realized by prices monotone for modular comparison $\ge_{\mathrm{M}}$ a \emph{modular $k$-flat} (whereas Chapter~3 built flats monotone only for exact restriction). Recall from Section~6.2 why the definition of $\ge_{\mathrm{M}}$ lets the map-entry constant~$C$ depend on $c$ and $\eta$: fixing $C$ beforehand would trap every entry of $B^{\otimes s} - P_s$ in magnitude and denominator below $2^{Ks}$ for a fixed~$K$, so choosing $c > K + 1$ would force $G_s = 0$ and then $L_s = 0$, collapsing $\ge_{\mathrm{M}}$ back to exact restriction.
 
@@ -5666,7 +5666,7 @@ The induction climbs dimension by dimension in three steps:
   \]
   because the pole set~$S$ lies inside the unit ball and has bounded width $W(S)$ for fixed~$k$.
 
-  \item \emph{No stopping at dimension $k$:} Start from the modular line ($k = 1$, backed by~\eqref{eq:two-error-rank}), and suppose a modular $k$-flat exists while a modular $(k+1)$-flat does \emph{not}. Feeding that missing $(k+1)$-st dimension (not a violation of~\eqref{eq:two-error}) into Chapter~5's acceleration and self-reference (\cite[Theorem~9.1, \S\S 9--15]{ATG}) replays Figure~\ref{fig:diagonal-loop}'s loop over the integers.
+  \item \emph{No stopping at dimension $k$:} Start from the modular line ($k = 1$, backed by Section~6.1's two-error matrix rank bound~\eqref{eq:two-error-rank}), and suppose a modular $k$-flat exists while a modular $(k+1)$-flat does \emph{not}. Feeding that missing $(k+1)$-st dimension (not a violation of~\eqref{eq:two-error}) into Chapter~5's acceleration and self-reference (\cite[Theorem~9.1, \S\S 9--15]{ATG}) replays Chapter~5's accelerate--repack--self-reference loop (Figure~\ref{fig:diagonal-loop}) over the integers.
 
   Because small real size or high divisibility does not let us discard extra error terms when taking the ordinary spectral price (scaling the entire wire bundle~$I$ by $2^{-100E}$ still leaves its exact price at $2E$), the proof keeps the two approximations separate:
   \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
@@ -5776,7 +5776,7 @@ Placed tensors can feel at first like an isolated device invented for one group 
 
 \Needspace{6\baselineskip}
 \section{Projections, matrix ranks, and the box theorem}\label{sec:app-projections}
-How does moving a placed tensor's legs connect to extremal combinatorics, convex geometry, and Shannon entropy? In Chapter~3, Theorem~\ref{thm:euclid-price} made the price $p_T(x) = H(T; x)$ a convex seminorm in the leg positions~$x$ (satisfying the placement triangle inequality~\eqref{eq:pos-triangle}), while parking a subset of legs at~$1$ and the rest at~$0$ recovered exact matrix-flattening log-rank. Here we put that $1$D placement seminorm to work on a third named anchor puzzle, \emph{the four-voxel shadow puzzle}, and compare the tensor-geometry proof directly against the classical information-theoretic proof.
+How does moving a placed tensor's legs connect to extremal combinatorics, convex geometry, and Shannon entropy? In Chapter~3, Theorem~\ref{thm:euclid-price} made the price $p_T(x) = H(T; x)$ a convex seminorm in the leg positions~$x$ (satisfying the placement triangle inequality $p_T(x + y) \le p_T(x) + p_T(y)$, \eqref{eq:pos-triangle}), while parking a subset of legs at~$1$ and the rest at~$0$ recovered exact matrix-flattening log-rank. Here we put that $1$D placement seminorm to work on a third named anchor puzzle, \emph{the four-voxel shadow puzzle}, and compare the tensor-geometry proof directly against the classical information-theoretic proof.
 
 Imagine a $3$D solid made of unit cubes (like a CAD model inspected only through its front, top, and side orthographic projections). Could you cap its volume just by counting the shaded pixels in its top, front, and side views? Picture sending a friend the three silhouettes of the four-voxel sculpture in Figure~\ref{fig:voxel}, built from unit cubes at $000, 001, 010, 100$. Each view displays three shaded pixels. Suppose your friend sends back a sculpture made of only \emph{three} cubes that casts the exact same three shadows: which cube did they leave out?
 
@@ -5898,7 +5898,7 @@ Applying Proposition~\ref{prop:4party} to $T_E$ with $A = R$ immediately recover
 For our four voxels this says $4^2 = 16 \le 3 \cdot 3 \cdot 3 = 27$, and a rectangular brick hits equality. (Proposition~\ref{prop:4party} does not actually require Theorem~\ref{thm:euclid-price}; Problem~\ref{prob:pivots} gives an elementary proof using row-echelon pivots and entropy.) Before generalizing Loomis--Whitney to arbitrary dimensions in the Box Theorem, let's compute the same four-voxel shadows with Shannon entropy so we can compare the classical entropy proof side by side with placed-tensor geometry.
 
 \begin{worked}[How much does the top view tell us?]\label{ex:shadow-entropy}
-Suppose we pick one of the four cubes in Figure~\ref{fig:voxel} uniformly at random, so its full address $(X, Y, Z)$ carries two bits of entropy. Viewed from above, pixel~$00$ occurs twice while pixels~$01$ and~$10$ occur once each (the same $(1/2, 1/4, 1/4)$ probabilities we met in Section~3.2), giving
+Suppose we pick one of the four cubes in Figure~\ref{fig:voxel} uniformly at random, so its full address $(X, Y, Z)$ carries two bits of entropy. Viewed from above, pixel~$00$ occurs twice while pixels~$01$ and~$10$ occur once each (probabilities $(1/2, 1/4, 1/4)$, the same uneven split seen on three-voxel and $W$-state distributions in Section~3.2), giving
 \[
  h(X,Y)=-\tfrac12\log_2\tfrac12-2\cdot\tfrac14\log_2\tfrac14
         =\tfrac32\ \text{bits}.
@@ -6128,7 +6128,7 @@ To minimize this variance without calculus, define $R := \bigl(\sum_i a_i^{-1}\b
  \;=\; \sum_i a_i u_i^2 - 2R + R^2\sum_i \frac{1}{a_i}
  \;=\; \operatorname{Var}(\widehat{z}) - R.
 \]
-The left-hand side is nonnegative and hits zero at $u_i = R/a_i$. So the best linear unbiased estimate weights each reading inversely by its variance and achieves variance~$R$, the same parallel-resistance formula from Section~\ref{sec:tripod}. The circuit picture even matches the weights: apply voltage~$R$ across the parallel resistors of Figure~\ref{fig:tripod-resistors}, and one unit of total current flows, with fraction $R/a_i$ running down arm~$i$.
+The left-hand side is nonnegative and hits zero at $u_i = R/a_i$. So the best linear unbiased estimate weights each reading inversely by its variance and achieves variance~$R$, the same parallel-resistance formula from Section~\ref{sec:tripod}. The circuit picture even matches the weights: apply voltage~$R$ across three parallel arms of resistances $a_1, a_2, a_3$ meeting at a hub (Figure~\ref{fig:tripod-resistors}), and one unit of total current flows, with fraction $R/a_i$ running down arm~$i$.
 
 \begin{worked}[Would you keep the bad thermometer?]
 Give the three thermometers error variances $(1, 1, 4)$. Dropping the noisy third thermometer and averaging the first two gives variance~$1/2$, while averaging all three equally gives $(1 + 1 + 4)/9 = 2/3$, which is worse. Inverse-variance weighting uses $(4/9, 4/9, 1/9)$, turning the readings $(20, 20, 29)$ into $(4\cdot 20 + 4\cdot 20 + 29)/9 = 21$ and dropping the variance to $R = (1 + 1 + 1/4)^{-1} = 4/9$. Even a noisy instrument helps once you down-weight it properly.
@@ -6319,16 +6319,16 @@ In units with $c = 1$, $2GM$ is the \emph{Schwarzschild radius} (the event-horiz
 \addcontentsline{toc}{chapter}{A guide to the notation}
 \markboth{A guide to the notation}{A guide to the notation}
 \section*{Which number does the subscript count?}
-A matrix has two axes, whereas the tensors below have three: in \hyperref[sec:lookup]{Section~1.2}, we build $M_2$ by stacking one coefficient matrix for each output entry.
+Each $3$-tensor is a $3$D grid of numbers whose \textbf{array shape} is its list of axis lengths (rows $\times$ columns $\times$ pages; see \hyperref[sec:lookup]{Section~1.2} for full slice displays).
 \begin{center}
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\linewidth}{@{}lXl@{}}
 \toprule
-Table & What it records & Shape in this example\\
+Tensor & What it records & Array shape\\
 \midrule
-$M_2$ & Multiplying two square matrices of side~$2$; each axis picks one of four entries. & $4\times4\times4$\\
-$D_4$ & Four independent products, keeping a triple only when all three labels agree. & $4\times4\times4$\\
-$E_{12}(2)$ & Alice and Ben share one bit, $00$ or $11$. We also write $E_{AB}(2)$. & $2\times2\times1$\\
+$M_2$ ($M_n$) & Multiplying two $2\times 2$ (or $n\times n$) matrices; each of the three axes indexes all $4$ (or $n^2$) entries of one matrix. & $4\times4\times4$ ($n^2\times n^2\times n^2$)\\
+$D_4$ ($D_q$) & Four (or $q$) independent scalar products, placing a~$1$ only when all three indices agree. & $4\times4\times4$ ($q\times q\times q$)\\
+$E_{12}(2)$ & Alice and Ben share one bit, $00$ or $11$, with a trivial third axis ($E_{AB}(q)$ for $q$ labels). & $2\times2\times1$ ($q\times q\times 1$)\\
 \bottomrule
 \end{tabularx}
 \end{center}
