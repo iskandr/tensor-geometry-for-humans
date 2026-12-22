@@ -159,10 +159,10 @@ def validate(path, work, notes):
     guide = pages["appendix-guide.1"]
     check(guide == end - 1, "Appendix guide must open on the last contents page")
     guide_links = [a.get_object()["/A"].get("/D") for a in pdf.pages[guide].get("/Annots", [])]
-    for letter in "ABCDE":
+    for letter in "ABCDEF":
         # The guide links both the purpose and the page number. The detailed
-        # contents below it provide one additional link for each of D and E.
-        minimum = 2 if letter in "ABC" else 3
+        # contents below it provide one additional link for each of E and F.
+        minimum = 2 if letter in "ABCD" else 3
         check(guide_links.count(f"appendix.{letter}") >= minimum, f"Missing guide link for {letter}")
     check(labels[pages["chapter.1"]] == "1", "Unexpected main text numbering")
     end_notes = pages["leaf.board.10"] + 1
@@ -193,7 +193,7 @@ def validate(path, work, notes):
     check(entries and len(entries) == toc.count(r"\contentsline"), "Could not parse the complete contents")
     for label, dest in entries:
         check(dest in targets and labels[pages[dest]] == label, f"Contents mismatch: {dest} / {label}")
-    for letter, (name, note) in zip("DE", notes.items(), strict=True):
+    for letter, (name, note) in zip("EF", notes.items(), strict=True):
         divider = pages["appendix." + letter]
         for i in range(len(note.pages)):
             index = pages[f"leaf.{name}.{i+1}"]

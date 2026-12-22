@@ -108,7 +108,7 @@ def main():
     dictionary = {tuple(word) for word in ("CAR", "BAT", "COT")}
     assert extra_triangles(dictionary) == {tuple("CAT")}
     assert all(not extra_triangles(dictionary - {word}) for word in dictionary)
-    # Leading coefficient in Section 1.4. Plain deletion would leave one more term.
+    # Leading coefficient in Appendix B.1 (border subrank for Section 1.4). Plain deletion would leave one more term.
     degrees = {}
     for i, j, k in product((1, 2), repeat=3):
         degree = (i*i + 2*i*j) + (j*j + 2*j*(k-4)) + ((k-4)**2 + 2*(k-4)*i)
