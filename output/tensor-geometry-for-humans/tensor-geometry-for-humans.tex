@@ -391,6 +391,8 @@ In NumPy, these matrix products are single built-in calls:
 \begin{verbatim}
 import numpy as np
 
+u = v = np.array([1, 2])
+A = B = np.eye(2)
 M_outer = np.outer(u, v)    # (i, j) entry is u[i] * v[j], rank <= 1
 M_kron  = np.kron(A, B)     # block matrix with blocks A[i, j] * B
 \end{verbatim}
@@ -400,8 +402,10 @@ M_kron  = np.kron(A, B)     # block matrix with blocks A[i, j] * B
 Write $\delta_{ij}$ for the Kronecker delta ($1$ when $i = j$, $0$ otherwise), so the $n\times n$ identity matrix $I_n$ has entries $\delta_{ij}$. Over $\R$ or~$\C$, every matrix $A$ has a \emph{singular value decomposition (SVD)} $A = U\Sigma V^*$, where $V^*$ transposes and complex-conjugates $V$, $U$ and $V$ preserve length ($U^* U = V^* V = I$), and $\Sigma$ is diagonal. This splits $A$ into orthogonal rank-one pieces weighted by \emph{singular values} $\sigma_1 \ge \sigma_2 \ge \cdots \ge 0$ satisfying $\sum_i \sigma_i^2 = \|A\|_F^2$.
 \begin{tcolorbox}[codebox]
 \begin{verbatim}
+A = np.array([[1.0, 2.0], [3.0, 4.0]])
 U, s, Vh = np.linalg.svd(A, full_matrices=False)
 A_reconstructed = (U * s) @ Vh   # s holds singular values sigma_i
+assert np.allclose(A, A_reconstructed)
 \end{verbatim}
 \end{tcolorbox}
 
@@ -411,9 +415,11 @@ All ranks in this book are \emph{exact} over the stated field~$\F$: unlike NumPy
 Stacking matrices of the same size and labeling the pages by~$k$ gives entry $T_{ijk}$ in row~$i$, column~$j$, page~$k$: an \textbf{order-three tensor}. Fixing~$k$ extracts one $2$D \emph{slice} (or page):
 \begin{tcolorbox}[codebox]
 \begin{verbatim}
-# T has shape (n1, n2, n3) in NumPy or PyTorch
-page_k = T[:, :, k]              # 2D slice for fixed k
-flat   = T.reshape(n1, n2 * n3)  # flatten axis 1 vs (2, 3)
+T = np.arange(8).reshape(2, 2, 2)
+n1, n2, n3 = T.shape
+k = 1
+page_k = T[:, :, k]              # [[1, 3], [5, 7]]
+flat   = T.reshape(n1, n2 * n3)  # shape (2, 4): axis 1 vs (2, 3)
 \end{verbatim}
 \end{tcolorbox}
 The number of indices is the \emph{order} (some machine-learning libraries call this ``rank''~\cite{TFtensor,Torch}; in this book, \emph{tensor rank} counts how many simple rank-$1$ pieces sum to the array), and the list of axis lengths is the \emph{shape} (for instance, a stack of four $4\times 4$ matrices has shape $4\times 4\times 4$).
@@ -428,7 +434,7 @@ An index with eight possible values takes $\log_2 8 = 3$ bits. A second, indepen
 \aside{Sets, rounding, and limits.}
 We write $[n] := \{1, \dots, n\}$ for the first $n$ positive integers, $\F^\times := \F \setminus \{0\}$ for the nonzero elements of a field~$\F$, $I^c$ for the complement of a subset~$I$, and $\lfloor x\rfloor$, $\lceil x\rceil$ for rounding $x$ down or up to an integer. We write $\E[\cdot]$ for expected value (average over a random draw), and $\Re s, \Im s$ for the real and imaginary parts of a complex number~$s$.
 
-For a set of real numbers, $\inf$ and $\sup$ are its greatest lower bound and least upper bound. For a real sequence $(a_s)$, $\liminf a_s$ and $\limsup a_s$ (allowing $\pm\infty$) are the smallest and largest values the sequence keeps returning to indefinitely (its eventual floor and ceiling): $a_s = (-1)^s$ has $\liminf = -1$ and $\limsup = 1$, and an ordinary finite limit exists when the two agree and are finite.
+For a set of real numbers, $\inf$ and $\sup$ are its greatest lower bound and least upper bound. For a real sequence $(a_s)$, discard the first $N - 1$ terms: the greatest lower bound of what remains ($\inf_{s \ge N} a_s$) is the \emph{tail floor}, and the least upper bound ($\sup_{s \ge N} a_s$) is the \emph{tail ceiling}. As $N$ increases, these approach $\liminf a_s$ and $\limsup a_s$ (allowing $\pm\infty$). A sequence need not repeat or even reach either limit: $a_s = 1/s$ never hits~$0$ yet has $\liminf = \limsup = 0$, whereas $a_s = (-1)^s$ alternates between $-1$ and~$1$, giving $\liminf = -1$ and $\limsup = 1$. An ordinary finite limit exists when the two agree and are finite.
 
 \aside{Asymptotic growth notation.}
 For a function $f$ and positive $g$, we write:
@@ -570,7 +576,7 @@ For any invertible integer matrix, $|\det A|$ is at least the product of all pri
 
 The rest of this chapter builds the tensor language behind the $8$--$7$--$4$ matrix multiplication puzzle: Section~1.1 unpacks Strassen's seven multiplications, Section~1.2 constructs the $4\times 4\times 4$ array $M_2$ and the basic tensor operations, Section~1.3 formalizes free local conversions and shows why matrix flattenings tie $M_2$ and $D_4$ at rank~$4$, and Section~1.4 proves the single-copy obstruction ($Q(M_2) < 4$) alongside the limiting extraction rate of~$4$.
 
-\clearpage
+\Needspace{10\baselineskip}
 \section{Strassen's seven multiplications}
 Let $X$ and $Y$ be $2\times 2$ matrices with real entries for the moment. By the usual rule,
 \[
@@ -713,14 +719,22 @@ Each of the four output entries of $C = XY$ has its own $4\times 4$ coefficient 
 \Needspace{7\baselineskip}Call the upper-right output~$v$, so in letter indices $M_2[b,h,v] = 1$. Fixing the output index~$k$ pulls out one $4\times 4$ page, called a \emph{slice}, and sums the contributions to that output: $\text{output } k = \sum_{i=1}^4\sum_{j=1}^4 (M_2)_{ijk}\,x_i y_j$. With \texttt{x} listing $(a, b, c, d)$ and \texttt{y} listing $(e, f, g, h)$ in $0$-based indexing, entry $M_2[b, h, v]$ is \texttt{M2[1, 3, 1]}, and evaluating slices in Python or NumPy looks like this:
 \begin{tcolorbox}[codebox]
 \begin{verbatim}
-# Plain Python loop for one 4x4 slice K = M2[:, :, k]
+import numpy as np
+
+x, y = np.arange(1, 5), np.arange(5, 9)   # (a,b,c,d) and (e,f,g,h)
+M2 = np.zeros((4, 4, 4), dtype=int)
+for i in range(2):
+    for j in range(2):
+        for k in range(2):
+            M2[2*i + j, 2*j + k, 2*i + k] = 1
+
+K = M2[:, :, 1]  # upper-right output slice v
 total = 0
 for row in range(4):
     for col in range(4):
-        total += K[row][col] * x[row] * y[col]
-
-# Equivalent NumPy evaluation across all 4 output slices
-outputs = [x @ M2[:, :, k] @ y for k in range(4)]
+        total += K[row, col] * x[row] * y[col]
+outputs = [int(x @ M2[:, :, m] @ y) for m in range(4)]
+# total == 22; outputs == [19, 22, 43, 50]
 \end{verbatim}
 \end{tcolorbox}
 
@@ -1264,7 +1278,7 @@ If Alice sees $01$ in $D_4$, Ben and Cora must both have $01$. In $M_2$, her $01
 \fieldswitch{Linear algebra to information theory}{To quantify how much Alice learns about Ben from her two bits, we briefly borrow Shannon entropy from information theory (Cover and Thomas~\cite[Chapter~2]{CT06}).}
 
 \phantomsection\aside{Why raw conditional entropy fails linear invariance.}\label{ex:envelope-entropy}
-Suppose each bit in the table ($u, v$ in $D_4$, or $i, j, k$ in $M_2$) comes from a fair coin flip. Write $A$ and $B$ for Alice's and Ben's messages. For any finite distribution $(p_b)$, its \textbf{Shannon entropy} $h(B) := -\sum_b p_b \log_2 p_b$ (with $0\log_2 0 = 0$) measures its average uncertainty in bits (here four uniform outcomes give $h(B) = \log_2 4 = 2$ bits, matching a depth-$2$ binary tree of yes-or-no questions). The \textbf{conditional entropy} $h(B \mid A) := \sum_{a : p_a > 0} p_a\, h(B \mid A = a)$, where $h(B \mid A = a) := -\sum_b p_{b\mid a}\log_2 p_{b\mid a}$ is the entropy of $B$ given $A = a$, measures the average uncertainty left about Ben once Alice's label is known: $0$ bits in $D_4$ (Alice knows Ben's label outright) and $1$ bit in $M_2$ (she still cannot tell $10$ from $11$).
+Suppose each bit in the table ($u, v$ in $D_4$, or $i, j, k$ in $M_2$) comes from an independent fair coin flip. Write $A$ and $B$ for Alice's and Ben's messages. For any finite distribution $(p_b)$, its \textbf{Shannon entropy} $h(B) := -\sum_b p_b \log_2 p_b$ (with $0\log_2 0 = 0$) measures its average uncertainty in bits (here four uniform outcomes give $h(B) = \log_2 4 = 2$ bits, matching a depth-$2$ binary tree of yes-or-no questions). The \textbf{conditional entropy} $h(B \mid A) := \sum_{a : p_a > 0} p_a\, h(B \mid A = a)$, where $h(B \mid A = a) := -\sum_b p_{b\mid a}\log_2 p_{b\mid a}$ is the entropy of $B$ given $A = a$, measures the average uncertainty left about Ben once Alice's label is known: $0$ bits in $D_4$ (Alice knows Ben's label outright) and $1$ bit in $M_2$ (she still cannot tell $10$ from $11$).
 
 Conditional entropy distinguishes $D_4$ from $M_2$, yet it breaks under free local linear maps. Flatten $D_4$ with Alice's four labels on the rows and the sixteen pairs of Ben's and Cora's labels on the columns, putting a~$1$ in each allowed cell and $0$ elsewhere, and assign uniform probability to all marked cells. In $D_4$, only the four columns $(00,00), (01,01), (10,10), (11,11)$ are nonzero (the other twelve columns are all zero), giving $h(B \mid A) = 0$.
 
@@ -2497,6 +2511,7 @@ Try the Euclidean norm instead. Each outer arm has length $1/\sqrt{2}$, the cent
   \;=\; (2\sqrt{2} + 2 + o(1))\log_2 n + 2\sqrt{2}.
 \]
 Its leading coefficient $2\sqrt{2} + 2 \approx 4.828$ safely exceeds~$4$. In fact,~\cite[Lemma~4.2]{Euclid} varies the two wire capacities independently and proves that if compatible prices exist for every finite subset of an open disk of a normed plane (letting us place auxiliary hubs like $M_\pm$ freely inside the disk), \emph{only} an inner-product norm (Euclidean after a linear change of coordinates) survives. (A sparse subset that contains no planar disk, such as Chapter~4's three-armed tree, makes no such promise and is not ruled out.)
+\Needspace{10\baselineskip}
 \tryit{Draw the route through $(1/2, 1/2)$ and measure the outer arm from $N = (0, 1)$ to $(1/2, 1/2)$ with both rulers. You should get $1/2$ in the maximum norm and $1/\sqrt{2}$ in Euclidean distance.}
 
 Keep both tricks from this section: routing low-rank pieces through temporary hubs returns on Section~4.2's circuit grids, and the crossing split returns over the integers in Section~6.3 (while Appendix~\ref{sec:app-projections} applies the placement seminorm~$p_T$ to $3$D shadows and the box theorem). Flat Euclidean prices have now given us continuous distances, convex-hull mean width, and a crossing test singling out Euclidean norms. Yet on every flat triangle of perimeter~$P$, three pairwise edge bits ($M_2$) cost~$P$ and two shared bits ($D_4$) cost $2(P/2) = P$. What changes if we keep those same tip-to-tip distances while adding a central hub? Breaking that tie $2w = P$ is the task of Section~4.1.
@@ -2703,7 +2718,7 @@ How does a lopsided tripod connect to sorting lists and proving $\omega = 9/4$? 
 \begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=3pt]
   \item \emph{No extremal unit tripod:} Assuming $\omega < 9/4$ forbids any spectral point from hitting $w = 8/3$ on the unit tripod (otherwise $r \ge n^{9/4}$ immediately).
   \item \emph{No moving hub:} Suppose changing the parameters of the paper's auxiliary routing tensors allowed a spectral point to slide a site continuously along one tripod ray; that motion would trace out a scale-invariant tripod whose long-arm limit is pinned down by rectangular matrix multiplication, and rigidity would immediately hand back the forbidden extremal unit tripod.
-  \item \emph{Common extension and uniform compression:} With that motion ruled out,~\cite{MM94} prices the whole auxiliary family under one consistent spectral rule. Via Strassen's duality (Theorem~\ref{thm:strassen-duality}), the missing extremal tripod turns into a uniform circuit-compression saving (covering both routing and table lookup, previewed here and unpacked concretely in Chapter~5).
+  \item \emph{Common extension and uniform compression:} With that motion ruled out,~\cite{MM94} prices the whole auxiliary family under one consistent spectral rule. Via Strassen's duality (Theorem~\ref{thm:strassen-duality}), the missing extremal tripod turns into a uniform circuit-compression saving (a related compression argument covering routing and table lookup; Chapter~5 unpacks the Euclidean counterpart in full).
   \item \emph{Catching the compressor on distinctness:} To trigger a contradiction,~\cite[\S\S 2.1--2.2]{MM94} tests \emph{distinctness on independent lists}, a task easy to solve by sorting yet provably expensive in wire volume on batches. Each list holds $2^m$ records of $2m$ bits (so $n = 2m\,2^m$ boundary bits), outputting~$1$ if all records are distinct and $0$ otherwise; a batch takes the tensor product across $t$ independent lists.
 
   Measuring \emph{volume} (total gates plus wires, with each gate touching at most three wires), Batcher's sorting network (Section~5.3) sorts the records and checks adjacent pairs using $O(m^2 2^m)$ comparators of $O(m)$ gates each, or $O(m^2)$ gates per input bit. Each compression round cuts that per-bit cost by a fixed power of~$m$ down toward $O(m^\eta)$ while keeping $t \le 2^m$. Choosing $\eta < \sigma$ contradicts the paper's quoted volume lower bound exceeding $t n m^\sigma$ (for a fixed constant $\sigma > 0$) across that batch range.
@@ -3158,7 +3173,7 @@ Like Section~4.2's grids and Section~4.3's clusters, the thin rectangle and Blue
   \item \textbf{Needed from earlier:} Chapter~2's Strassen duality (Theorem~\ref{thm:strassen-duality}) and Chapter~3's placed tensors and mean-width formula (Section~3.5).
   \item \textbf{Built here:} The self-referential diagonalization contradiction behind Theorem~\ref{thm:euclid-price} in every Euclidean dimension~$k$ (working out parsimonious tensor traces and sorting-based memory verification in full, while flagging the uniform compression, routing, field-extension, and compatibility estimates imported from~\cite{Euclid}).
   \item \textbf{Constructive algorithms vs.\ proof machinery:} Theorem~\ref{thm:euclid-price} is non-constructive proof machinery (Strassen duality proves spectral prices exist without giving an explicit formula), yet its proof borrows three practical constructive algorithms from computer engineering: Batcher bitonic sorting networks (used on GPUs), offline memory checking (used in zkVMs), and expander graphs.
-  \item \textbf{Used next in:} Validates all flat Euclidean lower bounds in Sections~4.2--4.4 (Section~4.1's tripod route is independent) and supplies the modular $k$-flat engine that Chapter~6 upgrades to integer tensors and Section~10.5 applies to the Tate conjecture.
+  \item \textbf{Used next in:} Validates all flat Euclidean lower bounds in Sections~4.2--4.4 (Section~4.1's tripod route is independent) and backs Section~10.5's Tate conjecture directly via Section~3.6's planar crossed wires. Separately, Chapter~6 upgrades this self-reference loop to integer tensors for its modular $k$-flat induction.
 \end{roadmap}
 
 \fieldswitch{Convex geometry to computability and proof verification}{Proving that Euclidean prices exist in every dimension uses Kleene's self-reference trick from computability theory together with oblivious sorting networks and offline memory checking from succinct proofs.}
@@ -3204,6 +3219,7 @@ With $2E$ external bits, $F(u)$ has $2^{2E}$ entries and is never materialized a
 
 What replaces adding~$2$ in our compiler example? Instead of shifting a scalar by~$2$, we shift the output tensor by a bundle~$I$ of $E$ independent binary wires whose endpoints sit at opposite poles of a radius-$R$ sphere in $\R^k$ (simply $\{-R, +R\}$ when $k = 1$). In units of $R$ each wire is two units long, so their Kronecker product~$I$ has price $H(I) = 2E$. For a network of $2^h$ gates the proof takes $E = 2^{h-o(h)}$ (meaning $\log_2 E$ is nearly~$h$, with a negligible sublinear loss). Adding $I$ entrywise will make the error cost exactly $2E$.
 
+\Needspace{12\baselineskip}
 Compare the following two claims about the difference $Z(u)-F(u)$.
 \begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=3pt]
   \item \emph{Uniform saving:} $H\bigl(Z(u) - F(u)\bigr) < 2E$ holds for \emph{every} permitted controller~$u$. That is weaker than exact equality $Z(u) = F(u)$, because it allows a low-price error.
@@ -3215,7 +3231,7 @@ Put the two together and you get an impossibility:
 \]
 Assuming no $(k+1)$-st direction exists gives the uniform saving. To build the special controller with $Z(u) = I + F(u)$, we need a verifier that checks an execution trace of $F(u)$, fits inside the saved budget, and counts every valid execution \emph{once}.
 
-\clearpage
+\Needspace{10\baselineskip}
 \section{Parsimonious counting and tensor traces}
 How does a controller~$u$ actually specify a tensor $Z(u)$, and why would even a single unconstrained helper bit break the cancellation $Z(u) - F(u) = I$? To turn a Boolean computation into a tensor, write each gate as a small $0$--$1$ array: an AND gate is the three-index tensor $A_{xyz}$ equal to~$1$ when $z = x \land y$ and $0$ otherwise, while copying a bit to two places uses the diagonal $D_2 = e_0^{\otimes 3} + e_1^{\otimes 3}$, which equals~$1$ only when all three wires carry the same bit.
 
@@ -4061,7 +4077,7 @@ abbreviated $c_\Pi(f \mid T)$ once the summands $(S(x))_x$ and site~$a$ are fixe
 
 Saying ``site~$b$ already knows~$f$'' means each summand carries a basis label $k_b(x)$ at~$b$ determining $f(x) = \phi(k_b(x))$. Copying via $e_k \mapsto e_k \otimes e_{\phi(k)}$ is linear, integral, and norm-$1$ at every finite place, so shipping that copy from~$b$ to~$a$ costs at most $\|a - b\|_2\ln|\operatorname{range} f|$.
 
-\tryit{In Alice and Ben's two-bit example, what is the recording cost of $x_1 \cdot x_2$ at site~$a$? Hint: write $T'$ as a $4\times 2$ matrix between~$a$ and~$b$ like the two matrices above and check its rank. Why can't the cost exceed $\|a - b\|_2\ln 2$?}
+\tryit{In Alice and Ben's two-bit example, what is the recording cost of $x_1 \cdot x_2$ at site~$a$? Hint: write $T'$ as a $4\times 2$ matrix between~$a$ and~$b$ like the two matrices above and check its rank. Why can't the cost exceed $\|a - b\|_2\ln 2$? (Check: in the same row order, the rows are $(1,1),(0,0),(1,0),(0,1)$, giving rank~$2$ and cost $\|a - b\|_2\ln 2$; having only two columns caps rank at~$2$.)}
 
 To compare recording costs across all finite places $v \nmid \infty$ at once, watch how Theorem~\ref{thm:adelic} generates its whole $\lambda$-family (Section~7.3's sharpness dial) from the single case $\lambda = 1$. Write $P_{v,1}(T; z)$ to show the planar site positions~$z$ explicitly (using $z$ here because $x$ indexes our summands), and rescale~\cite{SimAdelic} by setting $P_{v,\lambda}(T; z) := \lambda\, P_{v,1}(T; z/\lambda)$ with expectation $\E_{\lambda,v}$. Shrinking the site positions~$z$ by $1/\lambda$ and multiplying the price by~$\lambda$ leaves the degree-$1$ homogeneous global price $H(T; z)$ untouched, while scaling the archimedean norm budget by~$\lambda$. Because any nonzero algebraic-integer tensor~$T$ obeys $F_v(T) \le 1$ (so $\ln F_v(T) \le 0$) at every finite place, we get
 \[
@@ -4089,21 +4105,21 @@ Because every weight satisfies $n_v \ge 1/[K:\Q]$, infinitely many discrepancies
 To see how recording cost (the price jump $\Pi(T') - \Pi(T)$ of tagging one extra value at a site; Section~7.4) unifies Chapters~8--10, return once more to Chapter~1's three sites for $M_2$: Alice holds $(i, j)$, Ben holds $(j, k)$, and Cora holds $(k, i)$. Alice already shares $i$ with Cora and $j$ with Ben, while Ben and Cora share the one bit~$k$ she lacks. How much does it cost to record~$k$ at Alice's site as well? Just as in Section~3.5's ``add a listener'' aside, geometry lets us exploit the fact that Ben and Cora already share~$k$ (Figure~\ref{fig:adelic-branches}), rather than paying for a brand-new wire from Ben (which would add width~$1$ at the midpoint, or $\sqrt{2}$ at $(0, 1)$, versus $\sqrt{2} - 1$ below).
 
 \begin{figure}[!htb]\centering
-\begin{tikzpicture}[font=\small,>=Stealth,scale=0.94,transform shape,
+\begin{tikzpicture}[font=\small,>=Stealth,scale=0.89,transform shape,
   dot/.style={circle, fill=ink, inner sep=2.0pt},
-  hub/.style={draw=tealink, line width=1pt, fill=softtint, rounded corners=3pt, inner xsep=10pt, inner ysep=3pt},
-  branch/.style={draw=rulegray, line width=0.8pt, fill=white, rounded corners=3pt, minimum width=3.55cm, inner xsep=5pt, inner ysep=3pt, align=center}]
+  hub/.style={draw=tealink, line width=1pt, fill=softtint, rounded corners=3pt, inner xsep=10pt, inner ysep=2.5pt},
+  branch/.style={draw=rulegray, line width=0.8pt, fill=white, rounded corners=3pt, text width=3.55cm, inner xsep=5pt, inner ysep=3pt, align=center}]
   % Top row: Concrete geometry of recording bit k at Alice
-  \begin{scope}[shift={(-3.55, 1.84)}]
-    \node[font=\small\bfseries, color=ink] at (0, 2.46) {Alice on the segment: $\Delta W = 0$};
+  \begin{scope}[shift={(-3.55, 1.56)}]
+    \node[font=\small\bfseries, color=ink] at (0, 2.48) {Alice on the segment: $\Delta W = 0$};
     \draw[tealink, line width=1.65pt] (-1.55, 0.04) -- (1.55, 0.04);
     \node[dot, label=below:{\footnotesize Ben $(-1,0)$}] at (-1.55, 0.04) {};
     \node[dot, label=below:{\footnotesize Cora $(1,0)$}] at (1.55, 0.04) {};
     \fill[rust] (0, 0.04) circle (2.5pt) node[above=4pt, font=\footnotesize\bfseries, text=rust] {Alice $(0,0)$};
   \end{scope}
 
-  \begin{scope}[shift={(3.55, 1.84)}]
-    \node[font=\small\bfseries, color=ink] at (0, 2.46) {Alice off the segment: $\Delta W = \sqrt{2}-1$};
+  \begin{scope}[shift={(3.55, 1.56)}]
+    \node[font=\small\bfseries, color=ink] at (0, 2.48) {Alice off the segment: $\Delta W = \sqrt{2}-1$};
     \fill[softtint] (-1.55, 0.04) -- (1.55, 0.04) -- (0, 1.59) -- cycle;
     \draw[tealink, line width=1.45pt] (-1.55, 0.04) -- node[below=1pt, font=\footnotesize, text=tealink] {$2$} (1.55, 0.04);
     \draw[rust, dashed, line width=1.3pt] (-1.55, 0.04) -- node[above left=0pt, font=\footnotesize, text=rust] {$\sqrt{2}$} (0, 1.59) -- node[above right=0pt, font=\footnotesize, text=rust] {$\sqrt{2}$} (1.55, 0.04);
@@ -4112,16 +4128,16 @@ To see how recording cost (the price jump $\Pi(T') - \Pi(T)$ of tagging one extr
     \fill[rust] (0, 1.59) circle (2.5pt) node[above=3pt, font=\footnotesize\bfseries, text=rust] {Alice $(0,1)$};
   \end{scope}
 
-  \draw[rulegray, line width=0.5pt] (-5.7, 1.14) -- (5.7, 1.14);
+  \draw[rulegray, line width=0.5pt] (-6.35, 0.96) -- (6.35, 0.96);
 
   % Bottom row: Three arithmetic branches using recording cost
-  \node[hub, text=tealink, font=\bfseries\footnotesize] (a) at (0, 0.42) {What does it cost to record one more value?};
-  \foreach \id/\x/\n/\s/\t in {8/-4.65/Ch.~8/Riemann hypothesis/Reveal a digit,9/0/Ch.~9/{$abc$, Vojta \& Beal}/Find a slot,10/4.65/{\S\S 10.1--4}/Periods \& odd zetas/Change the path}{
-    \node[branch, anchor=north] (b\id) at (\x,-0.32) {\textbf{\n\;\textperiodcentered\;\s}\\[1pt]{\footnotesize\color{slate}\t}};
-    \draw[->,tealink,thick] (a.south)--(0,-0.02)-|(b\id.north);
+  \node[hub, text=tealink, font=\bfseries\footnotesize] (a) at (0, 0.36) {What does it cost to record one more value?};
+  \foreach \id/\x/\n/\s/\t in {8/-4.50/Ch.~8/Riemann hypothesis/Reveal a digit,9/0/Ch.~9/{$abc$, Vojta \& Beal}/Find a slot,10/4.50/{\S\S 10.1--10.3}/Periods \& odd zetas/Change the path}{
+    \node[branch, anchor=north] (b\id) at (\x,-0.24) {\textbf{\n}\\[0.5pt]{\footnotesize\textbf{\s}}\\[0.5pt]{\footnotesize\color{slate}\t}};
+    \draw[->,tealink,thick] (a.south)--(0,-0.01)-|(b\id.north);
   }
 \end{tikzpicture}
-\caption{Alice lacks one bit~$k$ in both pictures. Adding her to the wire carrying~$k$ increases the half-perimeter $W$ by $0$ on the segment and by $\sqrt{2}-1$ one unit above it, so recording the binary label~$k$ costs $(\sqrt{2}-1)\ln 2$ in natural logs (or $\sqrt{2}-1$ bits in Chapter~3's units). Chapters~8--10 compare this extra cost with a bound from divisibility.}
+\caption{Alice lacks one bit~$k$ in both pictures. Adding her to the wire carrying~$k$ increases the half-perimeter $W$ by $0$ on the segment and by $\sqrt{2}-1$ one unit above it, so recording the binary label~$k$ costs $(\sqrt{2}-1)\ln 2$ in natural logs (or $\sqrt{2}-1$ bits in Chapter~3's units). Chapters~8--10 compare this extra cost with a bound from divisibility (with Section~10.4 switching from integration paths to field derivations for Schanuel).}
 \label{fig:adelic-branches}
 \end{figure}
 
@@ -4174,7 +4190,7 @@ Exact output $y = 2 + 5v$ & $2$ & $7$ & $12$ & $17$ & $22$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-Each choice of $v$ gives remainder $17$ for one of the five equally likely masks (even $-8$ works, since $-8 + 25 = 17$), so every candidate~$v$ has likelihood $1/5$ and your posterior matches your prior. In particular, if $v$ was chosen uniformly, all five values remain equally likely, just like a one-time pad in cryptography. Compare that with Alice and Ben in Chapter~1. Alice's envelope cut her uncertainty about Ben in half; here, even after seeing the remainder $W$, a uniform hidden digit $V$ keeps its full entropy $H_{\mathrm{ent}}(V \mid W) = H_{\mathrm{ent}}(V) = \ln 5$ in natural logs.
+Each choice of $v$ gives remainder $17$ for one of the five equally likely masks (even $-8$ works, since $-8 + 25 = 17$), so every candidate~$v$ has likelihood $1/5$ and your posterior matches your prior. In particular, if $v$ was chosen uniformly, all five values remain equally likely, just like a one-time pad in cryptography. Compare that with Chapter~1's $M_2$ communication table: seeing Alice's pair $(i, j)$ reveals Ben's~$j$ and leaves only one bit~$k$ unknown; here, even after seeing the remainder $W$, a uniform hidden digit $V$ keeps its full entropy $H_{\mathrm{ent}}(V \mid W) = H_{\mathrm{ent}}(V) = \ln 5$ in natural logs.
 
 \tryit{Suppose I tell you the masked remainder modulo $25$ is $12$ instead of $17$. Fill in the row of masks $b$ for $v = 0,1,2,3,4$. Does every $v$ still appear once?}
 
@@ -4396,7 +4412,7 @@ Think of Dwork's splitting function~\cite{Dwo62} as a $p$-adic cousin of $e^{Z -
 \]
 Their $2$-adic valuations are $0, 1, 2, 4, 2, \dots$, staying at or above $k/4 = k d_2$.
 
-\tryit{Compute the $Z^5$ coefficient of $\exp(-2(Z-Z^2))$ from the Taylor series of $e^u$ (or check only which $2$-power divides it). Does its $2$-adic valuation stay at least $5/4$?}
+\tryit{Compute the $Z^5$ coefficient of $\exp(-2(Z-Z^2))$ from the Taylor series of $e^u$ (hint: write $e^{-2Z}e^{2Z^2}$ and sum all $(i, j)$ with $i + 2j = 5$). Does its $2$-adic valuation stay at least $5/4$? (Check: $-4/15 - 8/3 - 4 = -104/15$, with $v_2 = 3 \ge 5/4$.)}
 
 Why does the slope $d_p = (p-1)/p^2$ hold for every prime~$p$ and every degree~$k$? Factoring out the classical \emph{Artin--Hasse exponential} (whose coefficients stay $p$-integral with no $p$-power denominators) leaves higher-order exponentials whose $p$-adic valuations grow at least at rate $d_p$ per degree. Appendix~\ref{sec:app-curves-dwork} works out that factorization in full; all we need for the rest of Chapter~8 is the punchline that degree~$k$ always earns valuation at least $k d_p$.
 
@@ -4409,16 +4425,16 @@ Sliding~$s$ shifts the prime window $(X/s)E$ across nearby scales (for example, 
 
 Now suppose a zero has real part $\beta > 1/2$. In the explicit formula, that single zero contributes an oscillation of size roughly $X^\beta$ near~$X$, and weighting primes by an extra $1/p$ suggests a surplus of size roughly $X^{\beta - 1}$ in $S(X, s; E)$. In the tensor comparison of Section~8.4, different tests on \emph{one} tensor require different dilations~$s$: picking a fresh convenient prime window anew for each test would break the comparison, so we need a single fixed prime window~$E$ that delivers a surplus across an entire set of allowed dilations $\mathcal{D}$ simultaneously.
 
-Using a smooth bump filter (which damps out high-frequency zeros so $\beta + i\gamma$ stands out as a clean slow cosine wave whose positive crests supply~$\mathcal{D}$),~\cite[Definition~3.2, Lemma~3.3]{ERH} chooses, at each large scale~$X$, \emph{regular prime data} from two distinct objects:
+Using a smooth bump filter (which damps out high-frequency zeros so $\beta + i\gamma$ stands out as a clean slow cosine wave whose positive crests supply~$\mathcal{D}$),~\cite[Definition~3.2, Lemma~3.3]{ERH} sets up three parameters before choosing \emph{regular prime data} at each large scale~$X$: fix the digit base~$q$, pick an integer~$u$ so the base-$q$ digit count $m = q^u = \Theta(X^{1/2 - \delta})$ (for a small $\delta > 0$) grows slightly slower than $\sqrt{X}$, and fix an exponent $B_0 > 0$ bounding the piece count (written $B_0$ here to avoid clashing with Section~8.4's broadcast allowance~$B$). We choose the prime window once for a given scale~$X$; every allowed dilation must then work with that same window. Specifically,~\cite{ERH} pairs two distinct objects:
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
-  \item a trimmed prime window $E_X = L_X^\circ \subset L_X$ inside a (possibly disconnected) fundamental domain $L_X$ for multiplication by powers of~$q$, formed as a union of at most $m^B$ closed intervals whose $q$-power multiples $q^j L_X$ tile $(0, \infty)$ up to shared endpoints (for example, $[1, \sqrt{2}] \cup [2\sqrt{2}, 4]$ tiles $(0, \infty)$ under powers of~$2$, with the same log-length $\ln 2$ as $[1, 2]$; trimming each piece loses at most $m^{-3}$ in log measure); and
+  \item a full tiling domain $L_X$ (for multiplication by powers of~$q$, formed as a union of at most $m^{B_0}$ closed intervals whose $q$-power multiples $q^j L_X$ tile $(0, \infty)$ up to shared endpoints, such as $[1, \sqrt{2}] \cup [2\sqrt{2}, 4]$ under powers of~$2$, with total log-length $\ln q$) together with its slightly trimmed prime window $E_X = L_X^\circ \subset L_X$ (trimming each piece loses at most $m^{-3}$ in log measure); and
   \item a set of allowed dilations $\mathcal{D}$ (called $H$ in~\cite{ERH}, renamed here to avoid clashing with the geometric price), made of $\Theta(\log m)$ separated intervals with controlled log-lengths and gaps.
 \end{itemize}
-Crucially, the proof uses the \emph{same} trimmed set $E = E_X$ across every dilation $s \in \mathcal{D}$, where choosing different $q$-power lifts for short cells lets $E_X$ capture a persistent surplus simultaneously across all $s \in \mathcal{D}$:
+Crucially, the proof uses the \emph{same} trimmed window $E = E_X$ across every dilation $s \in \mathcal{D}$, where choosing different $q$-power lifts for short cells lets $E_X$ capture a persistent surplus simultaneously across all $s \in \mathcal{D}$:
 \begin{equation}\label{eq:persistent-excess}
   m\, S(X, s; E) \;\ge\; m \ln q + m^\xi \qquad (\text{for all } s \in \mathcal{D}),
 \end{equation}
-where $m = q^u = \Theta(X^{1/2-\delta})$ for a small $\delta > 0$ and a fixed exponent $\xi > 0$. (Notice that the fixed-window Prime Number Theorem heuristic on $[1, q]$ alone does not supply a uniform estimate across this varying family of disconnected domains $L_X$.) Over a general number field~$K$ of degree $d = [K : \Q]$, the same construction passes to a symmetric Galois closure containing all conjugates of~$K$ and counts unramified primes with a fixed Frobenius element $h^{-1}$, weighting places $v \mid p$ by $[K_v : \Q_p]/d$ so the baseline per-copy weight becomes $(\ln q)/d$~\cite[\S 3, Eq.~(3.3)]{ERH}; we keep $K = \Q$ here.
+for a fixed exponent $\xi > 0$ (with $m = q^u = \Theta(X^{1/2-\delta})$ as set above). (Notice that the fixed-window Prime Number Theorem heuristic on $[1, q]$ alone does not supply a uniform estimate across this varying family of disconnected domains $L_X$.) Over a general number field~$K$ of degree $d = [K : \Q]$, the same construction passes to a symmetric Galois closure containing all conjugates of~$K$ and counts unramified primes with a fixed Frobenius element $h^{-1}$, weighting places $v \mid p$ by $[K_v : \Q_p]/d$ so the baseline per-copy weight becomes $(\ln q)/d$~\cite[\S 3, Eq.~(3.3)]{ERH}; we keep $K = \Q$ here.
 
 Why does $1/2$ matter here, and what stops us from picking $m = X^{0.6}$ to disprove an on-line zero $\beta = 1/2$? Two constraints pin $m$ strictly below $\sqrt{X}$ in~\cite[\S 3, Theorem~5.5]{ERH}: first, prime squares $p^2 \le X$ and on-line zero oscillations already create unavoidable background noise of order $X^{-1/2}$ in $S(X, s; E)$ (which $m \gtrsim \sqrt{X}$ would amplify along with any real signal); second, the archimedean height budget of Section~8.4 forces $m$ to stay below $X^{1/2 - \delta}$. With $m \approx X^{1/2 - \delta}$, the single-term surplus scales as
 \[
@@ -4438,7 +4454,7 @@ Return to the base-$5$ masked-digit example from the start of the chapter, now i
 \]
 Seeing $w \bmod q^{m+1}$ reveals the bottom $m$ digits~$u_0$ and the shifted digit~$c$, while revealing no \emph{additional} information about~$v$ given~$u_0$ (and nothing at all about~$v$ when $u_0$ is fixed or independent of~$v$).
 
-As in Section~8.3, take $m = q^u$. Iterating Fermat's little theorem gives $b^m \equiv b \pmod q$, so $q^m b^m \equiv q^m b \pmod{q^{m+1}}$. Swapping $z$ for $q^m b^m = (qb)^m$ and setting $w = y - z$ leaves the residue modulo~$q^{m+1}$ unchanged. Better still, $(qb)^m$ factors into $m$ identical pieces sharing one scalar mask~$b$, keeping the masking cost cheap across sites.
+Using Section~8.3's digit-count choice $m = q^u$, iterating Fermat's little theorem gives $b^m \equiv b \pmod q$, so $q^m b^m \equiv q^m b \pmod{q^{m+1}}$. Swapping $z$ for $q^m b^m = (qb)^m$ and setting $w = y - z$ leaves the residue modulo~$q^{m+1}$ unchanged. Better still, $(qb)^m$ factors into $m$ identical pieces sharing one scalar mask~$b$, keeping the masking cost cheap across sites.
 
 How do these base-$q$ masked digits meet Section~8.3's Dwork series (at completely different primes $p \sim X$)? Evaluating Dwork's exponential $\exp(\varpi(Z - Z^p))$ on the masked sums converts additive masks into multiplicative (low-rank) factors across sites while injecting $p$-adic decay~$d_p$ at every prime $p \in (X/s)E$. Multiplying $m$ copies of Dwork's power series, however, creates cross terms that can ruin our $p$-adic divisibility unless we guard against them.
 
@@ -4944,7 +4960,7 @@ One small subtlety for $r \ge 3$: not every pair $(a, b)$ occurs, because fixing
   \;=\;
   \begin{pmatrix}a_1 a_2 & a_1 b_2 + b_1 \\ 0 & 1\end{pmatrix} \pmod{2^r}.
 \]
-\tryit{At $r = 2$ (modulo $4$), take $(a_1, b_1) = (3, 1)$ and $(a_2, b_2) = (3, 2)$. Multiply the two matrices modulo $4$ and check that the composition acts on $i$ and $\sqrt[4]{2}$ the same way.}
+\tryit{At $r = 2$ (modulo $4$), take $(a_1, b_1) = (3, 1)$ and $(a_2, b_2) = (3, 2)$. Multiply the two matrices modulo~$4$ (applying the second map $\sigma_{3,2}$ first, then $\sigma_{3,1}$) and check that the composition acts on $i$ and $\sqrt[4]{2}$ the same way. (Check: the product gives $(1, 3)$, fixing $i$ and sending $\sqrt[4]{2} \mapsto -i\sqrt[4]{2}$; the reversed order gives $(1, 1)$.)}
 
 As $r$ grows, a fixed Galois automorphism yields compatible pairs $(a \bmod 2^r,\, b \bmod 2^r)$ modulo $2, 4, 8, \dots$, fitting together into $2$-adic integers. The difficulty is that those $2$-adic matrices shuffle algebraic root labels, whereas $\ln 2$ is a \emph{complex} integral. Bridging the two takes a theorem.
 
@@ -5019,7 +5035,7 @@ Let's put Theorem~\ref{thm:period-orbit} to work on three concrete examples.
 \end{itemize}
 Every constant so far (logarithms and elliptic integrals) is a period. Before facing $e$ and $\pi$ in Section~10.4, we apply Theorem~\ref{thm:period-orbit} one more time to a famous family of higher-dimensional periods: the odd values of the Riemann zeta function.
 
-\Needspace{10\baselineskip}
+\Needspace{16\baselineskip}
 \section{Multiple zeta values, shuffles, and odd zetas}
 \begin{proofintro}{Algebraic independence of odd zeta values}{Iterated integrals, shuffles, and period orbits}
 \textbf{The problem.} Euler showed that every even value $\zeta(2n)$ is a rational multiple of $\pi^{2n}$, yet for centuries nobody could prove that $\zeta(5)$ is irrational, let alone rule out hidden polynomial relations among $\pi, \zeta(3), \zeta(5), \dots$ or confirm Hoffman's $\{2, 3\}$-basis conjecture.
@@ -5284,7 +5300,7 @@ Problems~1--12 are short chapter warm-ups; Problems~13--20 are deeper extensions
 \begin{enumerate}[label=\textbf{\arabic*.},ref=\arabic*,leftmargin=*,itemsep=5pt]
 \item \textbf{Complex multiplication (Chapter~1).} For $T = u(ac - bd) + v(ad + bc)$, find three real products that compute both outputs. Use the ranks of matrix slices to rule out two real products. What changes over $\C$? \emph{Hint:} write out $(a+b)(c+d)$ and cross out $ac$ and $bd$.
 
-\item \textbf{A triangle (Chapters~3 and~4).} Using the triangle weights of Section~3.2, find the endpoint weights for $(d_{AB}, d_{BC}, d_{AC}) = (3, 4, 5)$. If a compatible price charges $w > 0$ for a shared bit ($D_2$) and $d$ per bit on each pairwise wire, what lower bound on the matrix multiplication exponent follows if $r$ independent products build the side-$n$ table ($D_r\ge M_n$)? Evaluate at $d = 2$ with $w = 3$ and with $w = 8/3$.
+\item \textbf{A triangle (Chapters~3 and~4).} Using the triangle weights of Section~3.2, find the endpoint weights for $(d_{AB}, d_{BC}, d_{AC}) = (3, 4, 5)$. Now switch to an equilateral triangle where all three pairwise wires cost $d$ per bit (total wire cost $(d_{AB} + d_{BC} + d_{AC})\log_2 n = 3d\log_2 n$): if a compatible price charges $w > 0$ for a shared bit ($D_2$), what lower bound on the matrix multiplication exponent follows if $r$ independent products build the $n\times n$ table ($D_r\ge M_n$)? Evaluate at $d = 2$ with $w = 3$ and with $w = 8/3$.
 
 \item \textbf{Moving the hubs (Chapter~3).} In Figure~\ref{fig:crossing}, move the hubs of $T_+$ to $\pm(t, t)$ and reflect them for $T_-$, with $0 < t \le 1/2$. Assuming compatible spectral prices existed for the maximum norm or the Euclidean norm, and given a middle wire of dimension at most $n^{\alpha + o(1)}$, what lower bound on $\alpha$ would follow in each norm? Take $n$ large first, and then let $t \to 0$.
 
@@ -5306,7 +5322,7 @@ Problems~1--12 are short chapter warm-ups; Problems~13--20 are deeper extensions
 
 \item \textbf{A Witt carry (Chapter~9).} At $p = 3$, compute $(2, 0) + (2, 0)$ in length-two Witt coordinates, and check your answer by lifting both summands to residues modulo~$9$.
 
-\item\label{prob:three} \textbf{Can one copy give three products? (Chapter~1).} Prove that $M_2$, the two-by-two multiplication tensor $\tr(XYZ)$, cannot supply three independent products $D_3$ over any field. In a putative restriction, restrict $Y$ and $Z$ to three-dimensional subspaces (hyperplanes), consider the three slices obtained from the input basis vectors for $X$, and determine which rank-one matrices can yield rank-one slices on those hyperplanes.
+\item\label{prob:three} \textbf{Can one copy give three products? (Chapter~1).} Prove that $M_2$, the two-by-two multiplication tensor $\tr(XYZ)$, cannot supply three independent products $D_3$ over any field. In a putative restriction, restrict $Y$ and $Z$ to three-dimensional subspaces (hyperplanes), consider the three slices obtained from the input basis vectors for $X$, and determine which rank-one matrices can yield rank-one slices on those hyperplanes. \emph{Hint:} what is the most rank a matrix can lose when you delete one row and one column? Apply this first to an invertible~$X_i$.
 
 \item \textbf{Polynomials on a binary field (Chapter~4).} Theorem~1.1 of~\cite{FFT} asks for the group order $N$ to be invertible in the base field $\F$, which excludes powers of~$2$ in characteristic~$2$. Let $\F = \F_{2^k}$ and $V = \F_{2^r} \subseteq \F$ ($r \mid k$, $r \ge 2$). Show that any linear circuit over $\F$ evaluating $P(X) = \sum_{j=0}^{2^r-1} c_j X^j$ on all $M = 2^r$ points of $V$ still requires $\Omega(M\sqrt{\log M})$ linear gates. As a warm-up, try $\F_8 = \F_2[x]/(x^3 + x + 1)$ (polynomials over $\F_2$ reduced modulo $x^3 + x + 1 = 0$) by dropping $c_7$ and $P(0)$, recalling that $\F_{2^r}^\times$ is a cyclic multiplicative group of order $2^r - 1$ generated by a single element~$g$.
 
@@ -5316,7 +5332,7 @@ Problems~1--12 are short chapter warm-ups; Problems~13--20 are deeper extensions
 \]
 with $q$ and $\eps$ fixed as $n$ grows, we still get $r \ge n^{\sqrt{2}-o(1)}$. Bound $\Pcal_2(A)$, the supremum of the planar prices of $A$, from the center of the square to find $K_L$ and $K_G$ in Theorem~\ref{thm:two-error}.
 
-\item \textbf{Return to the triangle in Problem~2.} For the pairwise distances $d_{AB} = 3$, $d_{AC} = 5$, and $d_{BC} = 4$, find the three tripod arm lengths, their parallel resistance $R_{\mathrm{eff}}$, the resulting shared-bit lower bound $w_*$, and the largest exponent this bound permits. If those three arm lengths represent independent measurement variances, what optimal weights should we assign to the three readings?
+\item \textbf{Return to the triangle in Problem~2.} For the pairwise distances $d_{AB} = 3$, $d_{AC} = 5$, and $d_{BC} = 4$, find the three tripod arm lengths, their parallel resistance $R_{\mathrm{eff}}$, the resulting shared-bit lower bound $w_*$, and the largest ratio $2L/w$ permitted for these fixed arms (which bounds this particular tripod below the equal-arm maximum $9/4$). If those three arm lengths represent independent measurement variances, what optimal weights should we assign to the three readings?
 
 \emph{Hint.} For independent errors, the variance of a weighted average is $au^2+bv^2+cw^2$ with $u+v+w=1$. Try weights proportional to $1/a,1/b,1/c$.
 
@@ -5399,7 +5415,7 @@ with $q$ and $\eps$ fixed as $n$ grows, we still get $r \ge n^{\sqrt{2}-o(1)}$. 
   \[
     \Pcal_2(Z) \;\ge\; 4\sqrt{2}\,\ell - \frac{4\log_2 3}{\theta}.
   \]
-  Comparing with the hub upper bound $4\sqrt{2}\,\ell - 2\sqrt{2}\,t\ell + 2t^2 \ell + 2t\log_2 r + 4$ of Section~6.3 and choosing $t = \sqrt{C_\theta / \ell}$ with $C_\theta = 2 + (2\log_2 3)/\theta$ (which lies in $(0, 1]$ for all large $n$ with $\ell \ge C_\theta$) gives
+  Comparing with the hub upper bound $4\sqrt{2}\,\ell - 2\sqrt{2}\,t\ell + 2t^2 \ell + 2t\log_2 r + 4$ of Section~6.3 and choosing $t = \sqrt{C_\theta / \ell}$ with $C_\theta = 2 + (2\log_2 3)/\theta > 2$ (for $\ell \ge C_\theta$, this choice gives $0 < t \le 1$) gives
   \[
     \log_2 r \;\ge\; \sqrt{2}\,\ell - 2\sqrt{C_\theta \ell},
   \]
@@ -5502,7 +5518,7 @@ Each meeting is meant to last about an hour and follow a single through-line. Sp
 \emph{Read:} Chapter~3 and Section~4.1 (spend extra time on ``Why the upper and lower bounds ask opposite questions'').\\
 \emph{Open with:} Place three sites so every pair sits at distance~$2$: on a flat triangle in the plane, or at the tips of three unit arms on a tripod. Why can a bit shared by all three sites cost less on the tripod than in the plane?\\
 \emph{Wrap up with:} How parallel resistance drops the three-way shared-bit price from $3$ to $8/3$ without contradicting Section~3.6's rule for planar distances, why $6 \div (8/3) = 9/4$ pins down the matrix-multiplication exponent, and which tripod claims we quote from~\cite{MM94}.\\
-\emph{Try:} Pick two from Problems~2--4 and~16--19. \emph{Extra time:} Unit-square additivity ($3 > 2\sqrt{2}$), the four-voxel sculpture (Figure~\ref{fig:voxel} in Appendix~\ref{sec:app-projections}), the five-field comparison table (Appendix~\ref{sec:app-rosetta}), or either half of Appendix~\ref{app:connections} (statistics beside the tripod, or curvature beside mean width).
+\emph{Try:} Pick two from Problems~2, 3, 16, and~17 (for Problems~4, 18, or~19, first see Appendix~\ref{sec:app-projections}). \emph{Extra time:} Unit-square additivity ($3 > 2\sqrt{2}$), the four-voxel sculpture (Figure~\ref{fig:voxel} in Appendix~\ref{sec:app-projections}), the five-field comparison table (Appendix~\ref{sec:app-rosetta}), or either half of Appendix~\ref{app:connections} (statistics beside the tripod, or curvature beside mean width).
 
 \aside{Meeting 3: Grids, sunflowers, Fourier transforms, and self-checking programs.}
 \emph{Read:} Sections~4.2--4.4 and Chapter~5 (read Sections~5.1--5.3 closely; treat Section~5.4 as a high-level sketch and take Section~5.5's distributed trace budget as given).\\
@@ -5514,11 +5530,11 @@ Each meeting is meant to last about an hour and follow a single through-line. Sp
 \emph{Read:} Chapters~6 and~7 (note Section~7.1's compression warm-up and notation shift $\log_2 \to \ln$, read Theorem~\ref{thm:adelic} first for $\Z \subset \Q(i)$ at $\lambda = 1$, and consult Appendix~\ref{sec:app-rosetta} to see how Arakelov heights connect to placed tensors).\\
 \emph{Open with:} Take $\bigl(\begin{smallmatrix}1&1\\1&7\end{smallmatrix}\bigr)$ from Chapter~1: its rank drops from $2$ to $1$ modulo~$2$ and modulo~$3$. How does $\det = 6$ stop a small integer matrix from collapsing modulo lots of primes at once?\\
 \emph{Wrap up with:} Why we cannot just apply Chapter~6's single-prime bound repeatedly to $k$ primes, why tensors need one shared global price $H(T)$ across all primes, and how Chapter~7's height inequality~\eqref{eq:tensor-pf} replaces the determinant.\\
-\emph{Try:} Problems~6, 7, 8, and~15. \emph{Extra time:} Perturb $4I_2$ by $1$ and $16$, or expand the $2\times 2$ XOR square mod~$8$.
+\emph{Try:} Problems~6, 7 (see Appendix~\ref{sec:app-sim-imposs} for the allowances), 8, and~15. \emph{Extra time:} Perturb $4I_2$ by $1$ and $16$, or expand the $2\times 2$ XOR square mod~$8$.
 
 \aside{Meeting 5: Primes, hidden digits, and $abc$.}
 \emph{Read:} Chapters~8 and~9 (Sections~8.1--8.2 and~9.1--9.2 are elementary, while Perron's integral~\eqref{eq:primewaves} and Dwork's slope can be taken on faith at first, with the square-field curve upper bound and the Dwork, Witt-carry, and Fontaine derivations in Appendices~\ref{sec:app-curves-dwork}--\ref{sec:app-fontaine-beal}; Sections~9.4--9.5 can be treated as optional extra reading or split into a separate meeting).\\
-\emph{Open with:} In Chapter~8's base-$5$ table, why does seeing $17 \pmod{25}$ leave all five secret digits equally likely? Then turn to Chapter~9: why does a working slot test immediately cap violating $abc$ triples, and why do Witt carries help build that test modulo prime powers?\\
+\emph{Open with:} In Chapter~8's base-$5$ table, why does observing $17 \pmod{25}$ leave the probability of each secret digit unchanged (and equal to $1/5$ when the secret digit was uniform)? Then turn to Chapter~9: why does a working slot test immediately cap violating $abc$ triples, and why do Witt carries help build that test modulo prime powers?\\
 \emph{Wrap up with:} Why recovering hidden digits (Chapter~8) or locating a hidden slot (Chapter~9) forces a positive geometric recording cost, and how an off-line zeta zero or a chain of extreme $abc$ triples uses Chapter~7's multi-prime bound to undercut that cost (pick one of the two constructions to walk through in full).\\
 \emph{Try:} Problems~9, 12, and~20. \emph{Extra time:} Check $(1, 0) + (1, 0) = (2, 1)$ mod~$9$ and its jet truncation in Section~9.3.
 
@@ -5529,7 +5545,7 @@ Each meeting is meant to last about an hour and follow a single through-line. Sp
 \emph{Try:} Problem~10. \emph{Extra time:} Compute the mod-$4$ Galois matrices on $i$ and $\sqrt[4]{2}$, or list Hoffman's weight-$6, 7$ tuples (Section~10.3).
 
 \aside{Optional Meeting 7: Elliptic curves, BSD, and the Tate conjecture.}
-\emph{Read:} Section~10.5 (can be read directly after Chapters~3 and~7 without periods or Schanuel).\\
+\emph{Read:} Section~10.5 (can be read directly after Chapters~3 and~7 without periods or Schanuel; see Section~8.2 for the finite-field point-count bound, or take Hasse's $|a_p| \le 2\sqrt{p}$ as given).\\
 \emph{Open with:} On $y^2 = x^3 - x$ at $p = 5$, count the points of $E(\F_5)$ and check why the \emph{reciprocal} of the Euler factor at $s = 1$ equals $|E(\F_5)|/5$. On the Tate side, why can't a short chain of small-block operations swap two $N$-dimensional registers?\\
 \emph{Wrap up with:} How the BSD rank conjecture separates local point-count heuristics from the vanishing order of the analytically continued $L$-function at $s = 1$, and why Tate's proof loops straight back to Chapter~3's planar wire prices rather than period orbits.
 
@@ -5566,7 +5582,7 @@ Ch. & Central question & Depth & Classical foundation & 2026 preprints \\
 \aside{Proof routes: what uses what, and what is quoted.}
 Rather than release chronology, organize the 2026 preprints by which core theorem they actually invoke:
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=1.5pt]
-  \item \textbf{Planar Euclidean prices (Chapters~3 \& 5):} \emph{Uses} Chapter~5's self-referential existence theorem~\cite{Euclid} (quoting the distributed trace construction). \emph{Feeds} $\VP \ne \VNP$ and the permanent~\cite{Grid,Perm}, sunflowers~\cite{Sunflower}, Fourier transforms and tapes~\cite{FFT,IntMult}, and directly \textbf{the Tate conjecture}~\cite[Theorem~2.20]{Tate26} (which uses planar wire prices directly to forbid cheap block-operator register swaps, completely independent of Chapters~6--9 and Sections~10.1--10.4).
+  \item \textbf{Euclidean prices (Chapters~3 \& 5):} \emph{Uses} Chapter~5's self-referential existence theorem~\cite{Euclid} (quoting the distributed trace construction). \emph{Feeds} high-dimensional $\R^{|E|}$ placements for $\VP \ne \VNP$ and the permanent~\cite{Grid,Perm}, multi-cluster placements for sunflowers~\cite{Sunflower}, and $2$D planar placements for Fourier transforms and tapes~\cite{FFT,IntMult} as well as \textbf{the Tate conjecture}~\cite[Theorem~2.20]{Tate26} (which uses Section~3.6's planar crossed-wire prices directly to forbid cheap block-operator register swaps, completely independent of Chapters~6--9 and Sections~10.1--10.4).
   \item \textbf{Tripod prices for matrix multiplication (Section~4.1):} Splits in two. The upper bound $\omega \le 9/4$ has standalone algorithms~\cite{NineFourths,ABVZ26} (plus the geometric proof in~\cite[\S 11.3]{MM94}); the lower bound $\omega \ge 9/4$ \emph{quotes}~\cite{MM94}'s tripod principle and rigidity (not planar prices, and independent of Chapters~5--10).
   \item \textbf{Two-error stability and simultaneous adelic comparison (Chapters~6--7):} \emph{Uses} Chapter~6's two-error stability~\cite{ATG} (built from the $1$D matrix bound~\eqref{eq:two-error-rank} via Chapter~6's modular $k$-flat induction, reusing Chapter~5's self-reference loop; the integral crossing split~\cite{Anth26,Kho26} is used only for Section~6.3's standalone mod-$8$ squares upper bound) lifted to all primes in~\cite{Adelic,SimAdelic} (\emph{quoting} the separating-hyperplane step that turns that impossibility bound into local functionals~$P_v$). \emph{Feeds} three arithmetic branches: ERH~\cite{ERH} (via Dwork's series and masked digits); $abc$, Vojta, Beal, and powerful gaps~\cite{ABC,Vojta,SpecHeight,Beal,EMW} (via Witt carries, prime derivatives, and explicit heights); and period orbits, Schanuel, and odd zetas~\cite{Monodromy,Schanuel,OddZeta} (coupling $\infty$ with $2$-adic Galois symmetries).
   \item \textbf{Elliptic curves over $\Q$ (Section~10.5):} \emph{Uses} height-versus-prime comparison and synthetic arithmetic intersection theory for the BSD rank conjecture and elliptic-curve Riemann hypothesis~\cite{BSD,EllRH}, while finiteness of Tate--Shafarevich groups~\cite{Sha} builds on Chapter~8's ERH~\cite{ERH} (function-field BSD follows instead from Tate~\cite{Tate26}).
@@ -5761,6 +5777,7 @@ with $\xi^2 = 0$ immediately proves the product rule $\partial(xy) = x\,\partial
 
 At $t = 1$ with the constant tower $(1, 1, \dots)$, both lifts equal~$1$ and $\partial 1 = 0$. Replacing the base~$p$ by $\langle p\rangle + \xi$ yields $p^m = \langle p\rangle^m + m\langle p\rangle^{m-1}\xi$, making Section~9.5's autodiff expansion rigorous, while changing root choices shifts $\partial t / t$ only by a $p$-integral element ($v_p \ge 0$). Why is the unramified hypothesis essential on the field containing~$u$? Adjoining $\sqrt{p}$ (where $p = (\sqrt{p})^2$ ramifies) gives $1 = \partial(p) = 2\sqrt{p}\,\partial(\sqrt{p})$, forcing $v_p(\partial(\sqrt{p})) = -1/2 < 0$ for odd~$p$ (and $-3/2$ at $p = 2$).
 
+\Needspace{14\baselineskip}
 \aside{Eisenstein factoring for two cubes $x^3 + y^3 = z^k$~\cite[Lemma~2.2]{Beal}.}
 Over the Eisenstein integers $\Z[\zeta_3] = \{a + b\zeta_3 : a, b \in \Z\}$ (with $\zeta_3 = e^{2\pi i/3}$, obeying $\zeta_3^3 = 1$ and $1 + \zeta_3 + \zeta_3^2 = 0$), the left-hand side factors as $S\beta\bar{\beta}$ where $S = x + y$ and $\beta = \zeta_3 x + \zeta_3^2 y$ (with $|\beta|^2 = x^2 - xy + y^2$), obeying the \emph{sum} relation $S + \beta + \bar{\beta} = 0$.
 
@@ -5903,7 +5920,7 @@ Suppose we pick one of the four cubes in Figure~\ref{fig:voxel} uniformly at ran
  h(X,Y)=-\tfrac12\log_2\tfrac12-2\cdot\tfrac14\log_2\tfrac14
         =\tfrac32\ \text{bits}.
 \]
-Where did the other half bit go? Half the time we see $00$ and must ask one more yes-or-no question. Was the cube on top? Otherwise the pixel already identifies the cube. So $h(Z\mid X,Y)=1/2$ bit. As in the envelopes, add the information we have to the uncertainty left over. The chain rule gives $h(X,Y,Z)=3/2+1/2=2$.
+Where did the other half bit go? Half the time we see $00$ and must ask one more yes-or-no question. Was the cube on top? Otherwise the pixel already identifies the cube. So $h(Z\mid X,Y)=1/2$ bit. As in Section~1.3's communication table, add the information we have to the uncertainty left over. The chain rule gives $h(X,Y,Z)=3/2+1/2=2$.
 \end{worked}
 
 \subsection*{The Bollob\'as--Thomason box theorem}
