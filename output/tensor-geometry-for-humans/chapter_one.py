@@ -22,6 +22,97 @@ def ordinary(x, y):
     return a*e+b*g, a*f+b*h, c*e+d*g, c*f+d*h
 
 
+def recursive_product(x, y):
+    """Section 1.1. Multiply square matrices of power-of-two size and count operations."""
+    products = additions = 0
+
+    def split(matrix):
+        m = len(matrix) // 2
+        return [[row[j:j+m] for row in matrix[i:i+m]]
+                for i, j in ((0, 0), (0, m), (m, 0), (m, m))]
+
+    def combine(left, right, sign=1):
+        nonlocal additions
+        additions += len(left)**2
+        return [[a + b if sign == 1 else a - b for a, b in zip(row1, row2)]
+                for row1, row2 in zip(left, right)]
+
+    def multiply(left, right):
+        nonlocal products
+        if len(left) == 1:
+            products += 1
+            return [[left[0][0] * right[0][0]]]
+        a, b, c, d = split(left)
+        e, f, g, h = split(right)
+        p1 = multiply(combine(a, d), combine(e, h))
+        p2 = multiply(combine(c, d), e)
+        p3 = multiply(a, combine(f, h, -1))
+        p4 = multiply(d, combine(g, e, -1))
+        p5 = multiply(combine(a, b), h)
+        p6 = multiply(combine(c, a, -1), combine(e, f))
+        p7 = multiply(combine(b, d, -1), combine(g, h))
+        ul = combine(combine(combine(p1, p4), p5, -1), p7)
+        ur = combine(p3, p5)
+        ll = combine(p2, p4)
+        lr = combine(combine(combine(p1, p2, -1), p3), p6)
+        return [l + r for l, r in zip(ul + ll, ur + lr)]
+
+    result = multiply(x, y)
+    return result, products, additions
+
+
+def verify_recursion():
+    x = [[1, 0, 0, 2], [1, 2, 2, 2], [3, 1, 1, 0], [4, 1, 2, 1]]
+    y = [[1, 2, 1, 0], [3, 4, 0, 1], [0, 1, 5, 6], [1, 0, 7, 8]]
+    z = [[3, 2, 15, 16], [9, 12, 25, 30], [6, 11, 8, 7], [8, 14, 21, 21]]
+    assert recursive_product(x, y) == (z, 49, 18*4 + 7*18)
+    for s in range(5):
+        n = 2**s
+        left = [[(i*j + j + 2) % 7 - 4 for j in range(n)] for i in range(n)]
+        right = [[(i*i - j + 1) % 11 - 5 for j in range(n)] for i in range(n)]
+        direct = [[sum(a*b for a, b in zip(row, col)) for col in zip(*right)]
+                  for row in left]
+        assert recursive_product(left, right) == (direct, 7**s, 6*(7**s - 4**s))
+    print("Block recursion verified through size 16. Size 4 uses 49 products and 198 additions/subtractions.")
+
+
+def verify_decomposition():
+    """Read §1.1's table as the seven triples of vectors in equation (1.1)."""
+    # Each row gives the weights for X, Y and C, all in row order.
+    rows = [
+        (( 1, 0, 0, 1), ( 1, 0, 0, 1), ( 1, 0, 0, 1)),
+        (( 0, 0, 1, 1), ( 1, 0, 0, 0), ( 0, 0, 1,-1)),
+        (( 1, 0, 0, 0), ( 0, 1, 0,-1), ( 0, 1, 0, 1)),
+        (( 0, 0, 0, 1), (-1, 0, 1, 0), ( 1, 0, 1, 0)),
+        (( 1, 1, 0, 0), ( 0, 0, 0, 1), (-1, 1, 0, 0)),
+        ((-1, 0, 1, 0), ( 1, 1, 0, 0), ( 0, 0, 0, 1)),
+        (( 0, 1, 0,-1), ( 0, 0, 1, 1), ( 1, 0, 0, 0)),
+    ]
+
+    def pair(outer, inner):
+        # Each 4 x 4 position has a block address and an address within it.
+        return tuple(outer[2*(i//2) + j//2] * inner[2*(i%2) + j%2]
+                     for i, j in product(range(4), repeat=2))
+
+    def check(n, terms):
+        # X[i,j] Y[k,l] contributes to C[r,s] exactly when j=k, i=r, l=s.
+        for x, y, z in product(range(n*n), repeat=3):
+            i, j = divmod(x, n)
+            k, l = divmod(y, n)
+            r, s = divmod(z, n)
+            coefficient = sum(u[x]*v[y]*w[z] for u, v, w in terms)
+            assert coefficient == int(j == k and (i, l) == (r, s))
+
+    check(2, rows)
+    leaves = [tuple(pair(a, b) for a, b in zip(outer, inner))
+              for outer, inner in product(rows, repeat=2)]
+    check(4, leaves)
+    # Leaf (5,3) in Fig. 1.2 has four signed output weights.
+    _, _, weights = leaves[7*(5-1) + (3-1)]
+    assert weights == (0,-1,0,1, 0,-1,0,1, 0,0,0,0, 0,0,0,0)
+    print("All 64 coefficients of M₂ and all 4096 of M₄ match the decompositions.")
+
+
 def extra_triangles(triples):
     edges_x = {(i, j) for i, j, k in triples}
     edges_y = {(j, k) for i, j, k in triples}
@@ -103,6 +194,8 @@ def main():
     for x, y in product(basis, repeat=2):
         assert seven(x, y) == ordinary(x, y)
     print("All 16 basis pairs verified.")
+    verify_recursion()
+    verify_decomposition()
     seeds = {(3, 4, 5), (1, 4, 7), (3, 5, 7)}
     assert extra_triangles(seeds) == {(3, 4, 7)}
     dictionary = {tuple(word) for word in ("CAR", "BAT", "COT")}

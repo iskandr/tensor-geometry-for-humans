@@ -9,21 +9,23 @@ This guide sets the prose, structure, and presentation rules for *Tensor Geometr
 - **Keep a physical model only when it is a literal formula.** Parallel resistors literally compute $R_{\mathrm{eff}} = (\sum a_i^{-1})^{-1}$, and offsetting a convex polygon by width $t$ literally computes $A(t) = A(0) + 2Wt + \pi t^2$. Do not add loose analogies on top of the math.
 - **Keep paragraphs short.** Aim for 2–4 sentences per paragraph. Remind readers in 1–3 plain words what a recurring symbol means when it returns in a later section.
 - **Name concrete referents, never vague pointers.** Say *"one invocation of a $2\times 2$ matrix-multiplication subroutine"* rather than *"the call"*, *"square $2^s \times 2^s$ matrices"* rather than *"matrices of side length $2^s$"*, and *"the $M_2$-versus-$D_4$ tie"* rather than *"the opening puzzle"*.
-- **Use "puzzle" deliberately and name each anchor puzzle.** Reserve the word *puzzle* for the three recurring pedagogical anchors (*the 8–7–4 matrix multiplication puzzle*, *the determinant-6 matrix puzzle*, and *the four-voxel shadow puzzle*) rather than dropping it casually on every theorem.
+- **Carry one question forward.** What program achieves this cost, and what certificate proves a lower bound? Explain which bound each new tool improves and where it falls short. Put optional examples and alternate proofs in a marked `sidequest` box or a section headed *Side quest*. Readers should be able to skip them and follow the next step.
 - **Signpost every shift between mathematical disciplines.** Whenever the text moves into a new field (communication complexity, information theory, additive combinatorics, quantum information, Euclidean convex geometry, electrical circuits, computability, $p$-adic arithmetic, complex analysis, Galois theory, or algebraic cohomology), place a `\fieldswitch{...}{...}` cue explaining why that field enters.
 - **Contextualize every chapter and major tool.** Open every chapter (Chapters 1–10) with a `\begin{roadmap}` card listing *Needed from earlier*, *Built here*, *Constructive algorithms vs. proof machinery*, and *Used next in*. Never introduce a heavy formalism (flattening, SVD entropy, asymptotic spectra, placed tensors, sorting networks, Smith normal form, two-error norms) without an explicit plain-language explanation of why we need it, what it enables, and whether it is a practical constructive tool or non-constructive proof machinery.
 
 ## 2. Show concrete arrays, matrices, and tables
 
 - **Never describe a small matrix calculation in prose alone.** Whenever an example reduces a matrix modulo $p$, perturbs entries, adds rows, or counts points modulo $p$, display the actual small matrices or a compact table so the reader can see the result without doing mental arithmetic.
-- **Never refer to a "3D array" without showing all three axes.** Before reasoning about a 3-tensor, explicitly label axis 1, axis 2, and axis 3 and display the 2D slices (such as the $2\times 2\times 2$ complex-multiplication array or the four $4\times 4$ slices of $M_2$).
+- **Orient readers in the array.** Name the axes, draw slices through the tensor, and track a coefficient across changes of view. Label what stays fixed, what indexes rows and columns, and how the same entry is addressed in code.
 - **Put Python/NumPy code in dedicated blocks.** Keep runnable snippets inside `\begin{tcolorbox}[codebox]` rather than mixing multi-token code expressions inline with mathematical prose.
 - **Build from the smallest concrete instance.** Show the $2\times 2$ or $p = 3, 5$ calculation first, check every entry, and only then state the general $n$-dimensional or arbitrary-prime formula.
 
-## 3. Role of the Preface vs. Chapter 1
+## 3. Context by stage of the book
 
-- **Preface:** Scope of the 2026 papers covered (with links), intended audience and prerequisites, what is proved in full versus sketched as a roadmap, active peer-review / Lean verification caveat, and how to navigate the chapters and appendices. No mathematical puzzles or hand-waved definitions.
-- **Chapter 1:** Mathematical motivation from first-course linear algebra ($A = BC$ rank bottleneck, why bilinear maps need 3D arrays, the $4\times 4\times 4$ array $M_2$, and why modular rank connects to prime numbers), followed by Strassen's algorithm and formal tensor operations.
+- **Inside front cover (page 2):** Colophon only—brief reading-group introduction (*Our reading group*) and attribution (*Credits and inspirations*). Never put a back-cover pitch or uncontextualized metaphor before the Preface.
+- **Preface:** Start with proper context (the October–December 2026 wave of preprints and the unifying optimization idea), list the 2026 results covered (with links), state who the book is for and how to navigate it, distinguish what is proved in full from what is quoted, and note active community review / Lean verification.
+- **Chapter 1** follows matrix multiplication from the cost of a program through Strassen's recursive decomposition, basis tests, tensor rank, restriction, and asymptotic rates, returning to the same product in the code and diagrams. Introduce modular rank with the arithmetic applications.
+- **Build outside formalisms from scratch.** Assume linear algebra and light programming only; introduce linear programming duality, shadow prices, convex cones, Farkas certificates, $\mathrm{CAT}(0)$ triangles, and Max-Cut / Goemans–Williamson relaxations step by step from tiny numerical examples and diagrams before using them.
 
 ## 4. Structure and typography invariants
 

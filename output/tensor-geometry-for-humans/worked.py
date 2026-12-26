@@ -49,6 +49,10 @@ def lookup_table():
         assert ' '.join(pairs) == expected
         assert sum(map(sum, tab)) == 2
     assert tensor[1][3][1] == 1 and tensor[1][2][1] == 0
+    # Figure 1.4. Hold b or h fixed, retaining the output as the column.
+    zero = (0, 0, 0, 0)
+    assert tensor[1] == [zero, zero, units[0], units[1]]
+    assert [tensor[i][3] for i in range(4)] == [zero, units[1], zero, units[3]]
     y = (5, 6, 7, 8)
     for b, answer in [(2, 22), (3, 30)]:
         x = (1, b, 3, 4)
